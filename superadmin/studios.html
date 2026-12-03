@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Studio — ArchSaga Admin</title>
+  <meta name="description" content="Global Studio directory management for ArchSaga — Architects, Interior Designers, and Suppliers.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Global Studio</a>
+          </div>
+          <h1 class="page-title">Global Studio</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search studio sections...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-compass-drafting"></i> Studio Directory</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Directory</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionDirectory"><span class="nav-icon"><i class="fas fa-compass-drafting"></i></span> Studio Directory</a>
+              <a href="#" class="settings-nav-item" data-section="sectionApprovals"><span class="nav-icon"><i class="fas fa-circle-check"></i></span> Pending Approvals <span class="nav-badge">0</span></a>
+              <a href="#" class="settings-nav-item" data-section="sectionFeatured"><span class="nav-icon"><i class="fas fa-star"></i></span> Featured Studios</a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Management</div>
+              <a href="#" class="settings-nav-item" data-section="sectionAddStudio"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Add New Studio</a>
+              <a href="#" class="settings-nav-item" data-section="sectionRegionRules"><span class="nav-icon"><i class="fas fa-earth-asia"></i></span> Country &amp; License Rules</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. STUDIO DIRECTORY (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionDirectory" class="settings-section active directory-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Registered Studios (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Filter by Category, Country &rarr; State &rarr; City, or verification status.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar js-jump-add"><i class="fas fa-plus icon-mr"></i> Add New Studio</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-entity-search" placeholder="Search studio, principal, license..." aria-label="Search studios">
+
+                <select class="form-select js-entity-specialty" aria-label="Filter by category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Architect">Architect</option>
+                  <option value="Interior Designer">Interior Designer</option>
+                  <option value="Supplier">Supplier</option>
+                </select>
+
+                <select class="form-select js-entity-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-entity-state" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                </select>
+
+                <select class="form-select js-entity-city" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                </select>
+
+                <select class="form-select js-entity-status" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" data-specialty-label="Category" data-entity-label="Studio" data-add-section="sectionAddStudio">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No registered studios match your Category, Country, State, City, or search criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Global Studios</button>
+            </div>
+          </div>
+
+          <!-- 2. PENDING APPROVALS (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionApprovals" class="settings-section directory-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Pending Studio Approvals (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Review newly registered studios, inspect credentials, and approve or decline with a reason.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-entity-search" placeholder="Search pending studio, license..." aria-label="Search pending studios">
+
+                <select class="form-select js-entity-specialty" aria-label="Filter by category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Architect">Architect</option>
+                  <option value="Interior Designer">Interior Designer</option>
+                  <option value="Supplier">Supplier</option>
+                </select>
+
+                <select class="form-select js-entity-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-entity-state" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                </select>
+
+                <select class="form-select js-entity-city" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                </select>
+
+                <select class="form-select js-entity-status" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Declined">Declined</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" data-specialty-label="Category" data-entity-label="Studio">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No pending studio approvals match your filter criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Pending Approvals</button>
+            </div>
+          </div>
+
+          <!-- 3. FEATURED STUDIOS -->
+          <div id="sectionFeatured" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Spotlight &amp; Priority Placement</h3>
+                <p>Manage featured studios shown at the top of city-level searches and multi-lead routing.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable City Spotlight Carousel</span>
+                      <span class="toggle-description">Display verified featured studios first based on visitor geolocation.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Active Spotlight Criteria</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" checked> 4.5+ Rating</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Verified License</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Portfolio &ge; 5 Projects</label>
+                    <label class="checkbox-item"><input type="checkbox"> Paid Boost Plan</label>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Featured studio rules updated!">Save Spotlight Settings</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. ADD NEW STUDIO -->
+          <div id="sectionAddStudio" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Add New Studio (Superadmin Direct Entry)</h3>
+                <p>Onboard an Architect, Interior Designer, or Supplier directly from the backend.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Studio / Firm Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Atelier Horizon Architects">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Principal Architect / Contact Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Ar. Vikramaditya Rao">
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Category</label>
+                    <select class="form-select">
+                      <option value="architect" selected>Architect</option>
+                      <option value="interior">Interior Designer</option>
+                      <option value="supplier">Supplier</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Price per Sq.ft</label>
+                    <input type="number" class="form-input" placeholder="150">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Registered License Number</label>
+                    <input type="text" class="form-input" placeholder="COA/2020/XXXXX">
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Country</label>
+                    <select class="form-select">
+                      <option value="IN" selected>India (INR ₹)</option>
+                      <option value="AE">UAE (AED)</option>
+                      <option value="US">USA (USD $)</option>
+                      <option value="UK">UK (GBP £)</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">State / Region</label>
+                    <input type="text" class="form-input" placeholder="Gujarat">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">City</label>
+                    <input type="text" class="form-input" placeholder="Ahmedabad">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Official Website</label>
+                    <input type="url" class="form-input" placeholder="https://studiohorizon.in">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Contact Email</label>
+                    <input type="email" class="form-input" placeholder="contact@studiohorizon.in">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Services Offered</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" checked> Architectural Design</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Interior Architecture</label>
+                    <label class="checkbox-item"><input type="checkbox"> Urban Planning</label>
+                    <label class="checkbox-item"><input type="checkbox"> Turnkey Execution</label>
+                    <label class="checkbox-item"><input type="checkbox"> Landscape Design</label>
+                    <label class="checkbox-item"><input type="checkbox"> 3D BIM Modeling</label>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Auto-Approve &amp; Publish Studio</span>
+                      <span class="toggle-description">Make this studio immediately visible in geolocation searches.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="New studio created and published!">Save Studio</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. COUNTRY & LICENSE RULES -->
+          <div id="sectionRegionRules" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="header-flex">
+                  <div>
+                    <h3>Country-Wise License Titles &amp; Validation</h3>
+                    <p>Set each country's official License Title shown during studio registration and toggle validation ON or OFF.</p>
+                  </div>
+                  <button type="button" class="btn-save btn-toolbar" data-toast="All country license titles &amp; switches saved!">Save Country Rules</button>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="toggle-switch">
+                      <input type="checkbox" class="toggle-input" checked>
+                      <span class="toggle-track"></span>
+                      <div>
+                        <span class="toggle-label">Enforce Country License Validation</span>
+                        <span class="toggle-description">Require studios to enter their country's active license number on signup.</span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label class="toggle-switch">
+                      <input type="checkbox" class="toggle-input" checked>
+                      <span class="toggle-track"></span>
+                      <div>
+                        <span class="toggle-label">Auto-Convert Price / Sq.ft by Visitor Country</span>
+                        <span class="toggle-description">Display studio pricing in the visitor's local currency automatically.</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-COLUMN COUNTRY LICENSE BOXES -->
+            <div class="box-grid-4 license-section-gap" id="countryLicenseGrid">
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">IN</span>
+                    <div>
+                      <h4 class="catalog-box-title">India</h4>
+                      <p class="license-country-meta">INR (₹ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle India License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleIN">License Title</label>
+                  <input type="text" class="form-input" id="licTitleIN" value="COA Registration Number">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. COA/2020/94812</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">AE</span>
+                    <div>
+                      <h4 class="catalog-box-title">United Arab Emirates</h4>
+                      <p class="license-country-meta">AED (/ sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle UAE License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleAE">License Title</label>
+                  <input type="text" class="form-input" id="licTitleAE" value="Dubai Municipality / RERA License">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. DM-ARC-44109</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">US</span>
+                    <div>
+                      <h4 class="catalog-box-title">United States</h4>
+                      <p class="license-country-meta">USD ($ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle USA License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleUS">License Title</label>
+                  <input type="text" class="form-input" id="licTitleUS" value="AIA / State Architect License">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. AIA-NY-30921</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">UK</span>
+                    <div>
+                      <h4 class="catalog-box-title">United Kingdom</h4>
+                      <p class="license-country-meta">GBP (£ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle UK License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleUK">License Title</label>
+                  <input type="text" class="form-input" id="licTitleUK" value="RIBA / ARB Registration No.">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. RIBA-LDN-7140</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">SG</span>
+                    <div>
+                      <h4 class="catalog-box-title">Singapore</h4>
+                      <p class="license-country-meta">SGD (S$ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle Singapore License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleSG">License Title</label>
+                  <input type="text" class="form-input" id="licTitleSG" value="BOA Practicing Certificate">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. BOA-SG-3109</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">AU</span>
+                    <div>
+                      <h4 class="catalog-box-title">Australia</h4>
+                      <p class="license-country-meta">AUD (A$ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle Australia License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleAU">License Title</label>
+                  <input type="text" class="form-input" id="licTitleAU" value="State Architect Reg. Number">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. NSW-ARB-8821</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">CA</span>
+                    <div>
+                      <h4 class="catalog-box-title">Canada</h4>
+                      <p class="license-country-meta">CAD (C$ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle Canada License">
+                    <input type="checkbox" class="toggle-input js-license-toggle" checked>
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleCA">License Title</label>
+                  <input type="text" class="form-input" id="licTitleCA" value="OAA / Provincial License">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge connected js-license-status"><span class="status-dot"></span> ON · Required</span>
+                  <span class="delivery-tag">e.g. OAA-ON-5412</span>
+                </div>
+              </article>
+
+              <article class="catalog-box license-country-box is-off">
+                <div class="license-country-head">
+                  <div class="catalog-box-brand">
+                    <span class="license-country-code">DE</span>
+                    <div>
+                      <h4 class="catalog-box-title">Germany</h4>
+                      <p class="license-country-meta">EUR (€ / sq.ft)</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch" aria-label="Toggle Germany License">
+                    <input type="checkbox" class="toggle-input js-license-toggle">
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="license-box-field">
+                  <label class="form-label" for="licTitleDE">License Title</label>
+                  <input type="text" class="form-input" id="licTitleDE" value="Architektenkammer Member ID">
+                </div>
+                <div class="catalog-box-badges">
+                  <span class="status-badge pending js-license-status"><span class="status-dot"></span> OFF · Optional</span>
+                  <span class="delivery-tag">e.g. AKBW-70192</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- EDIT POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="editEntityModal" role="dialog" aria-modal="true" aria-labelledby="editEntityTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="editEntityTitle">Edit Studio</h3>
+          <p>Update studio firm, principal, category, sq.ft fee, license, or status.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeEditEntityModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editEntityForm">
+        <div class="admin-modal-body">
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label" for="editEntityName">Studio / Firm Name</label>
+              <input type="text" class="form-input" id="editEntityName" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityOwner">Principal / Contact</label>
+              <input type="text" class="form-input" id="editEntityOwner" required>
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="form-row">
+              <label class="form-label" for="editEntitySpecialty">Category</label>
+              <select class="form-select" id="editEntitySpecialty">
+                <option value="Architect">Architect</option>
+                <option value="Interior Designer">Interior Designer</option>
+                <option value="Supplier">Supplier</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityFee">Fee / Sq.ft</label>
+              <input type="text" class="form-input" id="editEntityFee" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityLicense">License ID</label>
+              <input type="text" class="form-input" id="editEntityLicense" required>
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="form-row">
+              <label class="form-label" for="editEntityCountry">Country</label>
+              <select class="form-select" id="editEntityCountry">
+                <option value="India">India</option>
+                <option value="UAE">UAE</option>
+                <option value="USA">USA</option>
+                <option value="UK">UK</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityState">State</label>
+              <input type="text" class="form-input" id="editEntityState" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityCity">City</label>
+              <input type="text" class="form-input" id="editEntityCity" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="editEntityStatus">Verification Status</label>
+            <select class="form-select" id="editEntityStatus">
+              <option value="Approved">Approved</option>
+              <option value="Pending">Pending</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Declined">Declined</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelEditEntityBtn">Cancel</button>
+          <button type="submit" class="btn-save btn-toolbar"><i class="fas fa-check icon-mr"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INSPECT POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="inspectEntityModal" role="dialog" aria-modal="true" aria-labelledby="inspectEntityTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="inspectEntityTitle">Studio Details</h3>
+          <p id="inspectEntitySub">Profile verification &amp; status controls</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeInspectEntityModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="inspect-detail-grid" id="inspectEntityGrid"></div>
+      </div>
+      <div class="admin-modal-footer">
+        <button type="button" class="btn-danger btn-toolbar" id="inspectSuspendBtn"><i class="fas fa-ban icon-mr"></i> Suspend</button>
+        <button type="button" class="btn-save btn-toolbar" id="inspectApproveBtn"><i class="fas fa-check icon-mr"></i> Approve Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECLINE REASON POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="declineEntityModal" role="dialog" aria-modal="true" aria-labelledby="declineEntityTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="declineEntityTitle">Decline Studio Application</h3>
+          <p>Provide a verification reason to send to the studio owner.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeDeclineEntityModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="declineEntityForm">
+        <div class="admin-modal-body">
+          <div class="form-row">
+            <label class="form-label" for="declineTargetName">Studio</label>
+            <input type="text" class="form-input" id="declineTargetName" readonly>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="declineReasonInput">Decline Reason</label>
+            <textarea class="form-textarea" id="declineReasonInput" rows="3" placeholder="e.g., Missing COA/license document or incomplete firm address..." required></textarea>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelDeclineEntityBtn">Cancel</button>
+          <button type="submit" class="btn-danger btn-toolbar"><i class="fas fa-xmark icon-mr"></i> Confirm Decline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/directory-boxes.js"></script>
+</body>
+
+</html>

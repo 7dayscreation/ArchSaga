@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Center — ArchSaga Admin</title>
+  <meta name="description" content="Lead Center for ArchSaga — Store, verify, and dispatch client business inquiries to Architects, Interior Designers, and Suppliers.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Lead Center</a>
+          </div>
+          <h1 class="page-title">Lead Center</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search lead sections...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-clock"></i> Verify &amp; Send Queue</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Lead Pipeline</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionVerifyQueue"><span class="nav-icon"><i class="fas fa-clock"></i></span> Verify &amp; Send Queue <span class="nav-badge" id="verifyQueueBadge">0</span></a>
+              <a href="#" class="settings-nav-item" data-section="sectionSentLeads"><span class="nav-icon"><i class="fas fa-bolt"></i></span> Direct &amp; Sent Leads <span class="nav-badge">0</span></a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Distribution Rules</div>
+              <a href="#" class="settings-nav-item" data-section="sectionPriorityRouting"><span class="nav-icon"><i class="fas fa-route"></i></span> Priority &amp; Delivery</a>
+              <a href="#" class="settings-nav-item" data-section="sectionLeadFilters"><span class="nav-icon"><i class="fas fa-sliders"></i></span> OTP &amp; Geo Protection</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. VERIFY & SEND QUEUE (MULTI-PROVIDER REQUESTS: STORE -> VERIFY -> SEND) -->
+          <div id="sectionVerifyQueue" class="settings-section active lead-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Multi-Provider Verify &amp; Send (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Multi-provider visitor requests are stored here first. Verify client details, then send to selected providers' Profile &amp; Email.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar js-jump-section" data-target="sectionPriorityRouting"><i class="fas fa-route icon-mr"></i> Routing Rules</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-lead-search" placeholder="Search lead ID, client, city..." aria-label="Search stored leads">
+
+                <select class="form-select js-lead-category" aria-label="Filter by provider category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Architect">Architect</option>
+                  <option value="Interior Designer">Interior Designer</option>
+                  <option value="Supplier">Supplier</option>
+                </select>
+
+                <select class="form-select js-lead-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-lead-state" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                </select>
+
+                <select class="form-select js-lead-city" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                </select>
+
+                <select class="form-select js-lead-status" aria-label="Filter by verification status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Awaiting Verify">Awaiting Verify</option>
+                  <option value="Verified & Sent">Verified &amp; Sent</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No stored multi-provider leads match your filter criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Stored Leads</button>
+            </div>
+          </div>
+
+          <!-- 2. DIRECT & SENT LEADS (DIRECT 1-TO-1 + VERIFIED MULTI-LEADS SENT TO PROFILE/EMAIL) -->
+          <div id="sectionSentLeads" class="settings-section lead-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Direct &amp; Sent Business Leads (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Direct 1-to-1 profile requests and verified multi-provider leads already sent to provider Profiles &amp; Emails.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-lead-search" placeholder="Search lead ID, client, provider..." aria-label="Search sent leads">
+
+                <select class="form-select js-lead-flow" aria-label="Filter by request flow">
+                  <option value="ALL" selected>Flow: All</option>
+                  <option value="Direct">Direct (1-to-1)</option>
+                  <option value="Multi-Provider">Multi-Provider</option>
+                </select>
+
+                <select class="form-select js-lead-category" aria-label="Filter by provider category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Architect">Architect</option>
+                  <option value="Interior Designer">Interior Designer</option>
+                  <option value="Supplier">Supplier</option>
+                </select>
+
+                <select class="form-select js-lead-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-lead-state" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                </select>
+
+                <select class="form-select js-lead-city" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                </select>
+
+                <select class="form-select js-lead-status" aria-label="Filter by delivery status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Sent to Profile & Email">Sent to Profile &amp; Email</option>
+                  <option value="Viewed by Provider">Viewed by Provider</option>
+                  <option value="Responded">Responded</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No direct or sent leads match your filter criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Sent Leads</button>
+            </div>
+          </div>
+
+          <!-- 3. PRIORITY & DELIVERY -->
+          <div id="sectionPriorityRouting" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Multi-Provider Priority &amp; Delivery Rules</h3>
+                <p>Configure how verified multi-provider inquiries are delivered to Architects, Interior Designers, and Suppliers.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Store &amp; Require Superadmin Verification for Multi-Provider Leads</span>
+                      <span class="toggle-description">Hold multi-provider inquiries in Verify &amp; Send Queue before sending to studio Profiles &amp; Emails.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Allow Direct 1-to-1 Profile Leads Instant Delivery</span>
+                      <span class="toggle-description">Visitor requests submitted directly on a single provider's profile deliver immediately to their Profile &amp; Email.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Priority Dispatch by Highest Rating (1-by-1 Cascade)</span>
+                      <span class="toggle-description">Deliver first to the highest-rated selected provider, then cascade if unanswered.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Escalation Window (Hours)</label>
+                    <select class="form-select">
+                      <option value="2">2 Hours</option>
+                      <option value="4" selected>4 Hours</option>
+                      <option value="12">12 Hours</option>
+                      <option value="24">24 Hours</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Max Providers Per Multi-Lead Form</label>
+                    <input type="number" class="form-input" value="5" min="2" max="10">
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Priority & delivery rules saved!">Save Routing Rules</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. OTP & GEO PROTECTION -->
+          <div id="sectionLeadFilters" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Client OTP &amp; Geolocation Protection</h3>
+                <p>Ensure every business lead sent to registered providers is genuine and city-matched.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Require Visitor Mobile/Email OTP Verification</span>
+                      <span class="toggle-description">Verify visitor contact before storing or sending any service inquiry.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Strict City Geolocation Matching</span>
+                      <span class="toggle-description">Match leads strictly with studios operating in the visitor's detected city and country.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="OTP & geo protection rules saved!">Save Protection Rules</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- VERIFY & SEND MULTI-PROVIDER LEAD POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="verifyDispatchModal" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="verifyModalTitle">Verify &amp; Send Business Lead</h3>
+          <p id="verifyModalSub">Review client requirements before dispatching to provider Profile &amp; Email.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeVerifyModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="verifyDispatchForm">
+        <div class="admin-modal-body">
+          <div class="inspect-detail-grid" id="verifyClientGrid"></div>
+
+          <div class="lead-brief-box">
+            <span class="lead-brief-label">Client Project Requirement</span>
+            <p class="lead-brief-text" id="verifyLeadBrief"></p>
+          </div>
+
+          <label class="form-label">Selected Service Providers (Sorted by Rating Priority)</label>
+          <div class="lead-provider-list" id="verifyProviderList"></div>
+
+          <label class="form-label">Delivery Channels</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" id="sendToProfileCheck" checked> Send to Provider Profile Dashboard</label>
+            <label class="checkbox-item"><input type="checkbox" id="sendToEmailCheck" checked> Send Lead Alert to Provider Email</label>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelVerifyModalBtn">Cancel</button>
+          <button type="submit" class="btn-save btn-toolbar"><i class="fas fa-paper-plane icon-mr"></i> Verify &amp; Send Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INSPECT & TRACK LEAD POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="inspectLeadModal" role="dialog" aria-modal="true" aria-labelledby="inspectLeadTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="inspectLeadTitle">Lead Delivery Tracker</h3>
+          <p id="inspectLeadSub">Client inquiry &amp; provider delivery details</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeInspectLeadModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="inspect-detail-grid" id="inspectLeadGrid"></div>
+
+        <div class="lead-brief-box">
+          <span class="lead-brief-label">Client Project Requirement</span>
+          <p class="lead-brief-text" id="inspectLeadBrief"></p>
+        </div>
+
+        <label class="form-label">Provider Delivery Status (Profile &amp; Email)</label>
+        <div class="lead-provider-list" id="inspectLeadProviders"></div>
+      </div>
+      <div class="admin-modal-footer">
+        <button type="button" class="btn-test btn-toolbar" id="resendEmailBtn"><i class="fas fa-envelope icon-mr"></i> Resend Email Alert</button>
+        <button type="button" class="btn-save btn-toolbar" id="closeInspectLeadDoneBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECT LEAD POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="rejectLeadModal" role="dialog" aria-modal="true" aria-labelledby="rejectLeadTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="rejectLeadTitle">Reject Invalid / Spam Lead</h3>
+          <p>Mark this stored request as invalid so it is not sent to registered providers.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeRejectLeadModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="rejectLeadForm">
+        <div class="admin-modal-body">
+          <div class="form-row">
+            <label class="form-label" for="rejectLeadTarget">Lead Request</label>
+            <input type="text" class="form-input" id="rejectLeadTarget" readonly>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="rejectLeadReason">Rejection Reason</label>
+            <textarea class="form-textarea" id="rejectLeadReason" rows="3" placeholder="e.g., Unreachable phone number, duplicate inquiry, or out-of-scope spam..." required></textarea>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelRejectLeadBtn">Cancel</button>
+          <button type="submit" class="btn-danger btn-toolbar"><i class="fas fa-xmark icon-mr"></i> Confirm Reject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SERVICE PROVIDER PROFILE POPUP MODAL -->
+  <div class="admin-modal-backdrop admin-modal-stack" id="providerProfileModal" role="dialog" aria-modal="true" aria-labelledby="providerProfileTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="providerProfileTitle">Service Provider Profile</h3>
+          <p id="providerProfileSub">Registered Architect, Interior Designer, or Supplier verification details.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeProviderProfileModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="provider-switcher-tabs is-hidden" id="providerSwitcherTabs"></div>
+
+        <div class="provider-profile-hero" id="providerProfileHero"></div>
+
+        <div class="inspect-detail-grid" id="providerProfileGrid"></div>
+
+        <div class="provider-section-gap">
+          <label class="form-label">Services Offered</label>
+          <div class="provider-services-tags" id="providerProfileServices"></div>
+        </div>
+      </div>
+      <div class="admin-modal-footer">
+        <a href="studios.html" class="btn-test btn-toolbar" id="providerDirectoryLink"><i class="fas fa-compass-drafting icon-mr"></i> Open in Directory</a>
+        <button type="button" class="btn-save btn-toolbar" id="doneProviderProfileBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/leads.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1263 @@
+/**
+ * ArchSaga Cloudflare Worker Entrypoint
+ * - Serves static assets via env.ASSETS
+ * - Blocks unauthenticated direct access to protected /superadmin/* pages and /api/* endpoints
+ * - Passwordless Superadmin Auth: Email lookup -> 2FA (TOTP) if active, else 6-digit Email OTP
+ * - Full CRUD endpoints backed by D1, KV, and R2
+ */
+
+const SESSION_COOKIE_NAME = 'archsaga_admin_session';
+const GLOBE_CACHE_KEY = 'globe:countries:v1';
+
+const GLOBE_COUNTRY_META = {
+  India: { country: 'India', code: 'IN', coords: [78.96, 20.59] },
+  'United States': { country: 'United States', code: 'US', coords: [-95.71, 37.09] },
+  'United Kingdom': { country: 'United Kingdom', code: 'UK', coords: [-3.43, 55.37] },
+  'United Arab Emirates': { country: 'United Arab Emirates', code: 'AE', coords: [53.84, 23.42] },
+  Singapore: { country: 'Singapore', code: 'SG', coords: [103.81, 1.35] },
+  Japan: { country: 'Japan', code: 'JP', coords: [138.25, 36.20] },
+  Canada: { country: 'Canada', code: 'CA', coords: [-106.34, 56.13] },
+  Australia: { country: 'Australia', code: 'AU', coords: [133.77, -25.27] },
+  Germany: { country: 'Germany', code: 'DE', coords: [10.45, 51.16] },
+  France: { country: 'France', code: 'FR', coords: [2.21, 46.22] },
+  Italy: { country: 'Italy', code: 'IT', coords: [12.56, 41.87] },
+  Spain: { country: 'Spain', code: 'ES', coords: [-3.74, 40.46] },
+  Netherlands: { country: 'Netherlands', code: 'NL', coords: [5.29, 52.13] },
+  Switzerland: { country: 'Switzerland', code: 'CH', coords: [8.22, 46.81] },
+  Brazil: { country: 'Brazil', code: 'BR', coords: [-51.92, -14.23] },
+  'South Korea': { country: 'South Korea', code: 'KR', coords: [127.76, 35.90] }
+};
+
+const COUNTRY_ALIAS_MAP = {
+  in: 'India',
+  india: 'India',
+  us: 'United States',
+  usa: 'United States',
+  'united states': 'United States',
+  'united states of america': 'United States',
+  uk: 'United Kingdom',
+  gb: 'United Kingdom',
+  'united kingdom': 'United Kingdom',
+  britain: 'United Kingdom',
+  ae: 'United Arab Emirates',
+  uae: 'United Arab Emirates',
+  'united arab emirates': 'United Arab Emirates',
+  sg: 'Singapore',
+  singapore: 'Singapore',
+  jp: 'Japan',
+  japan: 'Japan',
+  ca: 'Canada',
+  canada: 'Canada',
+  au: 'Australia',
+  australia: 'Australia',
+  de: 'Germany',
+  germany: 'Germany',
+  fr: 'France',
+  france: 'France',
+  it: 'Italy',
+  italy: 'Italy',
+  es: 'Spain',
+  spain: 'Spain',
+  nl: 'Netherlands',
+  netherlands: 'Netherlands',
+  ch: 'Switzerland',
+  switzerland: 'Switzerland',
+  br: 'Brazil',
+  brazil: 'Brazil',
+  kr: 'South Korea',
+  'south korea': 'South Korea'
+};
+
+function normalizeGlobeCountryName(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  return COUNTRY_ALIAS_MAP[trimmed.toLowerCase()] || trimmed;
+}
+
+function jsonResponse(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      ...extraHeaders
+    }
+  });
+}
+
+async function readJsonBody(request) {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+function normalizeCode(prefix, num) {
+  return `${prefix}-${String(num || Math.floor(1000 + Math.random() * 9000))}`;
+}
+
+function maskEmailAddress(email) {
+  const parts = String(email || '').split('@');
+  if (parts.length !== 2) return email;
+  const local = parts[0];
+  const domain = parts[1];
+  if (local.length <= 2) return email;
+  return `${local.slice(0, 2)}${'•'.repeat(Math.min(local.length - 2, 6))}@${domain}`;
+}
+
+function generateSixDigitOtp() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+
+function generateRandomToken(byteLen = 24) {
+  const bytes = new Uint8Array(byteLen);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function generateBase32Secret(byteLen = 20) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bytes = new Uint8Array(byteLen);
+  crypto.getRandomValues(bytes);
+  let bits = 0;
+  let value = 0;
+  let output = '';
+  for (let i = 0; i < bytes.length; i++) {
+    value = (value << 8) | bytes[i];
+    bits += 8;
+    while (bits >= 5) {
+      output += alphabet[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) {
+    output += alphabet[(value << (5 - bits)) & 31];
+  }
+  return output;
+}
+
+function decodeBase32(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const clean = String(secret || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  const out = [];
+  let bits = 0;
+  let value = 0;
+  for (let i = 0; i < clean.length; i++) {
+    const idx = alphabet.indexOf(clean[i]);
+    if (idx === -1) continue;
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(out);
+}
+
+async function computeTotpAtCounter(secretBytes, counter) {
+  const counterBytes = new Uint8Array(8);
+  let tmp = BigInt(counter);
+  for (let i = 7; i >= 0; i--) {
+    counterBytes[i] = Number(tmp & 0xffn);
+    tmp >>= 8n;
+  }
+  const key = await crypto.subtle.importKey(
+    'raw',
+    secretBytes,
+    { name: 'HMAC', hash: 'SHA-1' },
+    false,
+    ['sign']
+  );
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, counterBytes));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const binCode =
+    ((sig[offset] & 0x7f) << 24) |
+    ((sig[offset + 1] & 0xff) << 16) |
+    ((sig[offset + 2] & 0xff) << 8) |
+    (sig[offset + 3] & 0xff);
+  return String(binCode % 1000000).padStart(6, '0');
+}
+
+async function verifyTotpCode(secret, code) {
+  const normalizedCode = String(code || '').trim();
+  if (!/^\d{6}$/.test(normalizedCode) || !secret) return false;
+  const secretBytes = decodeBase32(secret);
+  if (!secretBytes.length) return false;
+  const currentStep = Math.floor(Date.now() / 1000 / 30);
+  for (let drift = -1; drift <= 1; drift++) {
+    const expected = await computeTotpAtCounter(secretBytes, currentStep + drift);
+    if (expected === normalizedCode) return true;
+  }
+  return false;
+}
+
+function parseCookies(request) {
+  const header = request.headers.get('cookie') || '';
+  const map = {};
+  header.split(';').forEach((part) => {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      map[k] = decodeURIComponent(v);
+    }
+  });
+  return map;
+}
+
+function buildSessionCookie(request, token, maxAgeSeconds) {
+  const url = new URL(request.url);
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAgeSeconds}`
+  ];
+  if (url.protocol === 'https:') {
+    parts.push('Secure');
+  }
+  return parts.join('; ');
+}
+
+async function getAuthenticatedSession(request, env) {
+  const cookies = parseCookies(request);
+  const token = cookies[SESSION_COOKIE_NAME];
+  if (!token) return null;
+  const raw = await env.KV.get(`auth:session:${token}`);
+  if (!raw) return null;
+  try {
+    return { token, session: JSON.parse(raw) };
+  } catch {
+    return null;
+  }
+}
+
+function isPublicSuperadminPath(pathname) {
+  const p = pathname.toLowerCase();
+  if (p === '/superadmin' || p === '/superadmin/' || p === '/superadmin/index' || p === '/superadmin/index.html') {
+    return true;
+  }
+  if (p.startsWith('/superadmin/assets/')) {
+    return true;
+  }
+  return false;
+}
+
+async function sendEmailOtpIfConfigured(email, otp, env) {
+  const apiKey = env.RESEND_API_KEY;
+  if (!apiKey || apiKey === 're_local_placeholder') {
+    return { sentViaResend: false };
+  }
+  const resp = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      from: env.RESEND_FROM_EMAIL || 'ArchSaga Admin <noreply@archsaga.com>',
+      to: [email],
+      subject: `ArchSaga Superadmin Verification OTP: ${otp}`,
+      html: `<p>Your 6-digit ArchSaga Superadmin login code is <strong>${otp}</strong>. It expires in 5 minutes.</p>`
+    })
+  });
+  if (!resp.ok) {
+    throw new Error('Failed to send OTP email.');
+  }
+  return { sentViaResend: true };
+}
+
+async function logAudit(env, actor, action, targetType, targetId, meta = {}) {
+  try {
+    await env.DB.prepare(
+      'INSERT INTO audit_logs (actor, action, target_type, target_id, meta_json) VALUES (?, ?, ?, ?, ?)'
+    ).bind(actor, action, targetType, String(targetId || ''), JSON.stringify(meta)).run();
+  } catch {
+    // Non-blocking audit log write
+  }
+}
+
+async function handleAuth(request, url, env) {
+  const path = url.pathname;
+
+  if (path === '/api/auth/session' && request.method === 'GET') {
+    const auth = await getAuthenticatedSession(request, env);
+    if (!auth) {
+      return jsonResponse({ authenticated: false }, 401);
+    }
+    return jsonResponse({
+      authenticated: true,
+      user: {
+        name: auth.session.name,
+        email: auth.session.email,
+        role: auth.session.role,
+        totpEnabled: Boolean(auth.session.totpEnabled)
+      }
+    });
+  }
+
+  if (path === '/api/auth/check-email' && request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const email = String(body?.email || '').trim().toLowerCase();
+    const rememberMe = Boolean(body?.rememberMe);
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+    }
+
+    const admin = await env.DB.prepare(
+      "SELECT id, name, email, role, status, totp_enabled, totp_secret FROM admin_users WHERE lower(email) = ? AND status = 'Active' LIMIT 1"
+    ).bind(email).first();
+
+    if (!admin) {
+      await logAudit(env, email, 'LOGIN_DENIED_UNKNOWN_EMAIL', 'admin_user', email);
+      return jsonResponse({ error: 'This email is not authorized for Superadmin access.' }, 403);
+    }
+
+    const is2faActive = Number(admin.totp_enabled) === 1 && Boolean(admin.totp_secret);
+    const challengeToken = generateRandomToken(20);
+    const method = is2faActive ? '2fa' : 'otp';
+    let otp = null;
+
+    if (!is2faActive) {
+      otp = generateSixDigitOtp();
+      await sendEmailOtpIfConfigured(admin.email, otp, env);
+    }
+
+    await env.KV.put(
+      `auth:challenge:${challengeToken}`,
+      JSON.stringify({
+        adminId: admin.id,
+        email: admin.email,
+        name: admin.name,
+        role: admin.role,
+        method,
+        otp,
+        rememberMe
+      }),
+      { expirationTtl: 300 }
+    );
+
+    await logAudit(env, admin.email, is2faActive ? 'AUTH_CHALLENGE_2FA' : 'AUTH_CHALLENGE_OTP', 'admin_user', admin.id);
+
+    const payload = {
+      ok: true,
+      method,
+      challengeToken,
+      email: admin.email,
+      maskedEmail: maskEmailAddress(admin.email)
+    };
+    if (!is2faActive && (env.ENVIRONMENT || 'local') === 'local') {
+      payload.devOtp = otp;
+    }
+    return jsonResponse(payload);
+  }
+
+  if (path === '/api/auth/resend-otp' && request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const token = String(body?.challengeToken || '').trim();
+    if (!token) return jsonResponse({ error: 'Missing challenge token.' }, 400);
+
+    const raw = await env.KV.get(`auth:challenge:${token}`);
+    if (!raw) return jsonResponse({ error: 'Verification session expired. Please enter your email again.' }, 401);
+
+    const challenge = JSON.parse(raw);
+    if (challenge.method !== 'otp') {
+      return jsonResponse({ error: 'Resend is only available for Email OTP login.' }, 400);
+    }
+
+    const newOtp = generateSixDigitOtp();
+    await sendEmailOtpIfConfigured(challenge.email, newOtp, env);
+    challenge.otp = newOtp;
+    await env.KV.put(`auth:challenge:${token}`, JSON.stringify(challenge), { expirationTtl: 300 });
+
+    const payload = { ok: true, maskedEmail: maskEmailAddress(challenge.email) };
+    if ((env.ENVIRONMENT || 'local') === 'local') {
+      payload.devOtp = newOtp;
+    }
+    return jsonResponse(payload);
+  }
+
+  if (path === '/api/auth/verify' && request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const token = String(body?.challengeToken || '').trim();
+    const code = String(body?.code || '').trim();
+
+    if (!token || !/^\d{6}$/.test(code)) {
+      return jsonResponse({ error: 'Enter a valid 6-digit verification code.' }, 400);
+    }
+
+    const raw = await env.KV.get(`auth:challenge:${token}`);
+    if (!raw) {
+      return jsonResponse({ error: 'Verification session expired. Please sign in again.' }, 401);
+    }
+    const challenge = JSON.parse(raw);
+
+    let verified = false;
+    if (challenge.method === '2fa') {
+      const admin = await env.DB.prepare(
+        'SELECT totp_secret, totp_enabled FROM admin_users WHERE id = ? LIMIT 1'
+      ).bind(challenge.adminId).first();
+      if (admin && Number(admin.totp_enabled) === 1) {
+        verified = await verifyTotpCode(admin.totp_secret, code);
+      }
+    } else {
+      verified = challenge.otp === code;
+    }
+
+    if (!verified) {
+      await logAudit(env, challenge.email, 'LOGIN_VERIFY_FAILED', 'admin_user', challenge.adminId, { method: challenge.method });
+      return jsonResponse({
+        error: challenge.method === '2fa' ? 'Invalid 2FA authenticator code.' : 'Invalid Email OTP code.'
+      }, 401);
+    }
+
+    // Consume one-time challenge immediately
+    await env.KV.delete(`auth:challenge:${token}`);
+
+    const sessionToken = generateRandomToken(32);
+    const maxAge = challenge.rememberMe ? 30 * 24 * 60 * 60 : 12 * 60 * 60;
+    const sessionData = {
+      adminId: challenge.adminId,
+      email: challenge.email,
+      name: challenge.name,
+      role: challenge.role,
+      totpEnabled: challenge.method === '2fa',
+      loginAt: new Date().toISOString()
+    };
+
+    await env.KV.put(`auth:session:${sessionToken}`, JSON.stringify(sessionData), { expirationTtl: maxAge });
+    await env.DB.prepare("UPDATE admin_users SET last_login = datetime('now') WHERE id = ?").bind(challenge.adminId).run();
+    await logAudit(env, challenge.email, 'LOGIN_SUCCESS', 'admin_user', challenge.adminId, { method: challenge.method });
+
+    return jsonResponse(
+      {
+        ok: true,
+        user: {
+          name: challenge.name,
+          email: challenge.email,
+          role: challenge.role,
+          totpEnabled: challenge.method === '2fa'
+        }
+      },
+      200,
+      { 'set-cookie': buildSessionCookie(request, sessionToken, maxAge) }
+    );
+  }
+
+  if (path === '/api/auth/logout' && request.method === 'POST') {
+    const auth = await getAuthenticatedSession(request, env);
+    if (auth) {
+      await env.KV.delete(`auth:session:${auth.token}`);
+      await logAudit(env, auth.session.email, 'LOGOUT', 'admin_user', auth.session.adminId);
+    }
+    return jsonResponse(
+      { ok: true },
+      200,
+      { 'set-cookie': buildSessionCookie(request, '', 0) }
+    );
+  }
+
+  if (path === '/api/auth/2fa') {
+    const auth = await getAuthenticatedSession(request, env);
+    if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    if (request.method === 'GET') {
+      const admin = await env.DB.prepare(
+        'SELECT email, totp_enabled, totp_secret FROM admin_users WHERE id = ? LIMIT 1'
+      ).bind(auth.session.adminId).first();
+      return jsonResponse({
+        email: admin?.email || auth.session.email,
+        totpEnabled: Number(admin?.totp_enabled) === 1,
+        hasSecret: Boolean(admin?.totp_secret)
+      });
+    }
+
+    if (request.method === 'PUT' || request.method === 'PATCH') {
+      const body = await readJsonBody(request);
+      const enable = Boolean(body?.enabled);
+      const admin = await env.DB.prepare(
+        'SELECT email, totp_secret FROM admin_users WHERE id = ? LIMIT 1'
+      ).bind(auth.session.adminId).first();
+
+      let secret = admin?.totp_secret || '';
+      if (enable && !secret) {
+        secret = body?.secret ? String(body.secret).toUpperCase().trim() : generateBase32Secret(20);
+      }
+
+      await env.DB.prepare(
+        'UPDATE admin_users SET totp_enabled = ?, totp_secret = ? WHERE id = ?'
+      ).bind(enable ? 1 : 0, secret, auth.session.adminId).run();
+
+      auth.session.totpEnabled = enable;
+      await env.KV.put(`auth:session:${auth.token}`, JSON.stringify(auth.session), { expirationTtl: 12 * 60 * 60 });
+      await logAudit(env, auth.session.email, enable ? 'ENABLE_2FA' : 'DISABLE_2FA', 'admin_user', auth.session.adminId);
+
+      return jsonResponse({
+        ok: true,
+        totpEnabled: enable,
+        totpSecret: enable ? secret : '',
+        otpauthUrl: enable
+          ? `otpauth://totp/ArchSaga:${encodeURIComponent(auth.session.email)}?secret=${secret}&issuer=ArchSaga`
+          : ''
+      });
+    }
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handlePublicGlobeCountries(request, env) {
+  let payload = null;
+
+  try {
+    payload = await env.KV.get(GLOBE_CACHE_KEY, 'json');
+  } catch {
+    payload = null;
+  }
+
+  if (!payload) {
+    const [countRows, studioRows] = await Promise.all([
+      env.DB.prepare(
+        `SELECT country, COUNT(*) AS architect_count
+         FROM providers
+         WHERE role = 'Architect' AND status = 'Approved'
+         GROUP BY country`
+      ).all(),
+      env.DB.prepare(
+        `SELECT id, name, owner_name, website, country, specialty, fee_display, rating, projects_count, banner_r2_key
+         FROM providers
+         WHERE role = 'Architect' AND status = 'Approved'
+         ORDER BY rating DESC, projects_count DESC, id ASC`
+      ).all()
+    ]);
+
+    const byCountry = new Map();
+    for (const row of countRows?.results || []) {
+      const canonical = normalizeGlobeCountryName(row.country);
+      if (!canonical) continue;
+      const meta = GLOBE_COUNTRY_META[canonical] || null;
+      const existing = byCountry.get(canonical) || {
+        country: canonical,
+        code: meta ? meta.code : '',
+        coords: meta ? meta.coords : null,
+        count: 0,
+        topStudio: null
+      };
+      existing.count += Number(row.architect_count || 0);
+      byCountry.set(canonical, existing);
+    }
+
+    for (const studio of studioRows?.results || []) {
+      const canonical = normalizeGlobeCountryName(studio.country);
+      const entry = byCountry.get(canonical);
+      if (!entry || entry.topStudio) continue;
+      entry.topStudio = {
+        id: studio.id,
+        name: studio.name || '',
+        ownerName: studio.owner_name || '',
+        website: studio.website || '',
+        country: canonical,
+        specialty: studio.specialty || '',
+        feeDisplay: studio.fee_display || '',
+        rating: Number(studio.rating || 0),
+        projectsCount: Number(studio.projects_count || 0),
+        bannerUrl: studio.banner_r2_key ? `/api/media/${encodeURIComponent(studio.banner_r2_key)}` : ''
+      };
+    }
+
+    const countries = Array.from(byCountry.values())
+      .filter((c) => c.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    const totalArchitects = countries.reduce((sum, item) => sum + item.count, 0);
+    payload = {
+      countries,
+      totalArchitects,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      await env.KV.put(GLOBE_CACHE_KEY, JSON.stringify(payload), { expirationTtl: 60 });
+    } catch {
+      // Non-fatal KV cache write failure
+    }
+  }
+
+  const cfGeo = request.cf || {};
+  return jsonResponse({
+    ...payload,
+    geo: {
+      city: typeof cfGeo.city === 'string' ? cfGeo.city : '',
+      country: normalizeGlobeCountryName(typeof cfGeo.country === 'string' ? cfGeo.country : '')
+    }
+  });
+}
+
+async function handleHealth(env) {
+  const checks = { d1: false, kv: false, r2: false };
+  const details = {};
+
+  try {
+    const row = await env.DB.prepare('SELECT 1 AS ok').first();
+    checks.d1 = Boolean(row && row.ok === 1);
+  } catch (err) {
+    details.d1Error = err.message;
+  }
+
+  try {
+    await env.KV.put('health:last_ping', new Date().toISOString(), { expirationTtl: 120 });
+    const val = await env.KV.get('health:last_ping');
+    checks.kv = Boolean(val);
+  } catch (err) {
+    details.kvError = err.message;
+  }
+
+  try {
+    await env.R2.list({ limit: 1 });
+    checks.r2 = true;
+  } catch (err) {
+    details.r2Error = err.message;
+  }
+
+  const allOk = checks.d1 && checks.kv && checks.r2;
+  return jsonResponse({
+    ok: allOk,
+    service: env.APP_NAME || 'ArchSaga',
+    environment: env.ENVIRONMENT || 'local',
+    bindings: checks,
+    details,
+    timestamp: new Date().toISOString()
+  }, allOk ? 200 : 503);
+}
+
+async function handleBootstrap(env) {
+  const [
+    providerStats,
+    builderCountRow,
+    projectCountRow,
+    leadStats,
+    ticketStats,
+    broadcastCountRow,
+    unreadNotifRow,
+    countryLicenses,
+    kvActiveUsers
+  ] = await Promise.all([
+    env.DB.prepare(
+      `SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'Approved' THEN 1 ELSE 0 END) AS approved,
+        SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) AS pending,
+        SUM(CASE WHEN role = 'Architect' THEN 1 ELSE 0 END) AS architects,
+        SUM(CASE WHEN role = 'Interior' THEN 1 ELSE 0 END) AS interiors,
+        SUM(CASE WHEN role = 'Supplier' THEN 1 ELSE 0 END) AS suppliers
+      FROM providers`
+    ).first(),
+    env.DB.prepare('SELECT COUNT(*) AS count FROM builders').first(),
+    env.DB.prepare('SELECT COUNT(*) AS count FROM builder_projects').first(),
+    env.DB.prepare(
+      `SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'Awaiting Verify' THEN 1 ELSE 0 END) AS awaiting_verify
+      FROM leads`
+    ).first(),
+    env.DB.prepare(
+      `SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status IN ('Open', 'Pending User') THEN 1 ELSE 0 END) AS open_count
+      FROM support_tickets`
+    ).first(),
+    env.DB.prepare('SELECT COUNT(*) AS count FROM broadcasts').first(),
+    env.DB.prepare("SELECT COUNT(*) AS count FROM notifications WHERE status = 'Unread'").first(),
+    env.DB.prepare('SELECT * FROM country_licenses ORDER BY code ASC').all(),
+    env.KV.get('metrics:active_users')
+  ]);
+
+  return jsonResponse({
+    activeUsers: kvActiveUsers ? Number(kvActiveUsers) : 0,
+    overview: {
+      totalProviders: providerStats?.total || 0,
+      approvedProviders: providerStats?.approved || 0,
+      pendingProviders: providerStats?.pending || 0,
+      architects: providerStats?.architects || 0,
+      interiors: providerStats?.interiors || 0,
+      suppliers: providerStats?.suppliers || 0,
+      builders: builderCountRow?.count || 0,
+      builderProjects: projectCountRow?.count || 0,
+      totalLeads: leadStats?.total || 0,
+      awaitingVerifyLeads: leadStats?.awaiting_verify || 0,
+      totalTickets: ticketStats?.total || 0,
+      openTickets: ticketStats?.open_count || 0,
+      broadcastsSent: broadcastCountRow?.count || 0,
+      unreadNotifications: unreadNotifRow?.count || 0
+    },
+    countryLicenses: countryLicenses?.results || []
+  });
+}
+
+async function handleCountryLicenses(request, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT * FROM country_licenses ORDER BY country_name ASC').all();
+    return jsonResponse({ items: results || [] });
+  }
+
+  if (request.method === 'PUT' || request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (!body || !body.code) {
+      return jsonResponse({ error: 'Country code is required.' }, 400);
+    }
+
+    const code = String(body.code).toUpperCase().trim();
+    const isReq = body.is_required ? 1 : 0;
+    const title = body.license_title !== undefined ? String(body.license_title).trim() : null;
+
+    if (title !== null && !title) {
+      return jsonResponse({ error: 'License title cannot be empty.' }, 400);
+    }
+
+    const res = title !== null
+      ? await env.DB.prepare(
+          "UPDATE country_licenses SET license_title = ?, is_required = ?, updated_at = datetime('now') WHERE code = ?"
+        ).bind(title, isReq, code).run()
+      : await env.DB.prepare(
+          "UPDATE country_licenses SET is_required = ?, updated_at = datetime('now') WHERE code = ?"
+        ).bind(isReq, code).run();
+
+    if ((res.meta?.changes || 0) === 0) {
+      return jsonResponse({ error: 'Country license record not found.' }, 404);
+    }
+    const updated = await env.DB.prepare('SELECT * FROM country_licenses WHERE code = ?').bind(code).first();
+    return jsonResponse({ item: updated });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleProviders(request, url, env) {
+  if (request.method === 'GET') {
+    const role = url.searchParams.get('role');
+    const status = url.searchParams.get('status');
+    const country = url.searchParams.get('country');
+    const q = url.searchParams.get('q');
+
+    const conditions = [];
+    const params = [];
+
+    if (role && role !== 'ALL') {
+      conditions.push('role = ?');
+      params.push(role);
+    }
+    if (status && status !== 'ALL') {
+      conditions.push('status = ?');
+      params.push(status);
+    }
+    if (country && country !== 'ALL') {
+      conditions.push('country = ?');
+      params.push(country);
+    }
+    if (q) {
+      conditions.push('(name LIKE ? OR city LIKE ? OR license_number LIKE ? OR specialty LIKE ?)');
+      const like = `%${q.trim()}%`;
+      params.push(like, like, like, like);
+    }
+
+    const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const sql = `SELECT * FROM providers ${whereClause} ORDER BY id DESC`;
+    const { results } = await env.DB.prepare(sql).bind(...params).all();
+    return jsonResponse({ items: results || [] });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    if (!body || !body.name || !body.country || !body.city) {
+      return jsonResponse({ error: 'name, country, and city are required.' }, 400);
+    }
+    const validRoles = ['Architect', 'Interior', 'Supplier'];
+    const role = validRoles.includes(body.role) ? body.role : 'Architect';
+    const validStatuses = ['Pending', 'Approved', 'Declined', 'Suspended'];
+    const status = validStatuses.includes(body.status) ? body.status : 'Pending';
+
+    const result = await env.DB.prepare(
+      `INSERT INTO providers (role, name, owner_name, email, phone, website, specialty, fee_display, license_number, country, state, city, status, rating, projects_count, services_json)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      role,
+      String(body.name).trim(),
+      String(body.owner_name || '').trim(),
+      String(body.email || '').trim(),
+      String(body.phone || '').trim(),
+      String(body.website || '').trim(),
+      String(body.specialty || '').trim(),
+      String(body.fee_display || '').trim(),
+      String(body.license_number || '').trim(),
+      String(body.country).trim(),
+      String(body.state || '').trim(),
+      String(body.city).trim(),
+      status,
+      Number(body.rating || 0),
+      Number(body.projects_count || 0),
+      JSON.stringify(Array.isArray(body.services) ? body.services : [])
+    ).run();
+
+    const created = await env.DB.prepare('SELECT * FROM providers WHERE id = ?').bind(result.meta.last_row_id).first();
+    await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    return jsonResponse({ item: created }, 201);
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (!body || !body.id) {
+      return jsonResponse({ error: 'Provider id is required.' }, 400);
+    }
+    const validStatuses = ['Pending', 'Approved', 'Declined', 'Suspended'];
+    const fields = [];
+    const params = [];
+
+    if (body.status && validStatuses.includes(body.status)) {
+      fields.push('status = ?');
+      params.push(body.status);
+    }
+    if (body.role && ['Architect', 'Interior', 'Supplier'].includes(body.role)) {
+      fields.push('role = ?');
+      params.push(body.role);
+    }
+    if (body.decline_reason !== undefined) {
+      fields.push('decline_reason = ?');
+      params.push(String(body.decline_reason).trim());
+    }
+    if (body.name) {
+      fields.push('name = ?');
+      params.push(String(body.name).trim());
+    }
+    if (body.owner_name !== undefined) {
+      fields.push('owner_name = ?');
+      params.push(String(body.owner_name).trim());
+    }
+    if (body.specialty !== undefined) {
+      fields.push('specialty = ?');
+      params.push(String(body.specialty).trim());
+    }
+    if (body.fee_display !== undefined) {
+      fields.push('fee_display = ?');
+      params.push(String(body.fee_display).trim());
+    }
+    if (body.license_number !== undefined) {
+      fields.push('license_number = ?');
+      params.push(String(body.license_number).trim());
+    }
+    if (body.country) {
+      fields.push('country = ?');
+      params.push(String(body.country).trim());
+    }
+    if (body.state !== undefined) {
+      fields.push('state = ?');
+      params.push(String(body.state).trim());
+    }
+    if (body.city) {
+      fields.push('city = ?');
+      params.push(String(body.city).trim());
+    }
+    if (body.website !== undefined) {
+      fields.push('website = ?');
+      params.push(String(body.website).trim());
+    }
+    if (!fields.length) {
+      return jsonResponse({ error: 'No valid update fields supplied.' }, 400);
+    }
+
+    fields.push("updated_at = datetime('now')");
+    params.push(Number(body.id));
+
+    await env.DB.prepare(`UPDATE providers SET ${fields.join(', ')} WHERE id = ?`).bind(...params).run();
+    await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    const updated = await env.DB.prepare('SELECT * FROM providers WHERE id = ?').bind(Number(body.id)).first();
+    return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Provider not found.' }, 404);
+  }
+
+  if (request.method === 'DELETE') {
+    const id = Number(url.searchParams.get('id'));
+    if (!id) return jsonResponse({ error: 'Provider id is required.' }, 400);
+    await env.DB.prepare('DELETE FROM providers WHERE id = ?').bind(id).run();
+    await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    return jsonResponse({ deleted: id });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleBuilders(request, url, env) {
+  if (url.pathname === '/api/projects') {
+    if (request.method === 'GET') {
+      const { results } = await env.DB.prepare('SELECT * FROM builder_projects ORDER BY id DESC').all();
+      return jsonResponse({ items: results || [] });
+    }
+    if (request.method === 'POST') {
+      const body = await readJsonBody(request);
+      if (!body || !body.name || !body.builder_name || !body.country || !body.city) {
+        return jsonResponse({ error: 'name, builder_name, country, and city are required.' }, 400);
+      }
+      const res = await env.DB.prepare(
+        `INSERT INTO builder_projects (builder_id, builder_name, name, project_type, country, state, city, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        body.builder_id ? Number(body.builder_id) : null,
+        String(body.builder_name).trim(),
+        String(body.name).trim(),
+        String(body.project_type || 'Residential').trim(),
+        String(body.country).trim(),
+        String(body.state || '').trim(),
+        String(body.city).trim(),
+        body.status === 'Upcoming' || body.status === 'Completed' ? body.status : 'Active'
+      ).run();
+      const created = await env.DB.prepare('SELECT * FROM builder_projects WHERE id = ?').bind(res.meta.last_row_id).first();
+      return jsonResponse({ item: created }, 201);
+    }
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT * FROM builders ORDER BY id DESC').all();
+    return jsonResponse({ items: results || [] });
+  }
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    if (!body || !body.name || !body.country || !body.city) {
+      return jsonResponse({ error: 'name, country, and city are required.' }, 400);
+    }
+    const res = await env.DB.prepare(
+      `INSERT INTO builders (name, country, state, city, rera_id, status, website)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      String(body.name).trim(),
+      String(body.country).trim(),
+      String(body.state || '').trim(),
+      String(body.city).trim(),
+      String(body.rera_id || '').trim(),
+      body.status === 'Pending' || body.status === 'Inactive' ? body.status : 'Active',
+      String(body.website || '').trim()
+    ).run();
+    const created = await env.DB.prepare('SELECT * FROM builders WHERE id = ?').bind(res.meta.last_row_id).first();
+    return jsonResponse({ item: created }, 201);
+  }
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleLeads(request, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY id DESC').all();
+    return jsonResponse({ items: results || [] });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    if (!body || !body.client_name || !body.service_title || !body.country || !body.city) {
+      return jsonResponse({ error: 'client_name, service_title, country, and city are required.' }, 400);
+    }
+    const flow = body.flow_type === 'Direct' ? 'Direct' : 'Multi-Provider';
+    const initialStatus = flow === 'Direct' ? 'Sent' : 'Awaiting Verify';
+    const code = normalizeCode('#LD', body.lead_num);
+
+    const res = await env.DB.prepare(
+      `INSERT INTO leads (lead_code, flow_type, client_name, client_phone, client_email, otp_verified, category, service_title, country, state, city, area_sqft, budget_range, brief, selected_providers_json, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      code,
+      flow,
+      String(body.client_name).trim(),
+      String(body.client_phone || '').trim(),
+      String(body.client_email || '').trim(),
+      body.otp_verified ? 1 : 0,
+      String(body.category || 'Architect').trim(),
+      String(body.service_title).trim(),
+      String(body.country).trim(),
+      String(body.state || '').trim(),
+      String(body.city).trim(),
+      String(body.area_sqft || '').trim(),
+      String(body.budget_range || '').trim(),
+      String(body.brief || '').trim(),
+      JSON.stringify(Array.isArray(body.selected_providers) ? body.selected_providers : []),
+      initialStatus
+    ).run();
+
+    const created = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(res.meta.last_row_id).first();
+    return jsonResponse({ item: created }, 201);
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (!body || !body.id || !body.status) {
+      return jsonResponse({ error: 'Lead id and status are required.' }, 400);
+    }
+    const validStatuses = ['Awaiting Verify', 'Verified & Sent', 'Sent', 'Viewed', 'Responded', 'Rejected'];
+    if (!validStatuses.includes(body.status)) {
+      return jsonResponse({ error: 'Invalid lead status.' }, 400);
+    }
+    const isDispatch = body.status === 'Verified & Sent' || body.status === 'Sent';
+    await env.DB.prepare(
+      isDispatch
+        ? "UPDATE leads SET status = ?, dispatched_at = datetime('now') WHERE id = ?"
+        : 'UPDATE leads SET status = ? WHERE id = ?'
+    ).bind(body.status, Number(body.id)).run();
+
+    const updated = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(Number(body.id)).first();
+    return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Lead not found.' }, 404);
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleSupport(request, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT * FROM support_tickets ORDER BY id DESC').all();
+    return jsonResponse({ items: results || [] });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    if (!body || !body.subject || !body.requester_name || !body.description) {
+      return jsonResponse({ error: 'subject, requester_name, and description are required.' }, 400);
+    }
+    const code = normalizeCode('#TK', body.ticket_num);
+    const priority = ['Urgent', 'High', 'Normal'].includes(body.priority) ? body.priority : 'Normal';
+
+    const res = await env.DB.prepare(
+      `INSERT INTO support_tickets (ticket_code, subject, requester_name, requester_email, requester_phone, requester_role, category, priority, status, country, location, page_path, description)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Open', ?, ?, ?, ?)`
+    ).bind(
+      code,
+      String(body.subject).trim(),
+      String(body.requester_name).trim(),
+      String(body.requester_email || '').trim(),
+      String(body.requester_phone || '').trim(),
+      String(body.requester_role || 'Visitor').trim(),
+      String(body.category || 'General').trim(),
+      priority,
+      String(body.country || '').trim(),
+      String(body.location || '').trim(),
+      String(body.page_path || '/').trim(),
+      String(body.description).trim()
+    ).run();
+
+    const created = await env.DB.prepare('SELECT * FROM support_tickets WHERE id = ?').bind(res.meta.last_row_id).first();
+    return jsonResponse({ item: created }, 201);
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (!body || !body.id) {
+      return jsonResponse({ error: 'Ticket id is required.' }, 400);
+    }
+    const status = ['Open', 'Pending User', 'Resolved'].includes(body.status) ? body.status : 'Open';
+    const note = body.resolution_note !== undefined ? String(body.resolution_note).trim() : '';
+    const closedBy = status === 'Resolved' ? String(body.closed_by || 'Superadmin').trim() : '';
+
+    await env.DB.prepare(
+      "UPDATE support_tickets SET status = ?, resolution_note = ?, closed_by = ?, updated_at = datetime('now') WHERE id = ?"
+    ).bind(status, note, closedBy, Number(body.id)).run();
+
+    const updated = await env.DB.prepare('SELECT * FROM support_tickets WHERE id = ?').bind(Number(body.id)).first();
+    return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Ticket not found.' }, 404);
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleBroadcasts(request, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT * FROM broadcasts ORDER BY id DESC').all();
+    return jsonResponse({ items: results || [] });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    if (!body || !body.title || !body.message || !body.target_label) {
+      return jsonResponse({ error: 'title, message, and target_label are required.' }, 400);
+    }
+    const validScopes = ['Global', 'Country', 'State', 'City', 'Individual'];
+    const scope = validScopes.includes(body.scope) ? body.scope : 'Global';
+
+    const res = await env.DB.prepare(
+      `INSERT INTO broadcasts (title, message, scope, audience, country, state, city, target_label, recipients_label, channels, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Delivered')`
+    ).bind(
+      String(body.title).trim(),
+      String(body.message).trim(),
+      scope,
+      String(body.audience || 'All Studios').trim(),
+      String(body.country || 'Global').trim(),
+      String(body.state || '').trim(),
+      String(body.city || '').trim(),
+      String(body.target_label).trim(),
+      String(body.recipients_label || 'All Matching').trim(),
+      String(body.channels || 'Dashboard + Email').trim()
+    ).run();
+
+    const created = await env.DB.prepare('SELECT * FROM broadcasts WHERE id = ?').bind(res.meta.last_row_id).first();
+    return jsonResponse({ item: created }, 201);
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleNotifications(request, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT * FROM notifications ORDER BY id DESC').all();
+    return jsonResponse({ items: results || [] });
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (body && body.markAllRead) {
+      await env.DB.prepare("UPDATE notifications SET status = 'Read'").run();
+      return jsonResponse({ ok: true });
+    }
+    if (!body || !body.id) {
+      return jsonResponse({ error: 'Notification id or markAllRead is required.' }, 400);
+    }
+    const status = body.status === 'Unread' ? 'Unread' : 'Read';
+    await env.DB.prepare('UPDATE notifications SET status = ? WHERE id = ?').bind(status, Number(body.id)).run();
+    const updated = await env.DB.prepare('SELECT * FROM notifications WHERE id = ?').bind(Number(body.id)).first();
+    return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Notification not found.' }, 404);
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleMedia(request, url, env) {
+  const keyParam = url.pathname.replace(/^\/api\/media\/?/, '');
+
+  if (request.method === 'GET') {
+    if (!keyParam) {
+      const list = await env.R2.list({ limit: 50 });
+      return jsonResponse({
+        objects: (list.objects || []).map((obj) => ({
+          key: obj.key,
+          size: obj.size,
+          uploaded: obj.uploaded
+        }))
+      });
+    }
+    const object = await env.R2.get(decodeURIComponent(keyParam));
+    if (!object) {
+      return jsonResponse({ error: 'Object not found in R2.' }, 404);
+    }
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set('etag', object.httpEtag);
+    return new Response(object.body, { headers });
+  }
+
+  if (request.method === 'POST' || request.method === 'PUT') {
+    const key = keyParam ? decodeURIComponent(keyParam) : url.searchParams.get('key');
+    if (!key) {
+      return jsonResponse({ error: 'R2 object key is required (?key=path/file.ext).' }, 400);
+    }
+    const contentType = request.headers.get('content-type') || 'application/octet-stream';
+    const data = await request.arrayBuffer();
+    const uploaded = await env.R2.put(key, data, {
+      httpMetadata: { contentType }
+    });
+    return jsonResponse({
+      key: uploaded.key,
+      size: uploaded.size,
+      etag: uploaded.etag
+    }, 201);
+  }
+
+  if (request.method === 'DELETE') {
+    if (!keyParam) {
+      return jsonResponse({ error: 'R2 object key is required.' }, 400);
+    }
+    await env.R2.delete(decodeURIComponent(keyParam));
+    return jsonResponse({ deleted: decodeURIComponent(keyParam) });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleKvState(request, url, env) {
+  const key = url.searchParams.get('key');
+  if (request.method === 'GET') {
+    if (!key) {
+      const list = await env.KV.list({ limit: 50 });
+      return jsonResponse({ keys: list.keys || [] });
+    }
+    const val = await env.KV.get(key);
+    return jsonResponse({ key, value: val });
+  }
+
+  if (request.method === 'POST' || request.method === 'PUT') {
+    const body = await readJsonBody(request);
+    if (!body || !body.key || body.value === undefined) {
+      return jsonResponse({ error: 'key and value are required.' }, 400);
+    }
+    const ttl = Number(body.ttl) > 0 ? { expirationTtl: Number(body.ttl) } : undefined;
+    await env.KV.put(String(body.key), String(body.value), ttl);
+    return jsonResponse({ ok: true, key: String(body.key) }, 201);
+  }
+
+  if (request.method === 'DELETE') {
+    if (!key) return jsonResponse({ error: 'key query param is required.' }, 400);
+    await env.KV.delete(key);
+    return jsonResponse({ deleted: key });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // 1. Protect Superadmin pages from unauthenticated direct access at the Edge
+    if (url.pathname.toLowerCase().startsWith('/superadmin') && !isPublicSuperadminPath(url.pathname)) {
+      const auth = await getAuthenticatedSession(request, env);
+      if (!auth) {
+        const loginUrl = new URL('/superadmin/', url.origin);
+        loginUrl.searchParams.set('redirect', url.pathname + url.search);
+        return Response.redirect(loginUrl.toString(), 302);
+      }
+      return env.ASSETS.fetch(request);
+    }
+
+    // 2. API Routes
+    if (url.pathname.startsWith('/api/')) {
+      try {
+        if (url.pathname === '/api/health') return await handleHealth(env);
+        if (url.pathname === '/api/public/globe-countries' && request.method === 'GET') {
+          return await handlePublicGlobeCountries(request, env);
+        }
+        if (url.pathname.startsWith('/api/auth/')) return await handleAuth(request, url, env);
+
+        // Require authenticated Superadmin KV session for all admin data endpoints
+        const auth = await getAuthenticatedSession(request, env);
+        if (!auth) {
+          return jsonResponse({ error: 'Unauthorized. Please log in as Superadmin.' }, 401);
+        }
+
+        if (url.pathname === '/api/bootstrap') return await handleBootstrap(env);
+        if (url.pathname === '/api/country-licenses') return await handleCountryLicenses(request, env);
+        if (url.pathname === '/api/providers') return await handleProviders(request, url, env);
+        if (url.pathname === '/api/builders' || url.pathname === '/api/projects') return await handleBuilders(request, url, env);
+        if (url.pathname === '/api/leads') return await handleLeads(request, env);
+        if (url.pathname === '/api/support') return await handleSupport(request, env);
+        if (url.pathname === '/api/broadcasts') return await handleBroadcasts(request, env);
+        if (url.pathname === '/api/notifications') return await handleNotifications(request, env);
+        if (url.pathname === '/api/media' || url.pathname.startsWith('/api/media/')) return await handleMedia(request, url, env);
+        if (url.pathname === '/api/kv/state') return await handleKvState(request, url, env);
+
+        return jsonResponse({ error: 'API route not found.' }, 404);
+      } catch (err) {
+        return jsonResponse({ error: err.message || 'Internal server error' }, 500);
+      }
+    }
+
+    // 3. Public Static Assets
+    return env.ASSETS.fetch(request);
+  }
+};

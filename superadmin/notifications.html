@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — ArchSaga Admin</title>
+  <meta name="description" content="Superadmin notification feed and alert preferences for ArchSaga.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Notifications</a>
+          </div>
+          <h1 class="page-title">Notifications</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search alerts...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-bell"></i> All Alerts</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Activity Feed</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionAllAlerts"><span class="nav-icon"><i class="fas fa-bell"></i></span> All Alerts <span class="nav-badge" id="alertsNavBadge">0</span></a>
+              <a href="#" class="settings-nav-item" data-section="sectionAlertRules"><span class="nav-icon"><i class="fas fa-sliders"></i></span> Alert Preferences</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. ALL ALERTS (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionAllAlerts" class="settings-section active notif-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">System &amp; Directory Notifications (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">New studio signups, stored multi-leads, support tickets, builder requests, and broadcast updates.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar" id="markAllReadBtn"><i class="fas fa-check-double icon-mr"></i> Mark All Read</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-notif-search" placeholder="Search alerts, studio, lead, ticket..." aria-label="Search notifications">
+
+                <select class="form-select js-notif-module" aria-label="Filter by module">
+                  <option value="ALL" selected>Module: All</option>
+                  <option value="Global Studio">Global Studio</option>
+                  <option value="Lead Center">Lead Center</option>
+                  <option value="Support Desk">Support Desk</option>
+                  <option value="Real Estate Builder">Real Estate Builder</option>
+                  <option value="Interior Designer">Interior Designer</option>
+                  <option value="Supplier">Supplier</option>
+                  <option value="Broadcast Center">Broadcast Center</option>
+                </select>
+
+                <select class="form-select js-notif-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                  <option value="Global">Global</option>
+                </select>
+
+                <select class="form-select js-notif-status" aria-label="Filter by read status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Unread">Unread</option>
+                  <option value="Read">Read</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" id="notificationsBoxGrid">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No notifications match your Module, Country, Status, or search criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Notifications</button>
+            </div>
+          </div>
+
+          <!-- 2. ALERT PREFERENCES -->
+          <div id="sectionAlertRules" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Notification Channels</h3>
+                <p>Control which events trigger Superadmin bell alerts and email digests.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">New Studio Approval Requests</span>
+                      <span class="toggle-description">Alert immediately when an Architect, Interior Designer, or Supplier registers.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Unclaimed Lead Escalations</span>
+                      <span class="toggle-description">Notify when a priority multi-lead exceeds its response window.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Notification preferences saved!">Save Preferences</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- NOTIFICATION DETAIL POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="notifDetailModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="notifModalTitle">Notification Details</h3>
+          <p id="notifModalSub">Module event &amp; quick action</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeNotifModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="inspect-detail-grid" id="notifModalMetaGrid"></div>
+
+        <div class="lead-brief-box">
+          <span class="lead-brief-label">Alert Summary</span>
+          <p class="lead-brief-text" id="notifModalBody"></p>
+        </div>
+      </div>
+      <div class="admin-modal-footer">
+        <button type="button" class="btn-test btn-toolbar" id="closeNotifModalBtn">Close</button>
+        <a href="studios.html" class="btn-save btn-toolbar" id="notifModalJumpLink"><i class="fas fa-arrow-up-right-from-square icon-mr"></i> Open Module</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/notifications.js"></script>
+</body>
+
+</html>

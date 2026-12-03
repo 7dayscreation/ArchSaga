@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architect Studio Profile — ArchSaga Worldwide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+  <main class="container" id="profileRoot"></main>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="assets/js/archsagas-core.js"></script>
+  <script>
+    renderFrontendShell('profile');
+    const params = new URLSearchParams(window.location.search);
+    const archId = params.get('id') || 'arch-in-1';
+    const prefillBudget = params.get('budget') || '';
+    const prefillArea = params.get('area') || '4200';
+    const prefillTypology = params.get('typology') || 'Villa';
+
+    function renderProfilePage() {
+      const state = getUnifiedState();
+      const arch = getArchitectById(archId);
+      const isFollowed = state.followedIds.includes(arch.id);
+      const isSaved = state.savedIds.includes(arch.id);
+      const reviews = arch.reviews || [];
+
+      document.getElementById('profileRoot').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+          <a href="index.html" class="btn btn-secondary btn-sm">
+            <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Back to World Map
+          </a>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12.5px;color:var(--ink-secondary);font-weight:600;">Switch Global Studio:</span>
+            <select class="form-control" style="width:auto;padding:7px 12px;font-size:13px;" onchange="location.href='architect-profile.html?id='+this.value">
+              ${state.architects.map(a => `<option value="${a.id}" ${a.id === arch.id ? 'selected' : ''}>${a.name} (${a.city}, ${a.country})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;margin-bottom:24px;">
+          <div style="height:260px;background:#111;">
+            <img src="${arch.gallery[0]}" alt="${arch.name}" style="width:100%;height:100%;object-fit:cover;opacity:0.88;" />
+          </div>
+          <div style="padding:24px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:-52px;position:relative;">
+            <div style="display:flex;align-items:flex-end;gap:18px;">
+              <img src="${arch.avatar}" alt="${arch.principal}" style="width:96px;height:96px;border-radius:22px;object-fit:cover;border:4px solid #FFFFFF;box-shadow:var(--shadow-md);background:#fff;" />
+              <div style="padding-top:42px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="badge badge-verified"><i data-lucide="shield-check" style="width:13px;height:13px;"></i> ${arch.regBoard}: ${arch.regNumber}</span>
+                  <span class="badge badge-dark">${arch.country}</span>
+                  <span class="badge badge-muted">${arch.style}</span>
+                </div>
+                <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;">${arch.name}</h1>
+                <p style="font-size:13.5px;color:var(--ink-secondary);">Principal: <strong>${arch.principal}</strong> • ${arch.locality}, ${arch.city}, ${arch.country}</p>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="handleProfileSave()">
+                <i data-lucide="heart" style="width:15px;height:15px;${isSaved ? 'fill:#EF4444;color:#EF4444;' : ''}"></i>
+                <span>${isSaved ? 'Shortlisted' : 'Save'}</span>
+              </button>
+              <button class="btn ${isFollowed ? 'btn-secondary' : 'btn-primary'}" onclick="handleProfileFollow()">
+                <i data-lucide="${isFollowed ? 'user-check' : 'user-plus'}" style="width:16px;height:16px;"></i>
+                <span>${isFollowed ? 'Following' : 'Follow'}</span>
+                <span class="badge badge-muted">${arch.followers}</span>
+              </button>
+              <a href="#inquirySection" class="btn btn-primary">
+                <i data-lucide="send" style="width:15px;height:15px;"></i> Send Brief
+              </a>
+            </div>
+          </div>
+
+          <div style="padding:16px 28px;border-top:1px solid var(--border-subtle);display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:#FAFAFA;">
+            <div><span style="font-size:12px;color:var(--ink-secondary);">Base Design Fee</span><div style="font-size:18px;font-weight:800;">${arch.currencySymbol}${arch.feePerSqFt.toLocaleString()} / sq.ft</div></div>
+            <div><span style="font-size:12px;color:var(--ink-secondary);">Project Budget Scope</span><div style="font-size:18px;font-weight:800;">${formatBudgetRange(arch)}</div></div>
+            <div><span style="font-size:12px;color:var(--ink-secondary);">Experience</span><div style="font-size:18px;font-weight:800;">${arch.experienceYears} Yrs (${arch.completedProjects} Built)</div></div>
+            <div><span style="font-size:12px;color:var(--ink-secondary);">Client Rating</span><div style="font-size:18px;font-weight:800;">★ ${arch.rating} / 5.0</div></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:24px;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:24px;">
+            <div class="card" style="padding:24px;">
+              <h2 style="font-size:18px;font-weight:800;margin-bottom:10px;">Practice Overview</h2>
+              <p style="font-size:14px;color:var(--ink-secondary);line-height:1.65;">${arch.bio}</p>
+            </div>
+
+            <div class="card" style="padding:24px;">
+              <h2 style="font-size:18px;font-weight:800;margin-bottom:16px;">Selected Built Portfolio (${arch.projects.length})</h2>
+              <div class="grid-2">
+                ${arch.projects.map(p => `
+                  <div style="border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden;">
+                    <img src="${p.image}" alt="${p.title}" style="width:100%;height:175px;object-fit:cover;" />
+                    <div style="padding:14px;">
+                      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-secondary);margin-bottom:4px;">
+                        <span>${p.category} • ${p.year}</span>
+                        <strong>${p.budget}</strong>
+                      </div>
+                      <h3 style="font-size:15.5px;font-weight:800;margin-bottom:3px;">${p.title}</h3>
+                      <p style="font-size:12.5px;color:var(--ink-secondary);">${p.location} • ${p.area}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card" style="padding:24px;">
+              <h2 style="font-size:18px;font-weight:800;margin-bottom:16px;">Services & Fee Structure</h2>
+              ${arch.services.map(s => `
+                <div style="padding:16px;border-radius:14px;background:var(--bg-canvas);display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px;">
+                  <div>
+                    <h4 style="font-size:15px;font-weight:800;margin-bottom:4px;">${s.title}</h4>
+                    <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:6px;">${s.desc}</p>
+                    <span class="badge badge-muted">Timeline: ${s.duration}</span>
+                  </div>
+                  <strong style="font-size:15px;white-space:nowrap;">${s.rate}</strong>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Verified Client Reviews & Add Review -->
+            <div class="card" style="padding:24px;">
+              <h2 style="font-size:18px;font-weight:800;margin-bottom:14px;">Client Reviews (${reviews.length})</h2>
+              ${reviews.length === 0 ? '<p style="font-size:13.5px;color:var(--ink-secondary);margin-bottom:16px;">No reviews yet. Be the first client to share project feedback.</p>' : reviews.map(r => `
+                <div style="padding:14px;border:1px solid var(--border-subtle);border-radius:14px;margin-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <strong>${r.author} <span style="font-weight:500;font-size:12px;color:var(--ink-secondary);">• ${r.location} (${r.project})</span></strong>
+                    <span style="font-weight:800;">★ ${r.rating}.0</span>
+                  </div>
+                  <p style="font-size:13px;color:var(--ink-secondary);">${r.text}</p>
+                </div>
+              `).join('')}
+
+              <form id="addReviewForm" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);">
+                <h4 style="font-size:14px;font-weight:800;margin-bottom:10px;">Write a Client Review</h4>
+                <div class="grid-3">
+                  <input type="text" id="revAuthor" class="form-control" placeholder="Your Name" required />
+                  <input type="text" id="revProject" class="form-control" placeholder="Project Name / City" required />
+                  <select id="revRating" class="form-control">
+                    <option value="5">★★★★★ (5.0)</option>
+                    <option value="4">★★★★☆ (4.0)</option>
+                  </select>
+                </div>
+                <textarea id="revText" class="form-control" rows="2" placeholder="Share your experience working with ${arch.name}..." style="margin:10px 0;" required></textarea>
+                <button type="submit" class="btn btn-secondary btn-sm">Publish Review</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Sticky Prefilled Project Brief Form -->
+          <div class="card" id="inquirySection" style="padding:24px;position:sticky;top:94px;">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;">Contact ${arch.name}</h2>
+            <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:16px;">Submit your project requirements directly to ${arch.principal}'s Studio Dashboard.</p>
+
+            <form id="clientInquiryForm">
+              <div class="form-group">
+                <label class="form-label">Your Full Name *</label>
+                <input type="text" id="inqName" class="form-control" placeholder="Full Name" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Email *</label>
+                  <input type="email" id="inqEmail" class="form-control" placeholder="you@domain.com" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone / WhatsApp *</label>
+                  <input type="tel" id="inqPhone" class="form-control" placeholder="+1 / +91 / +44..." required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Your Country</label>
+                  <input type="text" id="inqCountry" class="form-control" value="${arch.country}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Project Typology</label>
+                  <input type="text" id="inqTypology" class="form-control" value="${prefillTypology}" required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Budget (${arch.currency})</label>
+                  <input type="text" id="inqBudget" class="form-control" value="${prefillBudget || (arch.currencySymbol + arch.minBudgetLocal.toLocaleString())}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Area (sq.ft)</label>
+                  <input type="number" id="inqArea" class="form-control" value="${prefillArea}" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Project Brief & Site Location *</label>
+                <textarea id="inqMessage" class="form-control" rows="3" placeholder="Share plot dimensions, locality, and timeline..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                <i data-lucide="send" style="width:15px;height:15px;"></i> Send Project Inquiry
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('clientInquiryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const s = getUnifiedState();
+        s.inquiries.unshift({
+          id: 'inq-' + Date.now(),
+          architectId: arch.id,
+          clientName: document.getElementById('inqName').value.trim(),
+          clientEmail: document.getElementById('inqEmail').value.trim(),
+          clientPhone: document.getElementById('inqPhone').value.trim(),
+          country: document.getElementById('inqCountry').value.trim(),
+          city: arch.city,
+          typology: document.getElementById('inqTypology').value.trim(),
+          budgetDisplay: document.getElementById('inqBudget').value.trim(),
+          areaSqFt: Number(document.getElementById('inqArea').value),
+          message: document.getElementById('inqMessage').value.trim(),
+          status: 'New',
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        saveUnifiedState(s);
+        e.target.reset();
+        showToast(`Project inquiry delivered to ${arch.name}'s dashboard!`);
+      });
+
+      document.getElementById('addReviewForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const s = getUnifiedState();
+        const target = s.architects.find(a => a.id === arch.id);
+        if (!target.reviews) target.reviews = [];
+        target.reviews.unshift({
+          author: document.getElementById('revAuthor').value.trim(),
+          location: arch.city + ', ' + arch.country,
+          project: document.getElementById('revProject').value.trim(),
+          rating: Number(document.getElementById('revRating').value),
+          text: document.getElementById('revText').value.trim()
+        });
+        target.reviewsCount += 1;
+        saveUnifiedState(s);
+        showToast('Thank you! Your review is now live.');
+        renderProfilePage();
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleProfileFollow() {
+      const res = toggleFollowArchitect(archId);
+      showToast(res.following ? 'Following studio' : 'Unfollowed studio');
+      renderProfilePage();
+    }
+
+    function handleProfileSave() {
+      const saved = toggleSaveArchitect(archId);
+      const s = getUnifiedState();
+      const countEl = document.getElementById('navShortlistCount');
+      if (countEl) countEl.textContent = s.savedIds.length;
+      showToast(saved ? 'Saved to Shortlist' : 'Removed from Shortlist');
+      renderProfilePage();
+    }
+
+    renderProfilePage();
+  </script>
+</body>
+</html>

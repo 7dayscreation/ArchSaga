@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Desk — ArchSaga Admin</title>
+  <meta name="description" content="Frontend user support tickets, verification helpdesk, resolved archive, and SLA rules for ArchSaga Superadmin.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Support Desk</a>
+          </div>
+          <h1 class="page-title">Support Desk</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search support sections...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-headset"></i> Open Tickets</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">User Tickets</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionOpenTickets"><span class="nav-icon"><i class="fas fa-headset"></i></span> Open Tickets <span class="nav-badge" id="openTicketsNavBadge">0</span></a>
+              <a href="#" class="settings-nav-item" data-section="sectionResolvedTickets"><span class="nav-icon"><i class="fas fa-box-archive"></i></span> Resolved Archive <span class="nav-badge" id="resolvedTicketsNavBadge">0</span></a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Configuration</div>
+              <a href="#" class="settings-nav-item" data-section="sectionSla"><span class="nav-icon"><i class="fas fa-stopwatch"></i></span> SLA &amp; Auto-Rules</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. OPEN TICKETS (4-COLUMN BOXES + SEARCH/FILTER TOOLBAR) -->
+          <div id="sectionOpenTickets" class="settings-section active ticket-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Frontend Support Tickets (<span class="tabular js-open-visible">0</span> of <span class="tabular js-open-total">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Issues raised by frontend Visitors, Architect Studios, Interior Designers, Suppliers, and Builders.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <span class="status-badge connected"><span class="status-dot"></span> Avg SLA: --</span>
+                  <button type="button" class="btn-test btn-toolbar js-reset-open-filters">Reset Filters</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-open-search" placeholder="Search #ID, subject, user, city..." aria-label="Search open tickets">
+
+                <select class="form-select js-open-role" aria-label="Filter by user role">
+                  <option value="ALL" selected>User Role: All</option>
+                  <option value="Visitor">Visitor</option>
+                  <option value="Architect">Architect</option>
+                  <option value="Interior">Interior</option>
+                  <option value="Supplier">Supplier</option>
+                  <option value="Builder">Builder</option>
+                </select>
+
+                <select class="form-select js-open-category" aria-label="Filter by category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Verification">Verification</option>
+                  <option value="Lead Delivery">Lead Delivery</option>
+                  <option value="Catalog">Catalog</option>
+                  <option value="Account & Login">Account &amp; Login</option>
+                  <option value="Billing">Billing</option>
+                  <option value="Report">Report</option>
+                </select>
+
+                <select class="form-select js-open-priority" aria-label="Filter by priority">
+                  <option value="ALL" selected>Priority: All</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="High">High</option>
+                  <option value="Normal">Normal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" id="openTicketsBoxGrid">
+            </div>
+
+            <div class="empty-box-card js-open-empty">
+              <p>No open support tickets match your Role, Category, Priority, or search query.</p>
+              <button type="button" class="btn-save btn-toolbar js-open-empty-reset">Show All Open Tickets</button>
+            </div>
+          </div>
+
+          <!-- 2. RESOLVED ARCHIVE (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionResolvedTickets" class="settings-section ticket-resolved-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Resolved Tickets (<span class="tabular js-resolved-visible">0</span> of <span class="tabular js-resolved-total">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Completed frontend tickets with reply history. Reopen any ticket if the user replies back.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-resolved-filters">Reset Filters</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-resolved-search" placeholder="Search resolved #ID, user, note..." aria-label="Search resolved tickets">
+
+                <select class="form-select js-resolved-role" aria-label="Filter resolved by role">
+                  <option value="ALL" selected>User Role: All</option>
+                  <option value="Visitor">Visitor</option>
+                  <option value="Architect">Architect</option>
+                  <option value="Interior">Interior</option>
+                  <option value="Supplier">Supplier</option>
+                  <option value="Builder">Builder</option>
+                </select>
+
+                <select class="form-select js-resolved-category" aria-label="Filter resolved by category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Verification">Verification</option>
+                  <option value="Lead Delivery">Lead Delivery</option>
+                  <option value="Catalog">Catalog</option>
+                  <option value="Account & Login">Account &amp; Login</option>
+                  <option value="Billing">Billing</option>
+                  <option value="Report">Report</option>
+                </select>
+
+                <select class="form-select js-resolved-priority" aria-label="Filter resolved by priority">
+                  <option value="ALL" selected>Priority: All</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="High">High</option>
+                  <option value="Normal">Normal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" id="resolvedTicketsBoxGrid">
+            </div>
+
+            <div class="empty-box-card js-resolved-empty">
+              <p>No resolved tickets match your filters.</p>
+              <button type="button" class="btn-save btn-toolbar js-resolved-empty-reset">Show All Resolved Tickets</button>
+            </div>
+          </div>
+
+          <!-- 3. SLA & AUTO-RULES -->
+          <div id="sectionSla" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Support Desk SLA &amp; Auto-Rules</h3>
+                <p>Configure frontend ticket intake acknowledgments, SLA windows, and Superadmin alerts.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Auto-Acknowledge Frontend Tickets via Email</span>
+                      <span class="toggle-description">Immediately send a tracking ID (#TK-xxx) when a user submits a ticket.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Escalate Urgent Tickets Unanswered After 2 Hours</span>
+                      <span class="toggle-description">Push alert to active Superadmins when OTP or verification blockers approach SLA.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Attach Frontend Page Route &amp; Country Automatically</span>
+                      <span class="toggle-description">Capture the URL and user role automatically on Cloudflare Workers ticket intake.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Support SLA policy updated!">Save SLA Rules</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TICKET INSPECT & REPLY POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="ticketDetailModal" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="ticketModalTitle">Support Ticket</h3>
+          <p id="ticketModalSub">Frontend ticket inspection &amp; reply</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeTicketModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="ticketReplyForm">
+        <div class="admin-modal-body">
+          <div class="inspect-detail-grid" id="ticketModalMetaGrid"></div>
+
+          <div class="lead-brief-box provider-section-gap">
+            <span class="lead-brief-label">User Issue Description</span>
+            <p class="lead-brief-text" id="ticketModalIssueText"></p>
+          </div>
+
+          <div class="form-grid provider-section-gap">
+            <div class="form-row">
+              <label class="form-label" for="ticketCannedSelect">Quick Reply Template</label>
+              <select class="form-select" id="ticketCannedSelect">
+                <option value="">Choose a quick reply template...</option>
+                <option value="license">License badge verified &amp; refreshed on your public profile.</option>
+                <option value="otp">We cleared your OTP rate limit and dispatched your inquiry safely.</option>
+                <option value="catalog">We updated the directory record. Please refresh your dashboard.</option>
+                <option value="invoice">Updated GST tax invoice has been emailed to your registered address.</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="ticketActionStatus">Update Ticket Status</label>
+              <select class="form-select" id="ticketActionStatus">
+                <option value="Resolved" selected>Mark Resolved &amp; Archive</option>
+                <option value="Pending User">Keep Open (Awaiting User)</option>
+                <option value="Urgent">Escalate Priority to Urgent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="ticketReplyMessage">Reply to User</label>
+            <textarea class="form-textarea" id="ticketReplyMessage" rows="3" placeholder="Write your helpful reply to the user or studio..." required></textarea>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="closeTicketModalBtn">Close</button>
+          <button type="submit" class="btn-save btn-toolbar" id="submitTicketReplyBtn"><i class="fas fa-paper-plane icon-mr"></i> Send Reply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/support.js"></script>
+</body>
+
+</html>

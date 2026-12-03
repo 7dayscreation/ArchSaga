@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broadcast Center — ArchSaga Admin</title>
+  <meta name="description" content="Broadcast Center for sending announcements and banners across ArchSaga.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Broadcast Center</a>
+          </div>
+          <h1 class="page-title">Broadcast Center</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search broadcasts...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-tower-broadcast"></i> Compose Broadcast</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Messaging</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionCompose"><span class="nav-icon"><i class="fas fa-tower-broadcast"></i></span> Compose Broadcast</a>
+              <a href="#" class="settings-nav-item" data-section="sectionHistory"><span class="nav-icon"><i class="fas fa-clock-rotate-left"></i></span> Sent Campaigns <span class="nav-badge" id="campaignsBadge">0</span></a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Frontend Notices</div>
+              <a href="#" class="settings-nav-item" data-section="sectionSiteBanner"><span class="nav-icon"><i class="fas fa-bullhorn"></i></span> Live Site Banner</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. COMPOSE BROADCAST -->
+          <div id="sectionCompose" class="settings-section active">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>New Platform Broadcast</h3>
+                <p>Send Country-wise, State-wise, City-wise, or Individual notices across ArchSaga.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label" for="composeScope">Broadcast Scope</label>
+                    <select class="form-select" id="composeScope">
+                      <option value="Global" selected>Global (All Countries)</option>
+                      <option value="Country">Country Wise</option>
+                      <option value="State">State Wise</option>
+                      <option value="City">City Wise</option>
+                      <option value="Individual">Individual Studio / Member</option>
+                    </select>
+                  </div>
+                  <div class="form-row" id="composeAudienceRow">
+                    <label class="form-label" for="composeAudience">Target Audience</label>
+                    <select class="form-select" id="composeAudience">
+                      <option value="All Studios" selected>All Registered Studios</option>
+                      <option value="Architects">Architects Only</option>
+                      <option value="Interior Designers">Interior Designers Only</option>
+                      <option value="Suppliers">Material Suppliers Only</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid cols-3 is-hidden" id="composeLocationGrid">
+                  <div class="form-row" id="composeCountryWrap">
+                    <label class="form-label" for="composeCountry">Country</label>
+                    <select class="form-select" id="composeCountry">
+                      <option value="India" selected>India</option>
+                      <option value="UAE">UAE</option>
+                      <option value="USA">USA</option>
+                      <option value="UK">UK</option>
+                    </select>
+                  </div>
+                  <div class="form-row is-hidden" id="composeStateWrap">
+                    <label class="form-label" for="composeState">State / Emirate</label>
+                    <select class="form-select" id="composeState">
+                      <option value="Gujarat" selected>Gujarat</option>
+                      <option value="Maharashtra">Maharashtra</option>
+                      <option value="Karnataka">Karnataka</option>
+                    </select>
+                  </div>
+                  <div class="form-row is-hidden" id="composeCityWrap">
+                    <label class="form-label" for="composeCity">City</label>
+                    <select class="form-select" id="composeCity">
+                      <option value="Ahmedabad" selected>Ahmedabad</option>
+                      <option value="Surat">Surat</option>
+                      <option value="Vadodara">Vadodara</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid is-hidden" id="composeIndividualGrid">
+                  <div class="form-row">
+                    <label class="form-label" for="composeIndividualStudio">Select Individual Studio / Member</label>
+                    <select class="form-select" id="composeIndividualStudio">
+                      <option value="" selected>Select registered studio, designer, or supplier...</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label" for="composeIndividualEmail">Or Enter Custom Email / Studio ID</label>
+                    <input type="text" class="form-input" id="composeIndividualEmail" placeholder="e.g., studio@example.com or #STU-1042">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <label class="form-label" for="composeHeadline">Broadcast Headline</label>
+                  <input type="text" class="form-input" id="composeHeadline" placeholder="e.g., New Real Estate Builder Projects Added for Q4">
+                </div>
+                <div class="form-row">
+                  <label class="form-label" for="composeBody">Message Body</label>
+                  <textarea class="form-textarea" id="composeBody" rows="4" placeholder="Write the announcement or direct message to send..."></textarea>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Delivery Channels</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" class="js-compose-channel" value="Dashboard" checked> Dashboard Notification</label>
+                    <label class="checkbox-item"><input type="checkbox" class="js-compose-channel" value="Email" checked> Email Digest</label>
+                    <label class="checkbox-item"><input type="checkbox" class="js-compose-channel" value="Top Banner"> Top Announcement Bar</label>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-test" id="previewBroadcastBtn"><i class="fas fa-eye icon-mr"></i> Preview Message</button>
+                <button type="button" class="btn-save" id="sendBroadcastBtn"><i class="fas fa-paper-plane icon-mr"></i> Send Broadcast</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. SENT CAMPAIGNS (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionHistory" class="settings-section broadcast-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Sent Campaigns (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Filter broadcasts by Scope (Country, State, City, Individual), Audience, or Status. View message or resend anytime.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar js-jump-compose"><i class="fas fa-plus icon-mr"></i> Compose Broadcast</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-camp-search" placeholder="Search headline, target, message..." aria-label="Search sent campaigns">
+
+                <select class="form-select js-camp-scope" aria-label="Filter by broadcast scope">
+                  <option value="ALL" selected>Scope: All</option>
+                  <option value="Global">Global</option>
+                  <option value="Country">Country Wise</option>
+                  <option value="State">State Wise</option>
+                  <option value="City">City Wise</option>
+                  <option value="Individual">Individual</option>
+                </select>
+
+                <select class="form-select js-camp-audience" aria-label="Filter by audience">
+                  <option value="ALL" selected>Audience: All</option>
+                  <option value="All Studios">All Studios</option>
+                  <option value="Architects">Architects</option>
+                  <option value="Interior Designers">Interior Designers</option>
+                  <option value="Suppliers">Suppliers</option>
+                  <option value="Individual">Individual</option>
+                </select>
+
+                <select class="form-select js-camp-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="Global">Global</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-camp-status" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Scheduled">Scheduled</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" id="campaignsBoxGrid">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No sent campaigns match your Scope, Audience, Country, or search criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Campaigns</button>
+            </div>
+          </div>
+
+          <!-- 3. LIVE SITE BANNER -->
+          <div id="sectionSiteBanner" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Frontend Announcement Banner</h3>
+                <p>Publish a live top announcement bar on the ArchSaga public directory.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Show Global Top Banner</span>
+                      <span class="toggle-description">Display announcement above directory search results.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Banner Copy</label>
+                    <input type="text" class="form-input" value="New: Compare verified Architects, Interior Designers & Builders in your city.">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">CTA Link</label>
+                    <input type="text" class="form-input" value="/index.html#lead-form">
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Frontend banner updated!">Publish Banner</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- VIEW / PREVIEW BROADCAST MESSAGE POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="campaignMessageModal" role="dialog" aria-modal="true" aria-labelledby="campaignModalTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="campaignModalTitle">Campaign Message</h3>
+          <p id="campaignModalSub">Targeted broadcast summary &amp; delivery status</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeCampaignModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="inspect-detail-grid" id="campaignModalMetaGrid"></div>
+
+        <div class="lead-brief-box">
+          <span class="lead-brief-label">Broadcast Message</span>
+          <p class="lead-brief-text" id="campaignModalMessageBody"></p>
+        </div>
+      </div>
+      <div class="admin-modal-footer">
+        <button type="button" class="btn-test btn-toolbar" id="closeCampaignModalBtn">Close</button>
+        <button type="button" class="btn-save btn-toolbar" id="modalResendCampaignBtn"><i class="fas fa-rotate-right icon-mr"></i> Resend Broadcast</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/broadcast.js"></script>
+</body>
+
+</html>

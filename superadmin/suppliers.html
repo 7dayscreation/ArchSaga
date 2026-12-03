@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supplier — ArchSaga Admin</title>
+  <meta name="description" content="Material Suppliers directory and catalog verification for ArchSaga Superadmin.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Supplier</a>
+          </div>
+          <h1 class="page-title">Supplier</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search sections...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-boxes-stacked"></i> Supplier Directory</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Directory</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionSuppliers"><span class="nav-icon"><i class="fas fa-boxes-stacked"></i></span> Supplier Directory</a>
+              <a href="#" class="settings-nav-item" data-section="sectionSupplierApprovals"><span class="nav-icon"><i class="fas fa-circle-check"></i></span> Pending Approvals <span class="nav-badge">0</span></a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Management</div>
+              <a href="#" class="settings-nav-item" data-section="sectionAddSupplier"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Add Supplier</a>
+              <a href="#" class="settings-nav-item" data-section="sectionSupplierRules"><span class="nav-icon"><i class="fas fa-sliders"></i></span> Trade &amp; Catalog Rules</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. SUPPLIER DIRECTORY (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionSuppliers" class="settings-section active directory-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Material Suppliers (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Filter by Material Category, Country &rarr; State &rarr; City, or approval status.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar js-jump-add"><i class="fas fa-plus icon-mr"></i> Add Supplier</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-entity-search" placeholder="Search supplier, material, GST/reg..." aria-label="Search suppliers">
+
+                <select class="form-select js-entity-specialty" aria-label="Filter by material category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Stone &amp; Marble">Stone &amp; Marble</option>
+                  <option value="Lighting">Lighting</option>
+                  <option value="Timber &amp; Veneer">Timber &amp; Veneer</option>
+                  <option value="Glass &amp; Facade">Glass &amp; Facade</option>
+                  <option value="Sanitaryware">Sanitaryware</option>
+                </select>
+
+                <select class="form-select js-entity-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-entity-state" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                </select>
+
+                <select class="form-select js-entity-city" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                </select>
+
+                <select class="form-select js-entity-status" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" data-specialty-label="Category" data-entity-label="Supplier" data-add-section="sectionAddSupplier">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No material suppliers match your Category, Country, State, City, or search criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Suppliers</button>
+            </div>
+          </div>
+
+          <!-- 2. PENDING APPROVALS (4-COLUMN BOXES + SEARCH TOOLBAR) -->
+          <div id="sectionSupplierApprovals" class="settings-section directory-box-section">
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Pending Supplier Approvals (<span class="tabular js-visible-count">0</span> of <span class="tabular js-total-count">0</span>)</h2>
+                  <p class="filter-toolbar-sub">Verify GST/Trade licenses and showroom details, then approve or decline with feedback.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar js-reset-filters">Reset Filters</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input js-entity-search" placeholder="Search pending supplier, GST..." aria-label="Search pending suppliers">
+
+                <select class="form-select js-entity-specialty" aria-label="Filter by material category">
+                  <option value="ALL" selected>Category: All</option>
+                  <option value="Stone &amp; Marble">Stone &amp; Marble</option>
+                  <option value="Lighting">Lighting</option>
+                  <option value="Timber &amp; Veneer">Timber &amp; Veneer</option>
+                  <option value="Glass &amp; Facade">Glass &amp; Facade</option>
+                  <option value="Sanitaryware">Sanitaryware</option>
+                </select>
+
+                <select class="form-select js-entity-country" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select js-entity-state" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                </select>
+
+                <select class="form-select js-entity-city" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                </select>
+
+                <select class="form-select js-entity-status" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Declined">Declined</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="box-grid-4" data-specialty-label="Category" data-entity-label="Supplier">
+            </div>
+
+            <div class="empty-box-card js-empty-state">
+              <p>No pending supplier applications match your filter criteria.</p>
+              <button type="button" class="btn-save btn-toolbar js-empty-reset">Show All Pending</button>
+            </div>
+          </div>
+
+          <!-- 3. ADD SUPPLIER -->
+          <div id="sectionAddSupplier" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Add Material Supplier</h3>
+                <p>Onboard a verified architectural material vendor directly from Superadmin.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Supplier / Brand Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Monarch Stone &amp; Tiles">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Primary Contact Person</label>
+                    <input type="text" class="form-input" placeholder="e.g., Rajesh Agarwal">
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Material Category</label>
+                    <select class="form-select">
+                      <option value="Stone &amp; Marble" selected>Stone &amp; Marble</option>
+                      <option value="Lighting">Lighting</option>
+                      <option value="Timber &amp; Veneer">Timber &amp; Veneer</option>
+                      <option value="Glass &amp; Facade">Glass &amp; Facade</option>
+                      <option value="Sanitaryware">Sanitaryware</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Starting Rate / Sq.ft</label>
+                    <input type="text" class="form-input" placeholder="₹90 / sq.ft">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">GST / Trade Registration</label>
+                    <input type="text" class="form-input" placeholder="GST-24XXXXX">
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Country</label>
+                    <select class="form-select">
+                      <option value="India" selected>India</option>
+                      <option value="UAE">UAE</option>
+                      <option value="USA">USA</option>
+                      <option value="UK">UK</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">State</label>
+                    <input type="text" class="form-input" placeholder="Gujarat">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">City</label>
+                    <input type="text" class="form-input" placeholder="Ahmedabad">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Supply Scope</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" checked> Bulk B2B Supply</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Architect Spec Samples</label>
+                    <label class="checkbox-item"><input type="checkbox"> Pan-Country Delivery</label>
+                    <label class="checkbox-item"><input type="checkbox"> Custom Fabrication</label>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Auto-Approve &amp; Enable Supplier Leads</span>
+                      <span class="toggle-description">Make this supplier discoverable for project material inquiries immediately.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Supplier added to directory!">Save Supplier</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. TRADE & CATALOG RULES -->
+          <div id="sectionSupplierRules" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Trade Verification &amp; Catalog Rules</h3>
+                <p>Configure mandatory trade registration numbers and regional supply visibility.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Require GST / Trade Registration on Signup</span>
+                      <span class="toggle-description">Verify business tax or trade ID before approving supplier listings.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Allow Builder Project Material Tagging</span>
+                      <span class="toggle-description">Let suppliers link completed supply work to Real Estate Builder projects.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Supplier catalog rules saved!">Save Trade Rules</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- EDIT POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="editEntityModal" role="dialog" aria-modal="true" aria-labelledby="editEntityTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="editEntityTitle">Edit Supplier</h3>
+          <p>Update supplier details, material category, rate, location, or moderation status.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeEditEntityModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editEntityForm">
+        <div class="admin-modal-body">
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label" for="editEntityName">Supplier Name</label>
+              <input type="text" class="form-input" id="editEntityName" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityOwner">Contact Person</label>
+              <input type="text" class="form-input" id="editEntityOwner" required>
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="form-row">
+              <label class="form-label" for="editEntitySpecialty">Material Category</label>
+              <select class="form-select" id="editEntitySpecialty">
+                <option value="Stone &amp; Marble">Stone &amp; Marble</option>
+                <option value="Lighting">Lighting</option>
+                <option value="Timber &amp; Veneer">Timber &amp; Veneer</option>
+                <option value="Glass &amp; Facade">Glass &amp; Facade</option>
+                <option value="Sanitaryware">Sanitaryware</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityFee">Base Rate</label>
+              <input type="text" class="form-input" id="editEntityFee" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityLicense">Trade / GST ID</label>
+              <input type="text" class="form-input" id="editEntityLicense" required>
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="form-row">
+              <label class="form-label" for="editEntityCountry">Country</label>
+              <select class="form-select" id="editEntityCountry">
+                <option value="India">India</option>
+                <option value="UAE">UAE</option>
+                <option value="USA">USA</option>
+                <option value="UK">UK</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityState">State</label>
+              <input type="text" class="form-input" id="editEntityState" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editEntityCity">City</label>
+              <input type="text" class="form-input" id="editEntityCity" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="editEntityStatus">Verification Status</label>
+            <select class="form-select" id="editEntityStatus">
+              <option value="Approved">Approved</option>
+              <option value="Pending">Pending</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelEditEntityBtn">Cancel</button>
+          <button type="submit" class="btn-save btn-toolbar"><i class="fas fa-check icon-mr"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INSPECT POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="inspectEntityModal" role="dialog" aria-modal="true" aria-labelledby="inspectEntityTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="inspectEntityTitle">Supplier Details</h3>
+          <p id="inspectEntitySub">Trade verification &amp; status controls</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeInspectEntityModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="inspect-detail-grid" id="inspectEntityGrid"></div>
+      </div>
+      <div class="admin-modal-footer">
+        <button type="button" class="btn-danger btn-toolbar" id="inspectSuspendBtn"><i class="fas fa-ban icon-mr"></i> Suspend</button>
+        <button type="button" class="btn-save btn-toolbar" id="inspectApproveBtn"><i class="fas fa-check icon-mr"></i> Approve Supplier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECLINE REASON POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="declineEntityModal" role="dialog" aria-modal="true" aria-labelledby="declineEntityTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="declineEntityTitle">Decline Supplier Application</h3>
+          <p>Provide a verification reason to send to the supplier contact.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeDeclineEntityModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="declineEntityForm">
+        <div class="admin-modal-body">
+          <div class="form-row">
+            <label class="form-label" for="declineTargetName">Supplier</label>
+            <input type="text" class="form-input" id="declineTargetName" readonly>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="declineReasonInput">Decline Reason</label>
+            <textarea class="form-textarea" id="declineReasonInput" rows="3" placeholder="e.g., Invalid GST/trade registration or incomplete catalog..." required></textarea>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelDeclineEntityBtn">Cancel</button>
+          <button type="submit" class="btn-danger btn-toolbar"><i class="fas fa-xmark icon-mr"></i> Confirm Decline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/directory-boxes.js"></script>
+</body>
+
+</html>

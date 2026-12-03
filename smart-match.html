@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Smart Architect Matchmaker — ArchSaga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+
+  <main class="container">
+    <div style="margin-bottom:24px;">
+      <span class="badge badge-dark" style="margin-bottom:8px;">Multi-Currency Global Matchmaker</span>
+      <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.03em;">Find the Ideal Architect in Your Country, City & Local Currency</h1>
+      <p style="color:var(--ink-secondary);font-size:14.5px;max-width:700px;">Enter your project budget in your preferred currency, choose country, city, typology, and design style. ArchSaga ranks verified practices and prefills your inquiry brief.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:390px 1fr;gap:24px;align-items:start;">
+      <div class="card" style="padding:24px;position:sticky;top:94px;">
+        <h2 style="font-size:17px;font-weight:800;margin-bottom:16px;">Project Specifications</h2>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <select id="matchCountry" class="form-control" onchange="populateMatchCities()">
+              <option value="ALL">Worldwide</option>
+              <option value="India">India</option>
+              <option value="United States">United States</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="United Arab Emirates">UAE</option>
+              <option value="Singapore">Singapore</option>
+              <option value="Japan">Japan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <select id="matchCity" class="form-control">
+              <option value="ALL">All Cities</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Your Currency</label>
+            <select id="matchCurrency" class="form-control">
+              <option value="USD">USD ($)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="AED">AED</option>
+              <option value="SGD">SGD (S$)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Construction Budget</label>
+            <input type="number" id="matchBudget" class="form-control" value="350000" min="1000" step="1000" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Typology</label>
+            <select id="matchTypology" class="form-control">
+              <option value="Villa">Villa / Bungalow</option>
+              <option value="Residential">Apartment / Loft</option>
+              <option value="Interior">Interior Architecture</option>
+              <option value="Commercial">Commercial / Hospitality</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Built-up Area (sq.ft)</label>
+            <input type="number" id="matchArea" class="form-control" value="4200" min="300" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Preferred Architectural Style</label>
+          <select id="matchStyle" class="form-control">
+            <option value="ANY">Open to All Styles</option>
+            <option value="Tropical Modernism">Tropical Modernism</option>
+            <option value="Minimalist Contemporary">Minimalist Contemporary</option>
+            <option value="Biophilic & Sustainable">Biophilic & Sustainable</option>
+            <option value="Industrial Luxe">Industrial Luxe</option>
+            <option value="Neo-Vernacular">Neo-Vernacular</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="runGlobalMatch()">
+          <i data-lucide="sparkles" style="width:16px;height:16px;"></i> Calculate Global Matches
+        </button>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h3 style="font-size:18px;font-weight:800;">Recommended Studios (<span id="resultCount">0</span>)</h3>
+          <a href="index.html" class="btn btn-secondary btn-sm">Switch to World Map</a>
+        </div>
+        <div id="matchResultsList" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="assets/js/archsagas-core.js"></script>
+  <script>
+    renderFrontendShell('match');
+
+    function populateMatchCities() {
+      const state = getUnifiedState();
+      const country = document.getElementById('matchCountry').value;
+      const cities = country === 'ALL'
+        ? Array.from(new Set(state.architects.map(a => a.city)))
+        : Array.from(new Set(state.architects.filter(a => a.country === country).map(a => a.city)));
+      document.getElementById('matchCity').innerHTML =
+        `<option value="ALL">All Cities</option>` + cities.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function runGlobalMatch() {
+      const state = getUnifiedState();
+      const country = document.getElementById('matchCountry').value;
+      const city = document.getElementById('matchCity').value;
+      const curr = document.getElementById('matchCurrency').value;
+      const rawBudget = Number(document.getElementById('matchBudget').value) || 250000;
+      const budgetUsd = rawBudget * (CURRENCY_RATES_TO_USD[curr]?.rate || 1);
+      const area = Number(document.getElementById('matchArea').value) || 3500;
+      const typology = document.getElementById('matchTypology').value;
+      const style = document.getElementById('matchStyle').value;
+      const userSym = CURRENCY_RATES_TO_USD[curr]?.symbol || '$';
+
+      const scored = state.architects.filter(a => a.status !== 'Suspended').map(arch => {
+        let score = 48;
+        if (country === 'ALL' || arch.country === country) score += 20;
+        else score -= 32;
+
+        if (city !== 'ALL' && arch.city === city) score += 10;
+
+        if (budgetUsd >= arch.minBudgetUSD && budgetUsd <= arch.maxBudgetUSD) score += 15;
+        else if (budgetUsd >= arch.minBudgetUSD * 0.75) score += 5;
+        else score -= 18;
+
+        if (arch.typologies.includes(typology)) score += 6;
+        if (style !== 'ANY' && arch.style === style) score += 6;
+
+        score = Math.max(14, Math.min(99, score));
+        const estFeeLocal = (arch.feePerSqFt * area).toLocaleString();
+        return { ...arch, matchScore: score, estFeeLocal };
+      }).sort((a, b) => b.matchScore - a.matchScore);
+
+      document.getElementById('resultCount').textContent = scored.length;
+      document.getElementById('matchResultsList').innerHTML = scored.map(arch => {
+        const prefillUrl = `architect-profile.html?id=${arch.id}&budget=${encodeURIComponent(userSym + rawBudget.toLocaleString())}&area=${area}&typology=${encodeURIComponent(typology)}`;
+        return `
+          <div class="card" style="padding:20px;display:grid;grid-template-columns:220px 1fr;gap:20px;">
+            <img src="${arch.gallery[0]}" alt="${arch.name}" style="width:100%;height:190px;object-fit:cover;border-radius:16px;" />
+            <div style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <span class="badge badge-verified">${arch.matchScore}% Match</span>
+                    <span class="badge badge-dark">${arch.city}, ${arch.country}</span>
+                    <span class="badge badge-muted">${arch.style}</span>
+                  </div>
+                  <strong style="font-size:13px;">★ ${arch.rating} (${arch.reviewsCount})</strong>
+                </div>
+
+                <h3 style="font-size:20px;font-weight:800;margin-bottom:3px;">${arch.name}</h3>
+                <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:10px;">${arch.principal} • ${arch.regBoard} • ${arch.experienceYears} Yrs Exp</p>
+                <p style="font-size:13.5px;color:var(--ink-secondary);">${arch.tagline}</p>
+              </div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <div style="font-size:11.5px;color:var(--ink-secondary);">Est. Design Fee for ${area.toLocaleString()} sq.ft (@ ${arch.currencySymbol}${arch.feePerSqFt.toLocaleString()}/sq.ft)</div>
+                  <strong style="font-size:18px;font-weight:800;">${arch.currencySymbol}${arch.estFeeLocal}</strong>
+                </div>
+                <a href="${prefillUrl}" class="btn btn-primary">
+                  Prefill Brief & Open Profile
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    populateMatchCities();
+    runGlobalMatch();
+  </script>
+</body>
+</html>

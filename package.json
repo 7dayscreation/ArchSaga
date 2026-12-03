@@ -1,0 +1,14 @@
+{
+  "name": "archsaga",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ArchSaga — Global Architects, Interior Designers, Suppliers & Builders Platform on Cloudflare Workers + Static Assets + D1 + KV + R2",
+  "scripts": {
+    "dev": "node scripts/cf-local.js dev",
+    "db:migrate:local": "node scripts/cf-local.js migrate",
+    "db:list:local": "node scripts/cf-local.js tables",
+    "types": "wrangler types",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  }
+}

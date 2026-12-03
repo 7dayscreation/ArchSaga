@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for local Wrangler secrets (never commit .dev.vars)
+RESEND_API_KEY=re_local_placeholder
+ADMIN_SESSION_SECRET=archsaga_local_dev_session_secret_change_in_prod
+OTP_SIGNING_SECRET=archsaga_local_otp_secret_change_in_prod

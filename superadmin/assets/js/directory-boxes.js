@@ -1,0 +1,791 @@
+/*
+  Shared Directory Box Controller — ArchSaga Admin (Cloudflare D1 + KV Connected)
+  Handles live GET/POST/PATCH/PUT calls against /api/providers and /api/country-licenses
+  across studios.html, interiors.html, and suppliers.html.
+*/
+
+(function () {
+  'use strict';
+
+  function esc(val) {
+    return String(val == null ? '' : val).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function activateSection(sectionId) {
+    var navItem = document.querySelector('.settings-nav-item[data-section="' + sectionId + '"]');
+    if (navItem) navItem.click();
+  }
+
+  function showToast(message, isError) {
+    var existing = document.querySelector('.save-toast');
+    if (existing) existing.remove();
+
+    var toast = document.createElement('div');
+    toast.className = 'save-toast';
+    toast.innerHTML = isError
+      ? '<i class="fas fa-triangle-exclamation" style="color:#ef4444;"></i> ' + esc(message)
+      : '<i class="fas fa-check-circle lime-check"></i> ' + esc(message);
+    document.body.appendChild(toast);
+
+    setTimeout(function () {
+      toast.classList.add('toast-exit');
+      setTimeout(function () { toast.remove(); }, 280);
+    }, 3000);
+  }
+
+  function apiRequest(url, options) {
+    var opts = Object.assign({ credentials: 'same-origin' }, options || {});
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          throw new Error(data.error || ('Request failed (' + res.status + ')'));
+        }
+        return data;
+      });
+    });
+  }
+
+  function detectPageRole() {
+    var p = (window.location.pathname || '').toLowerCase();
+    if (p.indexOf('interiors.html') !== -1) return 'Interior';
+    if (p.indexOf('suppliers.html') !== -1) return 'Supplier';
+    return 'ALL';
+  }
+
+  function normalizeRole(raw) {
+    var s = String(raw || '').trim().toLowerCase();
+    if (s.indexOf('interior') !== -1) return 'Interior';
+    if (s.indexOf('supplier') !== -1) return 'Supplier';
+    return 'Architect';
+  }
+
+  function displayCategoryLabel(role, specialty) {
+    if (specialty) return specialty;
+    if (role === 'Interior') return 'Interior Designer';
+    return role || 'Architect';
+  }
+
+  function normalizeCountry(raw) {
+    var s = String(raw || '').trim();
+    var map = { IN: 'India', AE: 'UAE', US: 'USA', UK: 'UK' };
+    return map[s.toUpperCase()] || s || 'India';
+  }
+
+  function formatFeeDisplay(rawFee, country) {
+    var s = String(rawFee || '').trim();
+    if (!s) return '—';
+    if (/^\d+(\.\d+)?$/.test(s)) {
+      var prefix = country === 'India'
+        ? '₹'
+        : country === 'UAE'
+          ? 'AED '
+          : country === 'UK'
+            ? '£'
+            : '$';
+      return prefix + s + ' / sq.ft';
+    }
+    return s;
+  }
+
+  function statusBadgeClass(status) {
+    if (status === 'Approved' || status === 'Active' || status === 'Dispatched') return 'connected';
+    if (status === 'Suspended' || status === 'Declined' || status === 'Closed') return 'disconnected';
+    return 'pending';
+  }
+
+  function uniqueAttr(list, attr) {
+    var seen = {};
+    var out = [];
+    list.forEach(function (card) {
+      var val = card.getAttribute(attr);
+      if (val && !seen[val]) {
+        seen[val] = true;
+        out.push(val);
+      }
+    });
+    return out.sort();
+  }
+
+  function populateSelect(selectEl, values, prefix) {
+    if (!selectEl) return;
+    var current = selectEl.value;
+    selectEl.innerHTML = '<option value="ALL">' + esc(prefix) + ': All</option>';
+    values.forEach(function (val) {
+      var opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      selectEl.appendChild(opt);
+    });
+    selectEl.value = values.indexOf(current) !== -1 ? current : 'ALL';
+  }
+
+  function applyCardStatus(card, newStatus) {
+    card.setAttribute('data-status', newStatus);
+    var statusBadge = card.querySelector('.status-badge');
+    if (statusBadge) {
+      statusBadge.className = 'status-badge ' + statusBadgeClass(newStatus);
+      statusBadge.innerHTML = '<span class="status-dot"></span> ' + esc(newStatus);
+    }
+  }
+
+  function buildProviderCard(item, showApprovalButtons) {
+    var categoryLabel = displayCategoryLabel(item.role, item.specialty);
+    var status = item.status || 'Pending';
+    var card = document.createElement('article');
+    card.className = 'catalog-box entity-card';
+    card.setAttribute('data-id', String(item.id || ''));
+    card.setAttribute('data-role', item.role || 'Architect');
+    card.setAttribute('data-name', item.name || '');
+    card.setAttribute('data-owner', item.owner_name || '');
+    card.setAttribute('data-specialty', categoryLabel);
+    card.setAttribute('data-fee', item.fee_display || '—');
+    card.setAttribute('data-license', item.license_number || '—');
+    card.setAttribute('data-country', item.country || '');
+    card.setAttribute('data-state', item.state || '');
+    card.setAttribute('data-city', item.city || '');
+    card.setAttribute('data-status', status);
+    card.setAttribute('data-website', item.website || '');
+    card.setAttribute('data-email', item.email || '');
+
+    var iconCls = item.role === 'Supplier'
+      ? 'fa-boxes-stacked'
+      : item.role === 'Interior'
+        ? 'fa-couch'
+        : 'fa-compass-drafting';
+
+    card.innerHTML =
+      '<div class="catalog-box-top">' +
+        '<div class="catalog-box-brand">' +
+          '<div class="catalog-box-icon"><i class="fas ' + iconCls + '"></i></div>' +
+          '<div>' +
+            '<h3 class="catalog-box-title">' + esc(item.name) + '</h3>' +
+            '<p class="catalog-box-sub"><i class="fas fa-location-dot"></i> ' + esc((item.city || '') + (item.country ? ', ' + item.country : '')) + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="catalog-box-badges">' +
+        '<span class="role-badge">' + esc(categoryLabel) + '</span>' +
+        '<span class="status-badge ' + statusBadgeClass(status) + '"><span class="status-dot"></span> ' + esc(status) + '</span>' +
+      '</div>' +
+      '<div class="catalog-box-stats">' +
+        '<div class="catalog-stat-pill" data-label="Rate"><strong>' + esc(item.fee_display || '—') + '</strong><span>Rate</span></div>' +
+        '<div class="catalog-stat-pill" data-label="Reg ID"><strong>' + esc(item.license_number || '—') + '</strong><span>Reg ID</span></div>' +
+      '</div>' +
+      '<div class="catalog-box-actions">' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="btn-test btn-toolbar entity-inspect-btn"><i class="fas fa-eye icon-mr"></i>Inspect</button>' +
+          '<button type="button" class="btn-test btn-toolbar entity-edit-btn"><i class="fas fa-pen icon-mr"></i>Edit</button>' +
+        '</div>' +
+        (showApprovalButtons || status === 'Pending'
+          ? '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="btn-save btn-toolbar entity-approve-btn" data-approve-status="Approved"><i class="fas fa-check"></i></button>' +
+              '<button type="button" class="btn-danger btn-toolbar entity-decline-btn"><i class="fas fa-xmark"></i></button>' +
+            '</div>'
+          : '') +
+      '</div>';
+
+    return card;
+  }
+
+  // Shared modal references
+  var editModal = document.getElementById('editEntityModal');
+  var editForm = document.getElementById('editEntityForm');
+  var editName = document.getElementById('editEntityName');
+  var editOwner = document.getElementById('editEntityOwner');
+  var editSpecialty = document.getElementById('editEntitySpecialty');
+  var editFee = document.getElementById('editEntityFee');
+  var editLicense = document.getElementById('editEntityLicense');
+  var editCountry = document.getElementById('editEntityCountry');
+  var editState = document.getElementById('editEntityState');
+  var editCity = document.getElementById('editEntityCity');
+  var editStatus = document.getElementById('editEntityStatus');
+  var closeEditBtn = document.getElementById('closeEditEntityModal');
+  var cancelEditBtn = document.getElementById('cancelEditEntityBtn');
+
+  var inspectModal = document.getElementById('inspectEntityModal');
+  var inspectTitle = document.getElementById('inspectEntityTitle');
+  var inspectSub = document.getElementById('inspectEntitySub');
+  var inspectBody = document.getElementById('inspectEntityGrid');
+  var closeInspectBtn = document.getElementById('closeInspectEntityModal');
+  var inspectApproveBtn = document.getElementById('inspectApproveBtn');
+  var inspectSuspendBtn = document.getElementById('inspectSuspendBtn');
+
+  var declineModal = document.getElementById('declineEntityModal');
+  var declineForm = document.getElementById('declineEntityForm');
+  var declineTargetName = document.getElementById('declineTargetName');
+  var declineReasonInput = document.getElementById('declineReasonInput');
+  var closeDeclineBtn = document.getElementById('closeDeclineEntityModal');
+  var cancelDeclineBtn = document.getElementById('cancelDeclineEntityBtn');
+
+  var activeCard = null;
+  var sectionControllers = [];
+
+  function openEditModal(card) {
+    if (!editModal || !card) return;
+    activeCard = card;
+    if (editName) editName.value = card.getAttribute('data-name') || '';
+    if (editOwner) editOwner.value = card.getAttribute('data-owner') || '';
+    if (editSpecialty) editSpecialty.value = card.getAttribute('data-specialty') || '';
+    if (editFee) editFee.value = card.getAttribute('data-fee') || '';
+    if (editLicense) editLicense.value = card.getAttribute('data-license') || '';
+    if (editCountry) editCountry.value = card.getAttribute('data-country') || 'India';
+    if (editState) editState.value = card.getAttribute('data-state') || '';
+    if (editCity) editCity.value = card.getAttribute('data-city') || '';
+    if (editStatus) editStatus.value = card.getAttribute('data-status') || 'Approved';
+    editModal.classList.add('open');
+  }
+
+  function openInspectModal(card) {
+    if (!inspectModal || !card) return;
+    activeCard = card;
+
+    var name = card.getAttribute('data-name') || '';
+    var owner = card.getAttribute('data-owner') || '';
+    var specialty = card.getAttribute('data-specialty') || '';
+    var fee = card.getAttribute('data-fee') || '';
+    var license = card.getAttribute('data-license') || '';
+    var city = card.getAttribute('data-city') || '';
+    var state = card.getAttribute('data-state') || '';
+    var country = card.getAttribute('data-country') || '';
+    var status = card.getAttribute('data-status') || '';
+    var website = card.getAttribute('data-website') || '';
+    var email = card.getAttribute('data-email') || '';
+
+    if (inspectTitle) inspectTitle.textContent = name;
+    if (inspectSub) inspectSub.textContent = (owner ? owner + ' · ' : '') + [city, state, country].filter(Boolean).join(', ');
+    if (inspectBody) {
+      inspectBody.innerHTML =
+        '<div class="inspect-detail-item"><span>Contact / Principal</span><strong>' + esc(owner || '—') + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>Category / Specialty</span><strong>' + esc(specialty || '—') + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>Pricing / Rate</span><strong>' + esc(fee || '—') + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>License / Registration</span><strong>' + esc(license || '—') + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>Location</span><strong>' + esc([city, state, country].filter(Boolean).join(', ')) + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>Current Status</span><strong>' + esc(status) + '</strong></div>' +
+        (email ? '<div class="inspect-detail-item"><span>Email</span><strong>' + esc(email) + '</strong></div>' : '') +
+        (website ? '<div class="inspect-detail-item"><span>Website</span><strong>' + esc(website) + '</strong></div>' : '');
+    }
+
+    inspectModal.classList.add('open');
+  }
+
+  function openDeclineModal(card) {
+    if (!declineModal || !card) return;
+    activeCard = card;
+    if (declineTargetName) declineTargetName.value = (card.getAttribute('data-name') || '') + ' — ' + (card.getAttribute('data-city') || '');
+    if (declineReasonInput) declineReasonInput.value = '';
+    declineModal.classList.add('open');
+  }
+
+  function closeAllModals() {
+    if (editModal) editModal.classList.remove('open');
+    if (inspectModal) inspectModal.classList.remove('open');
+    if (declineModal) declineModal.classList.remove('open');
+    activeCard = null;
+  }
+
+  if (closeEditBtn) closeEditBtn.addEventListener('click', closeAllModals);
+  if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeAllModals);
+  if (closeInspectBtn) closeInspectBtn.addEventListener('click', closeAllModals);
+  if (closeDeclineBtn) closeDeclineBtn.addEventListener('click', closeAllModals);
+  if (cancelDeclineBtn) cancelDeclineBtn.addEventListener('click', closeAllModals);
+
+  [editModal, inspectModal, declineModal].forEach(function (modal) {
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeAllModals();
+      });
+    }
+  });
+
+  if (editForm) {
+    editForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!activeCard) return;
+
+      var id = Number(activeCard.getAttribute('data-id'));
+      var name = editName ? editName.value.trim() : '';
+      var owner = editOwner ? editOwner.value.trim() : '';
+      var specialty = editSpecialty ? editSpecialty.value.trim() : '';
+      var fee = editFee ? editFee.value.trim() : '';
+      var license = editLicense ? editLicense.value.trim() : '';
+      var country = editCountry ? normalizeCountry(editCountry.value) : 'India';
+      var state = editState ? editState.value.trim() : '';
+      var city = editCity ? editCity.value.trim() : '';
+      var status = editStatus ? editStatus.value : 'Approved';
+      var pageRole = detectPageRole();
+
+      var payload = {
+        id: id,
+        name: name,
+        owner_name: owner,
+        role: pageRole === 'ALL' ? normalizeRole(specialty) : pageRole,
+        specialty: specialty,
+        fee_display: fee,
+        license_number: license,
+        country: country,
+        state: state,
+        city: city,
+        status: status
+      };
+
+      apiRequest('/api/providers', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function () {
+          closeAllModals();
+          showToast('"' + name + '" saved to D1 database!');
+          return fetchProvidersAndRender();
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Failed to update provider.', true);
+        });
+    });
+  }
+
+  function updateProviderStatus(card, nextStatus, extra, successMsg) {
+    if (!card) return;
+    var id = Number(card.getAttribute('data-id'));
+    var name = card.getAttribute('data-name') || 'Studio';
+    var payload = Object.assign({ id: id, status: nextStatus }, extra || {});
+
+    apiRequest('/api/providers', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function () {
+        applyCardStatus(card, nextStatus);
+        closeAllModals();
+        showToast(name + ' ' + successMsg);
+        return fetchProvidersAndRender();
+      })
+      .catch(function (err) {
+        showToast(err.message || 'Status update failed.', true);
+      });
+  }
+
+  if (inspectApproveBtn) {
+    inspectApproveBtn.addEventListener('click', function () {
+      updateProviderStatus(activeCard, 'Approved', null, 'approved and published!');
+    });
+  }
+
+  if (inspectSuspendBtn) {
+    inspectSuspendBtn.addEventListener('click', function () {
+      updateProviderStatus(activeCard, 'Suspended', null, 'marked suspended');
+    });
+  }
+
+  if (declineForm) {
+    declineForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var reason = declineReasonInput ? declineReasonInput.value.trim() : '';
+      updateProviderStatus(activeCard, 'Declined', { decline_reason: reason }, 'declined with feedback');
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAllModals();
+  });
+
+  // =============================================
+  // SCOPED BOX DIRECTORY CONTROLLER
+  // =============================================
+  function initBoxSection(sectionEl) {
+    var boxGrid = sectionEl.querySelector('.box-grid-4');
+    if (!boxGrid) return null;
+
+    var searchInput = sectionEl.querySelector('.js-entity-search');
+    var specialtyFilter = sectionEl.querySelector('.js-entity-specialty');
+    var countryFilter = sectionEl.querySelector('.js-entity-country');
+    var stateFilter = sectionEl.querySelector('.js-entity-state');
+    var cityFilter = sectionEl.querySelector('.js-entity-city');
+    var statusFilter = sectionEl.querySelector('.js-entity-status');
+    var visibleCountEl = sectionEl.querySelector('.js-visible-count');
+    var totalCountEl = sectionEl.querySelector('.js-total-count');
+    var emptyState = sectionEl.querySelector('.js-empty-state');
+    var resetBtn = sectionEl.querySelector('.js-reset-filters');
+    var emptyResetBtn = sectionEl.querySelector('.js-empty-reset');
+    var jumpAddBtn = sectionEl.querySelector('.js-jump-add');
+
+    var specialtyPrefix = boxGrid.getAttribute('data-specialty-label') || 'Category';
+    var addSectionId = boxGrid.getAttribute('data-add-section') || '';
+
+    function getCards() {
+      return Array.prototype.slice.call(boxGrid.querySelectorAll('.entity-card'));
+    }
+
+    function syncLocationOptions() {
+      var cards = getCards();
+      if (specialtyFilter) {
+        populateSelect(specialtyFilter, uniqueAttr(cards, 'data-specialty'), specialtyPrefix);
+      }
+      if (!countryFilter || !stateFilter || !cityFilter) return;
+      populateSelect(countryFilter, uniqueAttr(cards, 'data-country'), 'Country');
+      var country = countryFilter.value;
+      var statePool = country === 'ALL'
+        ? cards
+        : cards.filter(function (c) { return c.getAttribute('data-country') === country; });
+
+      populateSelect(stateFilter, uniqueAttr(statePool, 'data-state'), 'State');
+
+      var state = stateFilter.value;
+      var cityPool = state === 'ALL'
+        ? statePool
+        : statePool.filter(function (c) { return c.getAttribute('data-state') === state; });
+
+      populateSelect(cityFilter, uniqueAttr(cityPool, 'data-city'), 'City');
+    }
+
+    function filterCards() {
+      var cards = getCards();
+      var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      var spec = specialtyFilter ? specialtyFilter.value : 'ALL';
+      var country = countryFilter ? countryFilter.value : 'ALL';
+      var state = stateFilter ? stateFilter.value : 'ALL';
+      var city = cityFilter ? cityFilter.value : 'ALL';
+      var status = statusFilter ? statusFilter.value : 'ALL';
+
+      var visible = 0;
+      cards.forEach(function (card) {
+        var match = true;
+        if (spec !== 'ALL' && card.getAttribute('data-specialty') !== spec) match = false;
+        if (country !== 'ALL' && card.getAttribute('data-country') !== country) match = false;
+        if (state !== 'ALL' && card.getAttribute('data-state') !== state) match = false;
+        if (city !== 'ALL' && card.getAttribute('data-city') !== city) match = false;
+        if (status !== 'ALL' && card.getAttribute('data-status') !== status) match = false;
+        if (q) {
+          var hay = [
+            card.getAttribute('data-name'),
+            card.getAttribute('data-owner'),
+            card.getAttribute('data-specialty'),
+            card.getAttribute('data-license'),
+            card.getAttribute('data-city'),
+            card.getAttribute('data-state'),
+            card.getAttribute('data-country')
+          ].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) match = false;
+        }
+
+        card.classList.toggle('is-hidden', !match);
+        if (match) visible += 1;
+      });
+
+      if (visibleCountEl) visibleCountEl.textContent = String(visible);
+      if (totalCountEl) totalCountEl.textContent = String(cards.length);
+      if (emptyState) emptyState.classList.toggle('is-hidden', visible !== 0);
+      boxGrid.classList.toggle('is-hidden', visible === 0);
+    }
+
+    function refreshAll() {
+      syncLocationOptions();
+      filterCards();
+    }
+
+    function resetFilters() {
+      if (searchInput) searchInput.value = '';
+      if (specialtyFilter) specialtyFilter.value = 'ALL';
+      if (countryFilter) countryFilter.value = 'ALL';
+      if (stateFilter) stateFilter.value = 'ALL';
+      if (cityFilter) cityFilter.value = 'ALL';
+      if (statusFilter) statusFilter.value = 'ALL';
+      syncLocationOptions();
+      filterCards();
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterCards);
+    if (specialtyFilter) specialtyFilter.addEventListener('change', filterCards);
+    if (countryFilter) {
+      countryFilter.addEventListener('change', function () {
+        if (stateFilter) stateFilter.value = 'ALL';
+        if (cityFilter) cityFilter.value = 'ALL';
+        syncLocationOptions();
+        filterCards();
+      });
+    }
+    if (stateFilter) {
+      stateFilter.addEventListener('change', function () {
+        if (cityFilter) cityFilter.value = 'ALL';
+        syncLocationOptions();
+        filterCards();
+      });
+    }
+    if (cityFilter) cityFilter.addEventListener('change', filterCards);
+    if (statusFilter) statusFilter.addEventListener('change', filterCards);
+    if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetFilters);
+    if (jumpAddBtn && addSectionId) {
+      jumpAddBtn.addEventListener('click', function () {
+        activateSection(addSectionId);
+      });
+    }
+
+    boxGrid.addEventListener('click', function (e) {
+      var editBtn = e.target.closest('.entity-edit-btn');
+      if (editBtn) {
+        openEditModal(editBtn.closest('.entity-card'));
+        return;
+      }
+      var inspectBtn = e.target.closest('.entity-inspect-btn');
+      if (inspectBtn) {
+        openInspectModal(inspectBtn.closest('.entity-card'));
+        return;
+      }
+      var approveBtn = e.target.closest('.entity-approve-btn');
+      if (approveBtn) {
+        var card = approveBtn.closest('.entity-card');
+        if (card) {
+          var nextStatus = approveBtn.getAttribute('data-approve-status') || boxGrid.getAttribute('data-approve-status') || 'Approved';
+          var toastSuffix = approveBtn.getAttribute('data-approve-msg') || boxGrid.getAttribute('data-approve-msg') || 'approved and live!';
+          updateProviderStatus(card, nextStatus, null, toastSuffix);
+        }
+        return;
+      }
+      var declineBtn = e.target.closest('.entity-decline-btn');
+      if (declineBtn) {
+        openDeclineModal(declineBtn.closest('.entity-card'));
+      }
+    });
+
+    return {
+      sectionId: sectionEl.id || '',
+      boxGrid: boxGrid,
+      refreshAll: refreshAll
+    };
+  }
+
+  document.querySelectorAll('.directory-box-section').forEach(function (sec) {
+    var ctrl = initBoxSection(sec);
+    if (ctrl) sectionControllers.push(ctrl);
+  });
+
+  function fetchProvidersAndRender() {
+    var pageRole = detectPageRole();
+    var query = pageRole === 'ALL' ? '' : '?role=' + encodeURIComponent(pageRole);
+
+    return apiRequest('/api/providers' + query, { method: 'GET' })
+      .then(function (data) {
+        var items = Array.isArray(data.items) ? data.items : [];
+        sectionControllers.forEach(function (ctrl) {
+          var isApprovals = ctrl.sectionId === 'sectionApprovals';
+          var subset = isApprovals
+            ? items.filter(function (it) { return it.status === 'Pending' || it.status === 'Declined'; })
+            : items;
+
+          ctrl.boxGrid.innerHTML = '';
+          subset.forEach(function (item) {
+            ctrl.boxGrid.appendChild(buildProviderCard(item, isApprovals));
+          });
+          ctrl.refreshAll();
+        });
+        if (window.ArchSagaLayout && typeof window.ArchSagaLayout.clearSkeletons === 'function') {
+          window.ArchSagaLayout.clearSkeletons();
+        }
+      })
+      .catch(function (err) {
+        if (window.ArchSagaLayout && typeof window.ArchSagaLayout.clearSkeletons === 'function') {
+          window.ArchSagaLayout.clearSkeletons();
+        }
+        showToast(err.message || 'Could not load studios from D1.', true);
+      });
+  }
+
+  // =============================================
+  // ADD PROVIDER FORM HANDLERS (#sectionAddStudio / Interior / Supplier)
+  // =============================================
+  function bindAddProviderSection(sectionId, fixedRole) {
+    var sec = document.getElementById(sectionId);
+    if (!sec) return;
+    var saveBtn = sec.querySelector('.settings-card-footer .btn-save');
+    var body = sec.querySelector('.settings-card-body');
+    if (!saveBtn || !body) return;
+
+    saveBtn.setAttribute('data-api-managed', 'true');
+    saveBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+
+      var allTextInputs = body.querySelectorAll('input.form-input');
+      var allSelects = body.querySelectorAll('select.form-select');
+      var firmInput = allTextInputs[0];
+      var ownerInput = allTextInputs[1];
+      var feeInput = allTextInputs[2];
+      var licenseInput = allTextInputs[3];
+      var stateInput = allTextInputs[4];
+      var cityInput = allTextInputs[5];
+      var urlInput = body.querySelector('input[type="url"]');
+      var emailInput = body.querySelector('input[type="email"]');
+
+      var categorySelect = allSelects[0];
+      var countrySelect = allSelects[1];
+
+      var name = firmInput ? firmInput.value.trim() : '';
+      var owner = ownerInput ? ownerInput.value.trim() : '';
+      var country = normalizeCountry(countrySelect ? countrySelect.value : 'India');
+      var state = stateInput ? stateInput.value.trim() : '';
+      var city = cityInput ? cityInput.value.trim() : '';
+
+      if (!name || !city) {
+        showToast('Firm Name aur City required hain.', true);
+        return;
+      }
+
+      var rawCategory = categorySelect ? categorySelect.value : 'Architect';
+      var role = fixedRole || normalizeRole(rawCategory);
+      var specialty = fixedRole ? rawCategory : (role === 'Interior' ? 'Interior Designer' : role);
+
+      var services = [];
+      body.querySelectorAll('.checkbox-group label').forEach(function (lbl) {
+        var cb = lbl.querySelector('input[type="checkbox"]');
+        if (cb && cb.checked) {
+          services.push(lbl.textContent.trim());
+        }
+      });
+
+      var autoApproveToggle = body.querySelector('.toggle-input');
+      var status = autoApproveToggle && autoApproveToggle.checked ? 'Approved' : 'Pending';
+
+      var origHtml = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="margin-right:6px;"></i> Saving to D1...';
+
+      apiRequest('/api/providers', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          role: role,
+          name: name,
+          owner_name: owner,
+          email: emailInput ? emailInput.value.trim() : '',
+          website: urlInput ? urlInput.value.trim() : '',
+          specialty: specialty,
+          fee_display: formatFeeDisplay(feeInput ? feeInput.value : '', country),
+          license_number: licenseInput ? licenseInput.value.trim() : '',
+          country: country,
+          state: state,
+          city: city,
+          status: status,
+          services: services
+        })
+      })
+        .then(function () {
+          allTextInputs.forEach(function (inp) { inp.value = ''; });
+          showToast(name + ' saved to Cloudflare D1!');
+          return fetchProvidersAndRender().then(function () {
+            activateSection(status === 'Pending' ? 'sectionApprovals' : 'sectionDirectory');
+          });
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Failed to save record.', true);
+        })
+        .finally(function () {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = origHtml;
+        });
+    });
+  }
+
+  bindAddProviderSection('sectionAddStudio', '');
+  bindAddProviderSection('sectionAddInterior', 'Interior');
+  bindAddProviderSection('sectionAddSupplier', 'Supplier');
+
+  // =============================================
+  // COUNTRY LICENSE RULES SYNC (#sectionRegionRules)
+  // =============================================
+  var regionSec = document.getElementById('sectionRegionRules');
+  if (regionSec) {
+    function syncBoxBadge(box, isReq) {
+      box.classList.toggle('is-off', !isReq);
+      var statusBadge = box.querySelector('.js-license-status');
+      if (statusBadge) {
+        statusBadge.className = 'status-badge js-license-status ' + (isReq ? 'connected' : 'pending');
+        statusBadge.innerHTML = '<span class="status-dot"></span> ' + (isReq ? 'ON · Required' : 'OFF · Optional');
+      }
+    }
+
+    apiRequest('/api/country-licenses', { method: 'GET' })
+      .then(function (data) {
+        var byCode = {};
+        (data.items || []).forEach(function (item) {
+          byCode[String(item.code || '').toUpperCase()] = item;
+        });
+        regionSec.querySelectorAll('.license-country-box').forEach(function (box) {
+          var codeEl = box.querySelector('.license-country-code');
+          var code = codeEl ? codeEl.textContent.trim().toUpperCase() : '';
+          var rec = byCode[code];
+          if (!rec) return;
+          var toggle = box.querySelector('.js-license-toggle');
+          var titleInput = box.querySelector('input.form-input');
+          if (toggle) toggle.checked = Boolean(rec.is_required);
+          if (titleInput) titleInput.value = rec.license_title || titleInput.value;
+          syncBoxBadge(box, Boolean(rec.is_required));
+        });
+      })
+      .catch(function () {});
+
+    regionSec.querySelectorAll('.js-license-toggle').forEach(function (toggle) {
+      toggle.addEventListener('change', function () {
+        var box = toggle.closest('.license-country-box');
+        if (!box) return;
+        var codeEl = box.querySelector('.license-country-code');
+        var titleInput = box.querySelector('input.form-input');
+        var code = codeEl ? codeEl.textContent.trim().toUpperCase() : '';
+        var country = box.querySelector('.catalog-box-title') ? box.querySelector('.catalog-box-title').textContent : code;
+        syncBoxBadge(box, toggle.checked);
+
+        if (code) {
+          apiRequest('/api/country-licenses', {
+            method: 'PUT',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              code: code,
+              is_required: toggle.checked ? 1 : 0,
+              license_title: titleInput ? titleInput.value.trim() : undefined
+            })
+          })
+            .then(function () {
+              showToast(country + ' license rule saved to D1.');
+            })
+            .catch(function (err) {
+              showToast(err.message || 'Failed to update rule.', true);
+            });
+        }
+      });
+    });
+
+    var saveRulesBtn = regionSec.querySelector('.btn-save');
+    if (saveRulesBtn) {
+      saveRulesBtn.setAttribute('data-api-managed', 'true');
+      saveRulesBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var updates = [];
+        regionSec.querySelectorAll('.license-country-box').forEach(function (box) {
+          var codeEl = box.querySelector('.license-country-code');
+          var toggle = box.querySelector('.js-license-toggle');
+          var titleInput = box.querySelector('input.form-input');
+          var code = codeEl ? codeEl.textContent.trim().toUpperCase() : '';
+          if (code && titleInput) {
+            updates.push(apiRequest('/api/country-licenses', {
+              method: 'PUT',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                code: code,
+                is_required: toggle && toggle.checked ? 1 : 0,
+                license_title: titleInput.value.trim()
+              })
+            }));
+          }
+        });
+        Promise.all(updates)
+          .then(function () { showToast('All country license rules saved to D1!'); })
+          .catch(function (err) { showToast(err.message || 'Failed saving rules.', true); });
+      });
+    }
+  }
+
+  // Boot: Load live D1 records immediately
+  fetchProvidersAndRender();
+})();

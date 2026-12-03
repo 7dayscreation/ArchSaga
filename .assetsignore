@@ -1,0 +1,21 @@
+# Exclude backend source, scripts, database migrations, local state, secrets, and backups from public static assets
+src
+scripts
+migrations
+node_modules
+Old
+superadmin-backup
+.wrangler
+.wrangler-cfg
+.git
+.vscode
+.dev.vars
+.dev.vars.*
+.assetsignore
+.gitignore
+package.json
+package-lock.json
+wrangler.jsonc
+wrangler.toml
+worker-configuration.d.ts
+*.md

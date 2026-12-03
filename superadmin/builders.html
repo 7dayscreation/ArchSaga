@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Estate Builder — ArchSaga Admin</title>
+  <meta name="description" content="Real Estate Builder and project catalog management for ArchSaga Superadmin.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Real Estate Builder</a>
+          </div>
+          <h1 class="page-title">Real Estate Builder</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search builders...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-building"></i> Builders Directory</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Catalog</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionBuilders"><span class="nav-icon"><i class="fas fa-building"></i></span> Builders Directory</a>
+              <a href="#" class="settings-nav-item" data-section="sectionProjects"><span class="nav-icon"><i class="fas fa-city"></i></span> Builder Projects <span class="nav-badge">0</span></a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Add &amp; Configure</div>
+              <a href="#" class="settings-nav-item" data-section="sectionAddBuilder"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Add Builder</a>
+              <a href="#" class="settings-nav-item" data-section="sectionAddProject"><span class="nav-icon"><i class="fas fa-folder-plus"></i></span> Add Builder Project</a>
+              <a href="#" class="settings-nav-item" data-section="sectionBuilderSettings"><span class="nav-icon"><i class="fas fa-sliders"></i></span> Linking Rules</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. BUILDERS DIRECTORY -->
+          <div id="sectionBuilders" class="settings-section active">
+            <!-- Top Filter & Action Toolbar (Registered Studio Style) -->
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Real Estate Builders (<span class="tabular" id="buildersVisibleCount">8</span> of <span class="tabular" id="buildersTotalCount">8</span>)</h2>
+                  <p class="filter-toolbar-sub">Filter by Country &rarr; State &rarr; City or verification status.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar" id="resetBuilderFiltersBtn">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar" id="jumpAddBuilderBtn"><i class="fas fa-plus icon-mr"></i> Add New Builder</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input" id="builderSearchInput" placeholder="Search builder, city, state..." aria-label="Search builders">
+
+                <select class="form-select" id="builderCountryFilter" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select" id="builderStateFilter" aria-label="Filter by state">
+                  <option value="ALL" selected>State: All</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Dubai">Dubai</option>
+                  <option value="New York">New York</option>
+                  <option value="London">London</option>
+                </select>
+
+                <select class="form-select" id="builderCityFilter" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                  <option value="Ahmedabad">Ahmedabad</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Surat">Surat</option>
+                  <option value="Dubai">Dubai</option>
+                  <option value="New York">New York</option>
+                  <option value="London">London</option>
+                </select>
+
+                <select class="form-select" id="builderStatusFilter" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Active">Active</option>
+                  <option value="Reviewing">Reviewing</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4-Column Builders Box Grid -->
+            <div class="box-grid-4" id="buildersBoxGrid">
+            </div>
+
+            <div class="empty-box-card" id="buildersEmptyState">
+              <p>No real estate builders match your Country, State, City, or search criteria.</p>
+              <button type="button" class="btn-save btn-toolbar" id="buildersEmptyResetBtn">Show All Builders</button>
+            </div>
+          </div>
+
+          <!-- 2. BUILDER PROJECTS -->
+          <div id="sectionProjects" class="settings-section">
+            <!-- Top Filter & Action Toolbar (Registered Studio Style) -->
+            <div class="filter-toolbar-card">
+              <div class="filter-toolbar-top">
+                <div>
+                  <h2 class="filter-toolbar-title">Builder Projects (<span class="tabular" id="projectsVisibleCount">8</span> of <span class="tabular" id="projectsTotalCount">8</span>)</h2>
+                  <p class="filter-toolbar-sub">Filter by Builder, Project Type, Country, City, or publishing status.</p>
+                </div>
+                <div class="filter-toolbar-actions">
+                  <button type="button" class="btn-test btn-toolbar" id="resetProjectFiltersBtn">Reset Filters</button>
+                  <button type="button" class="btn-save btn-toolbar" id="jumpAddProjectBtn"><i class="fas fa-plus icon-mr"></i> Add New Project</button>
+                </div>
+              </div>
+
+              <div class="filter-toolbar-grid">
+                <input type="search" class="form-input" id="projectSearchInput" placeholder="Search project, builder, city..." aria-label="Search projects">
+
+                <select class="form-select" id="projectBuilderFilter" aria-label="Filter by builder">
+                  <option value="ALL" selected>Builder: All</option>
+                </select>
+
+                <select class="form-select" id="projectTypeFilter" aria-label="Filter by project type">
+                  <option value="ALL" selected>Type: All</option>
+                  <option value="Mixed-Use">Mixed-Use</option>
+                  <option value="Residential">Residential</option>
+                  <option value="Township">Township</option>
+                  <option value="Commercial">Commercial</option>
+                </select>
+
+                <select class="form-select" id="projectCountryFilter" aria-label="Filter by country">
+                  <option value="ALL" selected>Country: All</option>
+                  <option value="India">India</option>
+                  <option value="UAE">UAE</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+
+                <select class="form-select" id="projectCityFilter" aria-label="Filter by city">
+                  <option value="ALL" selected>City: All</option>
+                  <option value="Ahmedabad">Ahmedabad</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Dubai">Dubai</option>
+                  <option value="New York">New York</option>
+                  <option value="London">London</option>
+                </select>
+
+                <select class="form-select" id="projectStatusFilter" aria-label="Filter by status">
+                  <option value="ALL" selected>Status: All</option>
+                  <option value="Live">Live</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4-Column Projects Box Grid -->
+            <div class="box-grid-4" id="projectsBoxGrid">
+            </div>
+
+            <div class="empty-box-card" id="projectsEmptyState">
+              <p>No builder projects match your Builder, Type, Country, City, or search criteria.</p>
+              <button type="button" class="btn-save btn-toolbar" id="projectsEmptyResetBtn">Show All Projects</button>
+            </div>
+          </div>
+
+          <!-- 3. ADD BUILDER -->
+          <div id="sectionAddBuilder" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Add Real Estate Builder</h3>
+                <p>Register a developer or builder group by Country, State, and City.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Builder / Developer Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Lodha Group">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Official Website</label>
+                    <input type="url" class="form-input" placeholder="https://builder-website.com">
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Country</label>
+                    <select class="form-select">
+                      <option value="IN" selected>India</option>
+                      <option value="AE">United Arab Emirates</option>
+                      <option value="US">United States</option>
+                      <option value="UK">United Kingdom</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">State / Region</label>
+                    <input type="text" class="form-input" placeholder="Maharashtra">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Primary City</label>
+                    <input type="text" class="form-input" placeholder="Mumbai">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Make Builder Selectable in Studio Profiles</span>
+                      <span class="toggle-description">Architects and designers can tag this builder immediately.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Real Estate Builder saved!">Save Builder</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. ADD BUILDER PROJECT -->
+          <div id="sectionAddProject" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Add Builder Project</h3>
+                <p>Assign a real estate project under an existing builder so studios can select it with one click.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Select Builder</label>
+                    <select class="form-select">
+                      <option value="adani" selected>Adani Realty</option>
+                      <option value="emaar">Emaar Properties</option>
+                      <option value="godrej">Godrej Properties</option>
+                      <option value="sobha">Sobha Realty</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Project Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Atelier Green Residences">
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Project Category</label>
+                    <select class="form-select">
+                      <option value="residential" selected>Residential</option>
+                      <option value="commercial">Commercial</option>
+                      <option value="mixed">Mixed-Use</option>
+                      <option value="township">Township</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Country</label>
+                    <input type="text" class="form-input" value="India">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">City</label>
+                    <input type="text" class="form-input" placeholder="Ahmedabad">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Publish to Project Picker</span>
+                      <span class="toggle-description">Visible in studio portfolio project selector.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Builder project added to catalog!">Add Project</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. LINKING RULES -->
+          <div id="sectionBuilderSettings" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Studio Project Linking &amp; Manual Entry Rules</h3>
+                <p>Control how architects attach builder projects, individual homes, and government tenders.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Allow Manual Individual &amp; Government Projects</span>
+                      <span class="toggle-description">Studios can still enter private bungalows or public tenders not listed under a builder.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Auto-Display Verified Builder Badge on Profile</span>
+                      <span class="toggle-description">Show a verified builder tag when a studio selects an official catalog project.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save" data-toast="Linking rules saved!">Save Linking Rules</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- EDIT BUILDER PROJECT POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="editProjectModal" role="dialog" aria-modal="true" aria-labelledby="editProjectModalTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="editProjectModalTitle">Edit Builder Project</h3>
+          <p>Update project details, assigned builder, city, or publishing status.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeEditProjectModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editProjectForm">
+        <div class="admin-modal-body">
+          <div class="form-row">
+            <label class="form-label" for="editProjectName">Project Name</label>
+            <input type="text" class="form-input" id="editProjectName" required>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label" for="editProjectBuilder">Builder / Developer</label>
+              <select class="form-select" id="editProjectBuilder">
+                <option value="Adani Realty">Adani Realty</option>
+                <option value="Emaar Properties">Emaar Properties</option>
+                <option value="Godrej Properties">Godrej Properties</option>
+                <option value="Sobha Realty">Sobha Realty</option>
+                <option value="Lodha Group">Lodha Group</option>
+                <option value="Shivalik Group">Shivalik Group</option>
+                <option value="Related Companies">Related Companies</option>
+                <option value="Berkeley Group">Berkeley Group</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editProjectType">Project Category</label>
+              <select class="form-select" id="editProjectType">
+                <option value="Mixed-Use">Mixed-Use</option>
+                <option value="Residential">Residential</option>
+                <option value="Township">Township</option>
+                <option value="Commercial">Commercial</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="form-row">
+              <label class="form-label" for="editProjectCountry">Country</label>
+              <select class="form-select" id="editProjectCountry">
+                <option value="India">India</option>
+                <option value="UAE">UAE</option>
+                <option value="USA">USA</option>
+                <option value="UK">UK</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editProjectCity">City</label>
+              <input type="text" class="form-input" id="editProjectCity" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editProjectStatus">Status</label>
+              <select class="form-select" id="editProjectStatus">
+                <option value="Live">Live</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-test btn-toolbar" id="cancelEditProjectBtn">Cancel</button>
+          <button type="submit" class="btn-save btn-toolbar" id="saveEditProjectBtn"><i class="fas fa-check icon-mr"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAGGED STUDIOS POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="taggedStudiosModal" role="dialog" aria-modal="true" aria-labelledby="taggedStudiosTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="taggedStudiosTitle">Tagged Studios</h3>
+          <p id="taggedStudiosSub">Architects, Interior Designers &amp; Suppliers who linked this project in their portfolio.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeTaggedStudiosModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="tagged-studio-list" id="taggedStudiosList"></div>
+      </div>
+      <div class="admin-modal-footer">
+        <a href="studios.html" class="btn-test btn-toolbar"><i class="fas fa-compass-drafting icon-mr"></i> Open Global Studio</a>
+        <button type="button" class="btn-save btn-toolbar" id="doneTaggedStudiosBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/builders.js"></script>
+</body>
+
+</html>

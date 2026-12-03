@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Overview — ArchSaga Admin</title>
+  <meta name="description" content="Global Overview Superadmin dashboard for ArchSaga — Studios, Country Directory, Leads, Builders, Support, and Broadcasts.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Favicon -->
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+
+  <!-- Google Fonts — Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Dashboard & Shared Grid Stylesheets -->
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+
+    <!-- ============================================
+         MAIN CONTENT
+         ============================================ -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+
+      <!-- PAGE HEADER -->
+      <div class="page-header" id="overviewTop">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Global Overview</a>
+          </div>
+          <h1 class="page-title">Global Overview</h1>
+        </div>
+
+        <div class="page-actions">
+          <a href="notifications.html" class="action-btn icon-only" aria-label="Notifications" title="Notifications">
+            <i class="fas fa-bell"></i>
+          </a>
+          <a href="broadcast.html" class="action-btn icon-only" aria-label="Broadcast Center" title="Broadcast Center">
+            <i class="fas fa-tower-broadcast"></i>
+          </a>
+          <span class="action-btn" id="dateStartBtn">
+            <span id="dateStart">23.5.2026</span>
+          </span>
+          <span class="action-btn" id="dateEndBtn">
+            <span id="dateEnd">30.5.2026</span>
+          </span>
+          <a href="studios.html#sectionAddStudio" class="action-btn accent">
+            <i class="fas fa-plus breadcrumb-icon"></i> Add Studio
+          </a>
+          <a href="leads.html#sectionVerifyQueue" class="action-btn filled">Verify Leads (4)</a>
+        </div>
+      </div>
+
+
+      <!-- ============================================
+           1. TOP KPI & GRAPHS GRID
+           ============================================ -->
+      <div class="dashboard-grid">
+
+        <!-- CARD 1: GLOBAL STUDIOS SPOTLIGHT (spans 2 rows) -->
+        <div class="widget-card featured-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">Global Studios</span>
+            <div class="widget-header-actions">
+              <a href="studios.html" class="close-btn" aria-label="Open Global Studio" title="Open Global Studio">
+                <i class="fas fa-arrow-up-right-from-square"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="featured-visual">
+            <div class="sphere sphere-1"></div>
+            <div class="sphere sphere-2"></div>
+            <div class="sphere sphere-3"></div>
+            <div class="sphere sphere-4"></div>
+            <div class="sphere sphere-5"></div>
+            <div class="sphere sphere-6"></div>
+            <div class="sphere sphere-7"></div>
+            <div class="sphere-dots"></div>
+
+            <div class="featured-advantages">
+              <div class="advantages-left">
+                <div class="adv-icon">AS</div>
+                <div class="adv-text">
+                  Global Directory
+                  <small>Country &amp; currency sync ready</small>
+                </div>
+              </div>
+              <a href="studios.html#sectionApprovals" class="advantages-arrow" aria-label="Pending Approvals" title="Pending Approvals">
+                <i class="fas fa-up-right-from-square"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Active vs Inactive -->
+          <div class="featured-stats-row">
+            <div class="featured-stat-big">
+              <span class="fs-value" data-counter="0" data-delay="150">0</span>
+              <span class="fs-label">Active Studios</span>
+            </div>
+            <div class="featured-stat-big">
+              <span class="fs-value" data-counter="0" data-delay="250">0</span>
+              <span class="fs-label">Inactive / Pending</span>
+            </div>
+          </div>
+
+          <!-- Bottom Stats Grid (2x2) -->
+          <div class="featured-bottom-stats">
+            <div class="fb-stat lime">
+              <div class="fb-value" data-counter="0" data-delay="200">0</div>
+              <div class="fb-label">Total Studios</div>
+              <div class="fb-sub">0%</div>
+              <div class="fb-sub-label">This Month</div>
+            </div>
+            <div class="fb-stat black">
+              <div class="fb-value" data-counter="0" data-delay="250">0</div>
+              <div class="fb-label">Open Leads</div>
+              <div class="fb-sub" data-counter="0" data-delay="400">0</div>
+              <div class="fb-sub-label">Weekly Visitors</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: VISITORS GRAPH (bar chart) -->
+        <div class="widget-card activity-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">Global Visitors</span>
+            <div class="widget-header-actions">
+              <a href="connect.html" class="widget-icon-btn" aria-label="Geolocation Connections" title="Geolocation"><i class="fas fa-earth-asia"></i></a>
+            </div>
+          </div>
+          <div class="widget-card-body">
+            <div class="widget-subtitle">City-matched directory traffic</div>
+            <div class="activity-number-row">
+              <div class="widget-big-number" data-counter="0" data-delay="300">0</div>
+              <span class="widget-badge">0%</span>
+            </div>
+            <div class="chart-container chart-h-140">
+              <canvas id="activityChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: LEAD INQUIRIES COMPARISON (dual line chart) -->
+        <div class="widget-card comparison-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">Lead Inquiries Growth</span>
+            <div class="widget-header-actions">
+              <a href="leads.html" class="widget-icon-btn" aria-label="Open Lead Center" title="Lead Center"><i class="fas fa-bolt"></i></a>
+            </div>
+          </div>
+          <div class="widget-card-body">
+            <div class="widget-subtitle">Direct + Multi-Provider requests</div>
+            <div class="flex-between comparison-val-row">
+              <div class="widget-big-number" data-counter="0" data-delay="350">0</div>
+            </div>
+            <div class="comparison-legend">
+              <div class="legend-item">
+                <div class="legend-dot lime"></div>
+                <span>Current</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot striped"></div>
+                <span>Previous</span>
+              </div>
+              <span class="widget-badge legend-badge-end">0%</span>
+            </div>
+            <div class="chart-container chart-h-150">
+              <canvas id="comparisonChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: ACTIVE & PENDING LEADS TREND (line chart) -->
+        <div class="widget-card growth-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">Active &amp; Pending Leads</span>
+            <div class="widget-header-actions">
+              <a href="leads.html#sectionVerifyQueue" class="widget-icon-btn" aria-label="Verify Queue" title="Verify Queue"><i class="fas fa-clock"></i></a>
+            </div>
+          </div>
+          <div class="widget-card-body">
+            <div class="widget-subtitle">Weekly lead dispatch velocity</div>
+            <div class="widget-big-number" data-counter="0" data-delay="450">0</div>
+            <div class="fz-14 text-tertiary">0 Awaiting Verification</div>
+
+            <div class="growth-meta">
+              <div class="growth-meta-item">
+                <strong>0</strong> Active
+              </div>
+              <div class="growth-meta-item">
+                <strong>0</strong> Pending
+              </div>
+            </div>
+
+            <div class="chart-container chart-h-130">
+              <canvas id="growthChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 5: DIRECTORY CATEGORY MIX (progress bars) -->
+        <div class="widget-card investment-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">Directory Mix</span>
+            <div class="widget-header-actions">
+              <a href="builders.html" class="widget-icon-btn" aria-label="Real Estate Builders" title="Builders"><i class="fas fa-building"></i></a>
+            </div>
+          </div>
+          <div class="widget-card-body">
+            <div class="widget-subtitle">Registered firms by category</div>
+            <div class="inv-balance-row">
+              <div class="widget-big-number">0<span>%</span></div>
+              <span class="inv-sub-amount">Verified Active</span>
+            </div>
+
+            <div class="inv-progress-list">
+              <div class="inv-progress-item">
+                <span class="inv-progress-label">Architects</span>
+                <div class="inv-progress-bar">
+                  <div class="inv-progress-fill lime init-zero" data-width="0%"></div>
+                </div>
+                <span class="inv-progress-value">0</span>
+              </div>
+              <div class="inv-progress-item">
+                <span class="inv-progress-label">Interiors</span>
+                <div class="inv-progress-bar">
+                  <div class="inv-progress-fill black init-zero" data-width="0%"></div>
+                </div>
+                <span class="inv-progress-value">0</span>
+              </div>
+              <div class="inv-progress-item">
+                <span class="inv-progress-label">Suppliers</span>
+                <div class="inv-progress-bar">
+                  <div class="inv-progress-fill pale init-zero" data-width="0%"></div>
+                </div>
+                <span class="inv-progress-value">0</span>
+              </div>
+              <div class="inv-progress-item">
+                <span class="inv-progress-label">Builders</span>
+                <div class="inv-progress-bar">
+                  <div class="inv-progress-fill lime init-zero" data-width="0%"></div>
+                </div>
+                <span class="inv-progress-value">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- ============================================
+           2. COUNTRY-WISE DIRECTORY BOXES (4 COLUMNS)
+           ============================================ -->
+      <section class="overview-section" id="overviewCountries">
+        <div class="overview-section-head">
+          <div>
+            <h2 class="overview-section-title">Country-Wise Studios &amp; Licenses</h2>
+            <p class="overview-section-sub">Country breakdown showing registered Architects, Interior Designers, Suppliers, and License status.</p>
+          </div>
+          <a href="studios.html#sectionRegionRules" class="overview-link">Manage Country Licenses <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="box-grid-4" id="overviewCountriesGrid"></div>
+        <div class="empty-box-card">
+          <p>No country statistics loaded yet. Connect Cloudflare D1 studio records to display country-wise breakdowns.</p>
+          <a href="studios.html#sectionRegionRules" class="btn-save btn-toolbar">Configure Country Licenses</a>
+        </div>
+      </section>
+
+
+      <!-- ============================================
+           3. NEW STUDIO STATUS & LEAD QUEUE (4 COLUMNS)
+           ============================================ -->
+      <section class="overview-section" id="overviewLeads">
+        <div class="overview-section-head">
+          <div>
+            <h2 class="overview-section-title">New Studio Status &amp; Pending Lead Queue</h2>
+            <p class="overview-section-sub">Latest studio approvals (approved, pending, or declined with reason) and leads awaiting dispatch.</p>
+          </div>
+          <a href="studios.html#sectionApprovals" class="overview-link">Review All Approvals <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="box-grid-4" id="overviewQueueGrid"></div>
+        <div class="empty-box-card">
+          <p>No pending studio applications or verification-queue leads right now.</p>
+          <a href="leads.html" class="btn-save btn-toolbar">Open Lead Center</a>
+        </div>
+      </section>
+
+
+      <!-- ============================================
+           4. LIVE SYSTEM FEEDS (4 COLUMNS)
+           ============================================ -->
+      <section class="overview-section" id="overviewFeeds">
+        <div class="overview-section-head">
+          <div>
+            <h2 class="overview-section-title">Live Operations Feeds</h2>
+            <p class="overview-section-sub">Real-time notifications, broadcast notices, support tickets, and real estate builder updates.</p>
+          </div>
+          <a href="notifications.html" class="overview-link">Open All Notifications <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="box-grid-4" id="overviewFeedsGrid"></div>
+        <div class="empty-box-card">
+          <p>No recent system activity feeds yet. Live events from Notifications, Broadcasts, Support Desk, and Builders will appear here.</p>
+          <a href="notifications.html" class="btn-save btn-toolbar">View Notifications</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+  <!-- Shared Layout Component + Dashboard JS -->
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/dashboard.js?v=1.3"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "archsaga",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/superadmin/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "archsaga-db",
+      "database_id": "39d1acfe-c116-45d9-a439-973ffb974c93",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "232730c6e08e4f489d92d93c441caf23"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "archsaga-media"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "APP_NAME": "ArchSaga"
+  },
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "archsaga.com/*",
+      "zone_name": "archsaga.com"
+    },
+    {
+      "pattern": "www.archsaga.com/*",
+      "zone_name": "archsaga.com"
+    }
+  ]
+}

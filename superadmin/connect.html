@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect — ArchSaga Admin</title>
+  <meta name="description" content="Connect hub for ArchSaga — Directory links, geolocation feeds, webhooks, and platform integrations.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Connect</a>
+          </div>
+          <h1 class="page-title">Connect</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search connections...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS-STYLE TWO-COLUMN LAYOUT -->
+      <div class="settings-layout">
+
+        <nav class="settings-nav" id="settingsNav">
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-location-arrow"></i> Quick Navigation</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Workspace Hub</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionNavigationHub"><span class="nav-icon"><i class="fas fa-location-arrow"></i></span> Quick Navigation</a>
+              <a href="#" class="settings-nav-item" data-section="sectionFrontendLinks"><span class="nav-icon"><i class="fas fa-arrow-up-right-from-square"></i></span> Frontend &amp; Portals</a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Integrations</div>
+              <a href="#" class="settings-nav-item" data-section="sectionGeoFeed"><span class="nav-icon"><i class="fas fa-earth-asia"></i></span> Geolocation &amp; Currency</a>
+              <a href="#" class="settings-nav-item" data-section="sectionWebhooks"><span class="nav-icon"><i class="fas fa-plug"></i></span> Webhooks &amp; Channels</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="settings-content">
+
+          <!-- 1. QUICK NAVIGATION -->
+          <div id="sectionNavigationHub" class="settings-section active">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>ArchSaga Superadmin &amp; Platform Navigation</h3>
+                <p>Jump quickly to every core directory workspace, builder catalog, lead routing desk, and site page.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="connect-grid">
+                  <a href="dashboard.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-table-cells"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Global Overview</h4>
+                      <p class="connect-tile-desc">Country boxes, studio stats, visitor charts, and lead metrics.</p>
+                    </div>
+                  </a>
+                  <a href="studios.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-compass-drafting"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Global Studio</h4>
+                      <p class="connect-tile-desc">Inspect, approve, decline, suspend, or add studios globally.</p>
+                    </div>
+                  </a>
+                  <a href="builders.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-building"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Real Estate Builder</h4>
+                      <p class="connect-tile-desc">Pre-load builders and projects by country, state, and city.</p>
+                    </div>
+                  </a>
+                  <a href="interiors.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-couch"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Interior Designer</h4>
+                      <p class="connect-tile-desc">Verify residential, commercial &amp; turnkey interior firms.</p>
+                    </div>
+                  </a>
+                  <a href="suppliers.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-boxes-stacked"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Supplier</h4>
+                      <p class="connect-tile-desc">Manage material suppliers, trade IDs, and base rates.</p>
+                    </div>
+                  </a>
+                  <a href="leads.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-bolt"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Lead Center</h4>
+                      <p class="connect-tile-desc">Monitor active inquiries and priority multi-architect dispatch.</p>
+                    </div>
+                  </a>
+                  <a href="support.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-headset"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Support Desk</h4>
+                      <p class="connect-tile-desc">Manage verification tickets, SLA timers, and user replies.</p>
+                    </div>
+                  </a>
+                  <a href="broadcast.html" class="connect-tile">
+                    <div class="connect-tile-icon"><i class="fas fa-tower-broadcast"></i></div>
+                    <div>
+                      <h4 class="connect-tile-title">Broadcast Center</h4>
+                      <p class="connect-tile-desc">Publish announcements and city-targeted directory banners.</p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. FRONTEND & PORTALS -->
+          <div id="sectionFrontendLinks" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Connected Public Frontend Pages</h3>
+                <p>Open or copy direct links to the live public ArchSaga directory and demo profiles.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="form-label">Public Directory Home</label>
+                  <div class="api-key-field">
+                    <input type="text" class="form-input" value="../index.html" readonly>
+                    <div class="api-key-actions">
+                      <a href="../index.html" target="_blank" class="api-key-btn"><i class="fas fa-arrow-up-right-from-square"></i><span>Open</span></a>
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Architect Profile Demo</label>
+                  <div class="api-key-field">
+                    <input type="text" class="form-input" value="../architect.html" readonly>
+                    <div class="api-key-actions">
+                      <a href="../architect.html" target="_blank" class="api-key-btn"><i class="fas fa-arrow-up-right-from-square"></i><span>Open</span></a>
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Superadmin Login / 2FA Gate</label>
+                  <div class="api-key-field">
+                    <input type="text" class="form-input" value="index.html" readonly>
+                    <div class="api-key-actions">
+                      <a href="index.html" class="api-key-btn"><i class="fas fa-lock"></i><span>Open</span></a>
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. GEOLOCATION & CURRENCY -->
+          <div id="sectionGeoFeed" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="header-flex">
+                  <div>
+                    <h3>Geolocation &amp; Currency Feed</h3>
+                    <p>Sync city-level visitor detection and country-wise sq.ft currency conversions.</p>
+                  </div>
+                  <span class="status-badge connected"><span class="status-dot"></span> Connected</span>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Automatic City Detection (IP + Browser)</span>
+                      <span class="toggle-description">Automatically filter studios to match visitor city (e.g., Ahmedabad, Dubai).</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Live Exchange Rate Sync</span>
+                      <span class="toggle-description">Update INR, AED, USD, and GBP sq.ft rates every 6 hours.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-test"><i class="fas fa-plug icon-mr"></i> Test Geo Feed</button>
+                <button type="button" class="btn-save" data-toast="Geolocation settings saved!">Save Connection</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. WEBHOOKS & CHANNELS -->
+          <div id="sectionWebhooks" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="header-flex">
+                  <div>
+                    <h3>External CRM &amp; WhatsApp Webhooks</h3>
+                    <p>Connect real-time lead notifications to WhatsApp Business and CRM endpoints.</p>
+                  </div>
+                  <span class="status-badge pending"><span class="status-dot"></span> Sandbox</span>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="form-label">Lead Dispatch Webhook URL</label>
+                  <div class="api-key-field">
+                    <input type="text" class="form-input" value="https://api.archsaga.com/v1/webhooks/lead-dispatch">
+                    <div class="api-key-actions">
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Signing Secret</label>
+                  <div class="api-key-field">
+                    <input type="password" class="form-input" value="whsec_archsaga_connect_99812">
+                    <div class="api-key-actions">
+                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-test"><i class="fas fa-paper-plane icon-mr"></i> Send Test Payload</button>
+                <button type="button" class="btn-save" data-toast="Webhook configuration saved!">Save Webhooks</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js"></script>
+</body>
+
+</html>

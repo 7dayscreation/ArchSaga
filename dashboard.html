@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Studio Dashboard (5-Tab Workspace) — ArchSaga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+  <main class="container" id="dashboardRoot"></main>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="assets/js/archsagas-core.js"></script>
+  <script>
+    renderFrontendShell('dashboard');
+    let activeTab = 'overview';
+
+    function getActiveStudio() {
+      const s = getUnifiedState();
+      if (!s.currentArchitectId) {
+        s.currentArchitectId = s.architects[0].id;
+        saveUnifiedState(s);
+      }
+      return s.architects.find(a => a.id === s.currentArchitectId) || s.architects[0];
+    }
+
+    function renderDashboard() {
+      const s = getUnifiedState();
+      const studio = getActiveStudio();
+      const myLeads = s.inquiries.filter(i => i.architectId === studio.id);
+
+      document.getElementById('dashboardRoot').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px;">
+          <div>
+            <span class="badge ${studio.status === 'Verified' ? 'badge-verified' : 'badge-amber'}" style="margin-bottom:6px;">
+              ${studio.regBoard} • ${studio.status}
+            </span>
+            <h1 style="font-size:26px;font-weight:800;">${studio.name}</h1>
+            <p style="font-size:13.5px;color:var(--ink-secondary);">${studio.principal} • ${studio.city}, ${studio.country} • License: ${studio.regNumber}</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="architect-profile.html?id=${studio.id}" class="btn btn-secondary">View Public Profile</a>
+            <button onclick="logoutStudio()" class="btn btn-danger">Switch / Logout</button>
+          </div>
+        </div>
+
+        <div class="dash-layout">
+          <aside class="dash-sidebar">
+            <button class="dash-nav-btn ${activeTab === 'overview' ? 'active' : ''}" onclick="switchTab('overview')">
+              <span>Overview & Analytics</span>
+              <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+            </button>
+            <button class="dash-nav-btn ${activeTab === 'inquiries' ? 'active' : ''}" onclick="switchTab('inquiries')">
+              <span>Client Inquiries</span>
+              <span class="badge ${activeTab === 'inquiries' ? 'badge-muted' : 'badge-dark'}">${myLeads.length}</span>
+            </button>
+            <button class="dash-nav-btn ${activeTab === 'projects' ? 'active' : ''}" onclick="switchTab('projects')">
+              <span>Portfolio Projects</span>
+              <span class="badge badge-muted">${studio.projects.length}</span>
+            </button>
+            <button class="dash-nav-btn ${activeTab === 'services' ? 'active' : ''}" onclick="switchTab('services')">
+              <span>Services & Fees</span>
+              <span class="badge badge-muted">${studio.services.length}</span>
+            </button>
+            <button class="dash-nav-btn ${activeTab === 'settings' ? 'active' : ''}" onclick="switchTab('settings')">
+              <span>Profile & Currency Settings</span>
+              <i data-lucide="settings" style="width:16px;height:16px;"></i>
+            </button>
+          </aside>
+
+          <section id="dashTabContent"></section>
+        </div>
+      `;
+
+      renderTabContent(studio, myLeads);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderDashboard();
+    }
+
+    function renderTabContent(studio, myLeads) {
+      const container = document.getElementById('dashTabContent');
+
+      if (activeTab === 'overview') {
+        container.innerHTML = `
+          <div class="grid-3" style="margin-bottom:20px;">
+            <div class="card" style="padding:20px;">
+              <span style="font-size:12.5px;color:var(--ink-secondary);font-weight:600;">Client Inquiries</span>
+              <div style="font-size:30px;font-weight:800;margin:6px 0;">${myLeads.length}</div>
+              <span class="badge badge-verified">Direct Global & Local Leads</span>
+            </div>
+            <div class="card" style="padding:20px;">
+              <span style="font-size:12.5px;color:var(--ink-secondary);font-weight:600;">Published Projects</span>
+              <div style="font-size:30px;font-weight:800;margin:6px 0;">${studio.projects.length}</div>
+              <span class="badge badge-muted">${studio.services.length} Service Tiers</span>
+            </div>
+            <div class="card" style="padding:20px;">
+              <span style="font-size:12.5px;color:var(--ink-secondary);font-weight:600;">Worldwide Followers</span>
+              <div style="font-size:30px;font-weight:800;margin:6px 0;">${studio.followers.toLocaleString()}</div>
+              <span class="badge badge-amber">★ ${studio.rating} Rating</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3 style="font-size:17px;font-weight:800;">Latest Incoming Project Briefs</h3>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('inquiries')">Manage All Leads</button>
+            </div>
+            ${myLeads.length === 0 ? '<p style="color:var(--ink-secondary);">No inquiries received yet.</p>' : myLeads.slice(0, 3).map(l => `
+              <div style="padding:14px;border:1px solid var(--border-subtle);border-radius:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <strong>${l.clientName} (${l.country})</strong> • <span style="font-size:12.5px;color:var(--ink-secondary);">${l.typology} • Budget ${l.budgetDisplay}</span>
+                  <p style="font-size:13px;color:var(--ink-secondary);margin-top:4px;">${l.message}</p>
+                </div>
+                <span class="badge badge-dark">${l.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (activeTab === 'inquiries') {
+        container.innerHTML = `
+          <div class="card" style="padding:24px;">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:16px;">Client Project Briefs (${myLeads.length})</h2>
+            ${myLeads.length === 0 ? '<p style="color:var(--ink-secondary);">No client inquiries yet.</p>' : myLeads.map(inq => `
+              <div style="padding:18px;border:1px solid var(--border-subtle);border-radius:16px;margin-bottom:14px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:8px;">
+                  <div>
+                    <h4 style="font-size:16px;font-weight:800;">${inq.clientName} (${inq.country})</h4>
+                    <div style="font-size:12.5px;color:var(--ink-secondary);">${inq.clientEmail} • ${inq.clientPhone || ''} • ${inq.createdAt}</div>
+                  </div>
+                  <select class="form-control" style="width:auto;padding:6px 12px;font-size:12.5px;font-weight:700;" onchange="updateLeadStatus('${inq.id}', this.value)">
+                    <option value="New" ${inq.status === 'New' ? 'selected' : ''}>Status: New</option>
+                    <option value="In Discussion" ${inq.status === 'In Discussion' ? 'selected' : ''}>Status: In Discussion</option>
+                    <option value="Proposal Sent" ${inq.status === 'Proposal Sent' ? 'selected' : ''}>Status: Proposal Sent</option>
+                    <option value="Closed" ${inq.status === 'Closed' ? 'selected' : ''}>Status: Closed</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                  <span class="badge badge-muted">Typology: ${inq.typology}</span>
+                  <span class="badge badge-verified">Budget: ${inq.budgetDisplay}</span>
+                  <span class="badge badge-muted">Area: ${inq.areaSqFt} sq.ft</span>
+                </div>
+                <p style="font-size:13.5px;background:var(--bg-canvas);padding:12px;border-radius:12px;">${inq.message}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (activeTab === 'projects') {
+        container.innerHTML = `
+          <div class="card" style="padding:24px;margin-bottom:20px;">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:14px;">Add Built Project to Global Portfolio</h2>
+            <form id="addProjectForm">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Project Title *</label>
+                  <input type="text" id="prjTitle" class="form-control" placeholder="e.g. Monolith Courtyard Residence" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City & Country *</label>
+                  <input type="text" id="prjLocation" class="form-control" value="${studio.city}, ${studio.country}" required />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label">Typology</label>
+                  <select id="prjCat" class="form-control">
+                    <option value="Villa">Villa</option>
+                    <option value="Residential">Residential</option>
+                    <option value="Interior">Interior</option>
+                    <option value="Commercial">Commercial</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Built-up Area *</label>
+                  <input type="text" id="prjArea" class="form-control" placeholder="e.g. 5,200 sq.ft" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Project Budget (${studio.currency}) *</label>
+                  <input type="text" id="prjBudget" class="form-control" placeholder="e.g. ${studio.currencySymbol}1.2M" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cover Image URL</label>
+                <input type="url" id="prjImg" class="form-control" value="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Publish Project</button>
+            </form>
+          </div>
+
+          <div class="card" style="padding:24px;">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:14px;">Published Portfolio (${studio.projects.length})</h3>
+            <div class="grid-2">
+              ${studio.projects.map(p => `
+                <div style="border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden;">
+                  <img src="${p.image}" style="width:100%;height:150px;object-fit:cover;" />
+                  <div style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <h4 style="font-size:15px;font-weight:800;">${p.title}</h4>
+                      <div style="font-size:12px;color:var(--ink-secondary);">${p.location} • ${p.area} • ${p.budget}</div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('addProjectForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = getUnifiedState();
+          const target = s.architects.find(a => a.id === studio.id);
+          target.projects.unshift({
+            id: 'prj-' + Date.now(),
+            title: document.getElementById('prjTitle').value.trim(),
+            location: document.getElementById('prjLocation').value.trim(),
+            category: document.getElementById('prjCat').value,
+            area: document.getElementById('prjArea').value.trim(),
+            budget: document.getElementById('prjBudget').value.trim(),
+            year: '2026',
+            image: document.getElementById('prjImg').value.trim()
+          });
+          target.completedProjects += 1;
+          saveUnifiedState(s);
+          showToast('Project published to your public profile!');
+          renderDashboard();
+        });
+      }
+
+      if (activeTab === 'services') {
+        container.innerHTML = `
+          <div class="card" style="padding:24px;margin-bottom:20px;">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:14px;">Add Service & Fee Package (${studio.currency})</h2>
+            <form id="addServiceForm">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label">Service Title *</label>
+                  <input type="text" id="srvTitle" class="form-control" placeholder="e.g. Concept & Permitting Package" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Fee Rate *</label>
+                  <input type="text" id="srvRate" class="form-control" placeholder="e.g. ${studio.currencySymbol}${studio.feePerSqFt} / sq.ft" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Duration *</label>
+                  <input type="text" id="srvDuration" class="form-control" placeholder="e.g. 4–8 Months" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Deliverables Description *</label>
+                <input type="text" id="srvDesc" class="form-control" placeholder="BIM drawings, authority approvals, BOQ, and site supervision" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Add Service Package</button>
+            </form>
+          </div>
+
+          <div class="card" style="padding:24px;">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:14px;">Active Services (${studio.services.length})</h3>
+            ${studio.services.map(srv => `
+              <div style="padding:16px;border:1px solid var(--border-subtle);border-radius:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <h4 style="font-size:15px;font-weight:800;">${srv.title} <span class="badge badge-muted">${srv.duration}</span></h4>
+                  <p style="font-size:13px;color:var(--ink-secondary);margin-top:3px;">${srv.desc}</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <strong>${srv.rate}</strong>
+                  <button class="btn btn-danger btn-sm" onclick="deleteService('${srv.id}')">Remove</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('addServiceForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = getUnifiedState();
+          const target = s.architects.find(a => a.id === studio.id);
+          target.services.push({
+            id: 'srv-' + Date.now(),
+            title: document.getElementById('srvTitle').value.trim(),
+            rate: document.getElementById('srvRate').value.trim(),
+            duration: document.getElementById('srvDuration').value.trim(),
+            desc: document.getElementById('srvDesc').value.trim()
+          });
+          saveUnifiedState(s);
+          showToast('Service package added!');
+          renderDashboard();
+        });
+      }
+
+      if (activeTab === 'settings') {
+        container.innerHTML = `
+          <div class="card" style="padding:24px;">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:16px;">Studio Profile & Multi-Currency Fee Settings</h2>
+            <form id="updateStudioForm">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Studio Name</label>
+                  <input type="text" id="setStudioName" class="form-control" value="${studio.name}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Principal Architect</label>
+                  <input type="text" id="setPrincipal" class="form-control" value="${studio.principal}" required />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label">Base Fee (${studio.currencySymbol} / sq.ft)</label>
+                  <input type="number" id="setFee" class="form-control" value="${studio.feePerSqFt}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City</label>
+                  <input type="text" id="setCity" class="form-control" value="${studio.city}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">License Number</label>
+                  <input type="text" id="setReg" class="form-control" value="${studio.regNumber}" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tagline</label>
+                <input type="text" id="setTagline" class="form-control" value="${studio.tagline}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Practice Bio</label>
+                <textarea id="setBio" class="form-control" rows="3" required>${studio.bio}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('updateStudioForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = getUnifiedState();
+          const target = s.architects.find(a => a.id === studio.id);
+          target.name = document.getElementById('setStudioName').value.trim();
+          target.principal = document.getElementById('setPrincipal').value.trim();
+          target.feePerSqFt = Number(document.getElementById('setFee').value);
+          target.city = document.getElementById('setCity').value.trim();
+          target.regNumber = document.getElementById('setReg').value.trim();
+          target.tagline = document.getElementById('setTagline').value.trim();
+          target.bio = document.getElementById('setBio').value.trim();
+          saveUnifiedState(s);
+          showToast('Studio profile updated across World Map & Directory!');
+          renderDashboard();
+        });
+      }
+    }
+
+    function updateLeadStatus(id, status) {
+      const s = getUnifiedState();
+      const inq = s.inquiries.find(i => i.id === id);
+      if (inq) inq.status = status;
+      saveUnifiedState(s);
+      showToast(`Inquiry marked as ${status}`);
+    }
+
+    function deleteProject(prjId) {
+      const s = getUnifiedState();
+      const studio = getActiveStudio();
+      const target = s.architects.find(a => a.id === studio.id);
+      target.projects = target.projects.filter(p => p.id !== prjId);
+      saveUnifiedState(s);
+      showToast('Project removed');
+      renderDashboard();
+    }
+
+    function deleteService(srvId) {
+      const s = getUnifiedState();
+      const studio = getActiveStudio();
+      const target = s.architects.find(a => a.id === studio.id);
+      target.services = target.services.filter(srv => srv.id !== srvId);
+      saveUnifiedState(s);
+      showToast('Service removed');
+      renderDashboard();
+    }
+
+    function logoutStudio() {
+      const s = getUnifiedState();
+      s.currentArchitectId = null;
+      saveUnifiedState(s);
+      window.location.href = 'auth.html';
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worldwide Architect Registration & Studio Login — ArchSaga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+
+  <main class="container" style="max-width:1100px;">
+    <div style="text-align:center;margin-bottom:28px;">
+      <span class="badge badge-dark" style="margin-bottom:8px;">Global Architect Onboarding • 190+ Countries</span>
+      <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.03em;">Register Your Architecture Practice Worldwide</h1>
+      <p style="color:var(--ink-secondary);font-size:14.5px;">Architects licensed under COA, AIA/NCARB, RIBA/ARB, BOA, JIA, BAK, or any national board can list their practice and receive international & local client briefs.</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Left: Studio Login -->
+      <div class="card" style="padding:28px;">
+        <h2 style="font-size:20px;font-weight:800;margin-bottom:6px;">Global Studio Sign In</h2>
+        <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:20px;">Access your practice dashboard to manage portfolio projects, multi-currency fees, and client leads.</p>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label">Select Existing Global Studio (Quick Demo)</label>
+            <select id="loginStudioSelect" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Studio Email</label>
+            <input type="email" id="loginEmail" class="form-control" value="studio@vastuandform.in" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" value="••••••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            <i data-lucide="log-in" style="width:16px;height:16px;"></i> Open Studio Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Worldwide Registration Form -->
+      <div class="card" style="padding:28px;">
+        <h2 style="font-size:20px;font-weight:800;margin-bottom:6px;">Register Architecture Practice (Any Country)</h2>
+        <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:20px;">Publishes immediately to the Worldwide Map, Smart Matchmaker, and Super Admin verification queue.</p>
+
+        <form id="registerForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Studio / Firm Name *</label>
+              <input type="text" id="regName" class="form-control" placeholder="e.g. Nordic Timber Atelier" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Principal Architect *</label>
+              <input type="text" id="regPrincipal" class="form-control" placeholder="e.g. Ar. Astrid Lindholm" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Country *</label>
+              <select id="regCountry" class="form-control">
+                <option value="India">India</option>
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="United Arab Emirates">United Arab Emirates</option>
+                <option value="Singapore">Singapore</option>
+                <option value="Japan">Japan</option>
+                <option value="Germany">Germany</option>
+                <option value="Australia">Australia</option>
+                <option value="Canada">Canada</option>
+                <option value="France">France</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City & District *</label>
+              <input type="text" id="regCity" class="form-control" placeholder="e.g. Berlin / Mitte" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Licensing Board *</label>
+              <select id="regBoard" class="form-control">
+                <option value="COA India">COA (India)</option>
+                <option value="NCARB / AIA USA">NCARB / AIA (USA)</option>
+                <option value="RIBA / ARB UK">RIBA / ARB (UK)</option>
+                <option value="Dubai Municipality / RIBA Gulf">Dubai Municipality / RIBA Gulf</option>
+                <option value="BOA Singapore">BOA (Singapore)</option>
+                <option value="JIA Japan">JIA (Japan)</option>
+                <option value="BAK Germany">BAK (Germany)</option>
+                <option value="National Statutory Board">Other National Board</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">License / Registration ID *</label>
+              <input type="text" id="regNumber" class="form-control" placeholder="e.g. BAK-2026-8841" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Billing Currency *</label>
+              <select id="regCurrency" class="form-control">
+                <option value="USD">USD ($)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="AED">AED</option>
+                <option value="SGD">SGD (S$)</option>
+                <option value="JPY">JPY (¥)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Base Design Fee (per sq.ft) *</label>
+              <input type="number" id="regFee" class="form-control" value="25" min="1" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Min Project Budget (in selected currency)</label>
+              <input type="number" id="regMinBudget" class="form-control" value="150000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Project Budget (in selected currency)</label>
+              <input type="number" id="regMaxBudget" class="form-control" value="2500000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Studio Email & Tagline *</label>
+            <input type="email" id="regEmail" class="form-control" placeholder="hello@studio.com" style="margin-bottom:8px;" required />
+            <input type="text" id="regTagline" class="form-control" placeholder="Sustainable contemporary residences & cultural spaces" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            <i data-lucide="globe" style="width:16px;height:16px;"></i> Publish Practice Worldwide
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="assets/js/archsagas-core.js"></script>
+  <script>
+    renderFrontendShell('auth');
+
+    const state = getUnifiedState();
+    const selectEl = document.getElementById('loginStudioSelect');
+    selectEl.innerHTML = state.architects.map(a => `<option value="${a.id}">${a.name} — ${a.city}, ${a.country}</option>`).join('');
+
+    selectEl.addEventListener('change', () => {
+      const arch = getArchitectById(selectEl.value);
+      document.getElementById('loginEmail').value = arch.email;
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = getUnifiedState();
+      s.currentArchitectId = selectEl.value;
+      saveUnifiedState(s);
+      window.location.href = 'dashboard.html';
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = getUnifiedState();
+      const country = document.getElementById('regCountry').value;
+      const currency = document.getElementById('regCurrency').value;
+      const symMap = { USD: '$', INR: '₹', GBP: '£', EUR: '€', AED: 'AED ', SGD: 'S$', JPY: '¥' };
+      const rate = CURRENCY_RATES_TO_USD[currency]?.rate || 1;
+      const minLocal = Number(document.getElementById('regMinBudget').value);
+      const maxLocal = Number(document.getElementById('regMaxBudget').value);
+      const baseCoords = WORLD_GEO[country] ? WORLD_GEO[country].center : [48.8566, 2.3522];
+
+      const newId = 'arch-' + Date.now();
+      s.architects.unshift({
+        id: newId,
+        name: document.getElementById('regName').value.trim(),
+        principal: document.getElementById('regPrincipal').value.trim(),
+        regBoard: document.getElementById('regBoard').value,
+        regNumber: document.getElementById('regNumber').value.trim(),
+        country,
+        city: document.getElementById('regCity').value.trim(),
+        locality: document.getElementById('regCity').value.trim(),
+        lat: baseCoords[0] + (Math.random() - 0.5) * 0.4,
+        lng: baseCoords[1] + (Math.random() - 0.5) * 0.4,
+        currency,
+        currencySymbol: symMap[currency] || '$',
+        feePerSqFt: Number(document.getElementById('regFee').value),
+        minBudgetLocal: minLocal,
+        maxBudgetLocal: maxLocal,
+        minBudgetUSD: Math.round(minLocal * rate),
+        maxBudgetUSD: Math.round(maxLocal * rate),
+        experienceYears: 8,
+        completedProjects: 24,
+        rating: 5.0,
+        reviewsCount: 1,
+        followers: 15,
+        status: 'Pending License',
+        featured: false,
+        style: 'Minimalist Contemporary',
+        typologies: ['Residential', 'Villa', 'Commercial', 'Interior'],
+        email: document.getElementById('regEmail').value.trim(),
+        tagline: document.getElementById('regTagline').value.trim(),
+        bio: document.getElementById('regTagline').value.trim(),
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+        gallery: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80'],
+        services: [
+          { id: 'srv-' + Date.now(), title: 'Full Architectural Consultancy', rate: `${symMap[currency]}${document.getElementById('regFee').value} / sq.ft`, duration: '6–12 Months', desc: 'Complete schematic, permitting, and construction administration.' }
+        ],
+        projects: [
+          { id: 'prj-' + Date.now(), title: 'Signature Contemporary Residence', location: `${document.getElementById('regCity').value.trim()}, ${country}`, area: '4,200 sq.ft', budget: `${symMap[currency]}${minLocal.toLocaleString()}`, year: '2026', category: 'Villa', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80' }
+        ]
+      });
+
+      s.currentArchitectId = newId;
+      saveUnifiedState(s);
+      window.location.href = 'dashboard.html';
+    });
+
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

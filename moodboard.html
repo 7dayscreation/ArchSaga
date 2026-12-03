@@ -1,0 +1,3793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArchSaga â€” UI Design MoodBoard &amp; Spatial System</title>
+  <!-- Pre-uploaded Satoshi Font Family & Architectural/Interior Icomoon Library -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/fonts/icomoon/style.css">
+  <style>
+    /* ==========================================================================
+       ArchSaga Design Tokens (Phase 1 MoodBoard v2)
+       Typography: Satoshi | Primary Brand: #E96E28 | Monochrome Spatial UI
+       ========================================================================== */
+    :root {
+      --brand-primary: #E96E28;
+      --brand-primary-hover: #D25C19;
+      --brand-primary-soft: rgba(233, 110, 40, 0.12);
+      --brand-primary-border: rgba(233, 110, 40, 0.32);
+
+      --bg-canvas: #F4F5F7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #ECEEF2;
+      --ink-primary: #111111;
+      --ink-secondary: #6E7179;
+      --ink-muted: #9FA3AD;
+      --border-subtle: #E5E7EB;
+      --border-strong: #D1D5DB;
+
+      /* Semantic Accents */
+      --accent-spatial: #2563EB;
+      --accent-spatial-soft: rgba(37, 99, 235, 0.10);
+      --accent-verified: #10B981;
+      --accent-verified-soft: rgba(16, 185, 129, 0.12);
+      --accent-warning: #F59E0B;
+      --accent-warning-soft: rgba(245, 158, 11, 0.14);
+      --accent-danger: #EF4444;
+      --accent-danger-soft: rgba(239, 68, 68, 0.10);
+
+      /* Geometry & Elevation */
+      --radius-pill: 9999px;
+      --radius-card: 24px;
+      --radius-inner: 16px;
+      --radius-control: 12px;
+
+      --shadow-card: 0 4px 16px rgba(17, 17, 17, 0.05);
+      --shadow-elevated: 0 12px 32px rgba(17, 17, 17, 0.08);
+      --shadow-floating: 0 20px 48px rgba(17, 17, 17, 0.14);
+
+      --font-sans: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease-spatial: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      accent-color: var(--brand-primary);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 500;
+    }
+
+    strong, b, th {
+      font-weight: 600;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .visually-hidden,
+    .inclusively-hidden {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* ==========================================================================
+       Live Broadcast Ribbon (Super Admin -> Frontend Preview)
+       ========================================================================== */
+    .broadcast-ribbon {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .broadcast-ribbon[hidden] {
+      display: none;
+    }
+
+    .broadcast-badge {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .broadcast-dismiss {
+      position: absolute;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #FFFFFF;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+    }
+
+    /* ==========================================================================
+       Sticky Monograph Navigation Bar
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 245, 247, 0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-svg {
+      height: 24px;
+      width: auto;
+      display: block;
+      fill: var(--ink-primary);
+    }
+
+    .phase-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .phase-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+    }
+
+    .currency-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px 6px 4px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .currency-control label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .currency-select {
+      border: none;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       Layout Containers & Section Framing
+       ========================================================================== */
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 36px 24px 96px;
+    }
+
+    .hero-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 44px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 52px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-block::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.75), transparent 65%);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 4vw, 3.35rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 0 0 16px;
+    }
+
+    .hero-desc {
+      font-size: 1.02rem;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+      margin: 0 0 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-spec-panel {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .spec-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .spec-key {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .spec-val {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      display: inline-block;
+    }
+
+    .section {
+      margin-bottom: 58px;
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-primary);
+      margin-bottom: 5px;
+    }
+
+    .section-title {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .section-subtitle {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ==========================================================================
+       01. Color Swatches
+       ========================================================================== */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 16px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s var(--ease-spatial), box-shadow 0.22s var(--ease-spatial), border-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .swatch-btn.is-primary-brand {
+      border-color: var(--brand-primary-border);
+    }
+
+    .swatch-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-elevated);
+      border-color: var(--brand-primary);
+    }
+
+    .swatch-btn:focus-visible {
+      outline: 3px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+
+    .swatch-chip {
+      height: 82px;
+      border-radius: 14px;
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px;
+    }
+
+    .swatch-role-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(17, 17, 17, 0.72);
+      color: #FFFFFF;
+    }
+
+    .swatch-copy-hint {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink-primary);
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      margin-left: auto;
+    }
+
+    .swatch-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0 0 2px;
+    }
+
+    .swatch-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .swatch-hex {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       02. Typography, Badges & Pre-Uploaded Icomoon Iconography
+       ========================================================================== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 24px;
+    }
+
+    .type-row {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: baseline;
+    }
+
+    .type-row:first-child { padding-top: 0; }
+    .type-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .type-spec {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .badge-group {
+      margin-bottom: 22px;
+    }
+
+    .badge-group:last-child { margin-bottom: 0; }
+
+    .group-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.77rem;
+      font-weight: 600;
+      line-height: 1;
+      border: 1px solid transparent;
+    }
+
+    .badge-brand {
+      background: var(--brand-primary-soft);
+      color: #B4480E;
+      border-color: var(--brand-primary-border);
+    }
+
+    .badge-verified {
+      background: var(--accent-verified-soft);
+      color: #065F46;
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .badge-spatial {
+      background: var(--accent-spatial-soft);
+      color: #1D4ED8;
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+
+    .badge-warning {
+      background: var(--accent-warning-soft);
+      color: #92400E;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-danger {
+      background: var(--accent-danger-soft);
+      color: #991B1B;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .badge-dark {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .badge-neutral {
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .country-pill {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .country-pill .count {
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .country-pill .divider {
+      color: var(--border-strong);
+    }
+
+    .country-pill.is-active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      border-color: var(--brand-primary);
+    }
+
+    .country-pill.is-active .count {
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .country-pill.is-active .divider {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Architectural Icomoon Specimen Grid */
+    .icon-specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .icon-tile {
+      appearance: none;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: border-color 0.18s ease, transform 0.18s var(--ease-spatial), background 0.18s ease;
+    }
+
+    .icon-tile:hover {
+      border-color: var(--brand-primary);
+      background: var(--bg-surface);
+      transform: translateY(-2px);
+    }
+
+    .icon-tile-glyph {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--ink-primary);
+    }
+
+    .icon-tile:hover .icon-tile-glyph {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      border-color: var(--brand-primary-border);
+    }
+
+    .icon-tile-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .icon-tile-class {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      word-break: break-all;
+    }
+
+    /* ==========================================================================
+       03. Buttons, Floating Pill Search Dock & Dropdowns Showcase
+       ========================================================================== */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 11px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.18s var(--ease-spatial), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-brand {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-brand:hover:not(:disabled) {
+      background: var(--brand-primary-hover);
+      box-shadow: 0 10px 24px rgba(233, 110, 40, 0.26);
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #27272A;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
+
+    .btn-subtle {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      background: #E2E5EB;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+    }
+
+    /* Floating Pill Search Dock */
+    .search-dock {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-elevated);
+      padding: 8px 8px 8px 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin: 22px 0;
+    }
+
+    .dock-field {
+      display: flex;
+      flex-direction: column;
+      padding-right: 12px;
+      border-right: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .dock-field:nth-child(3) {
+      border-right: none;
+    }
+
+    .dock-field label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .dock-field select,
+    .dock-field input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      padding: 2px 0;
+      width: 100%;
+      outline: none;
+    }
+
+    /* Dropdowns Grid */
+    .dropdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .control-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    /* Branded Native Customizable Select (modern-web-guidance: branded-select-styling) */
+    .arch-base-select,
+    .arch-base-select::picker(select) {
+      appearance: base-select;
+    }
+
+    .arch-base-select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .arch-base-select:hover,
+    .arch-base-select:focus-visible {
+      border-color: var(--brand-primary);
+      outline: none;
+      box-shadow: 0 0 0 4px var(--brand-primary-soft);
+    }
+
+    .arch-base-select::picker(select) {
+      font-family: inherit;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: var(--shadow-floating);
+      margin-top: 6px;
+    }
+
+    .arch-base-select::picker-icon {
+      color: var(--brand-primary);
+    }
+
+    .arch-base-select option {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .arch-base-select option:hover,
+    .arch-base-select option:checked {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+    }
+
+    .arch-base-select option::checkmark {
+      color: var(--brand-primary);
+    }
+
+    /* Custom Searchable Cascading & Multi-Select Dropdowns */
+    .custom-dd {
+      position: relative;
+      width: 100%;
+    }
+
+    .custom-dd-trigger {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .custom-dd-trigger:hover,
+    .custom-dd.is-open .custom-dd-trigger {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 4px var(--brand-primary-soft);
+    }
+
+    .custom-dd-trigger .dd-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .custom-dd-trigger .dd-chevron {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .custom-dd.is-open .custom-dd-trigger .dd-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-primary);
+    }
+
+    .custom-dd-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: var(--shadow-floating);
+      padding: 8px;
+      display: none;
+    }
+
+    .custom-dd.is-open .custom-dd-menu {
+      display: block;
+    }
+
+    .dd-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 7px 11px;
+      margin-bottom: 6px;
+    }
+
+    .dd-search-wrap input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .dd-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dd-option {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .dd-option:hover {
+      background: var(--bg-canvas);
+    }
+
+    .dd-option.is-selected {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+    }
+
+    .dd-option-meta {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .dd-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dd-check-row:hover {
+      background: var(--bg-canvas);
+    }
+
+    .selected-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--ink-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: none;
+      background: transparent;
+      color: var(--brand-primary);
+      cursor: pointer;
+      padding: 0;
+      font-weight: 600;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    .cascading-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Range Slider with brand-consistent-forms fallback */
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--brand-primary);
+    }
+
+    @supports not (accent-color: #E96E28) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+        height: 24px;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 9999px;
+        background: linear-gradient(to right, #E96E28 var(--progress, 50%), #D1D5DB var(--progress, 50%));
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 18px;
+        width: 18px;
+        border-radius: 50%;
+        background: #E96E28;
+        margin-top: -6px;
+      }
+    }
+
+    /* 6-Digit OTP / 2FA Inputs */
+    .otp-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(40px, 52px));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .otp-input {
+      height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .otp-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 4px var(--brand-primary-soft);
+    }
+
+    .otp-input.is-verified {
+      border-color: var(--accent-verified);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    /* ==========================================================================
+       04. Form Submission & Validation System (Modern Web Guidance Compliant)
+       ========================================================================== */
+    .form-showcase-wrap {
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr;
+      gap: 24px;
+    }
+
+    .brief-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .arch-input {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .arch-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 4px var(--brand-primary-soft);
+    }
+
+    /* Validation after interaction only (:user-invalid + fallback class) */
+    .arch-input:is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--accent-danger);
+      background: #FEF2F2;
+    }
+
+    .arch-input:is(:user-valid, .user-valid-fallback) {
+      border-color: var(--accent-verified);
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #B91C1C;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .arch-input:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: flex;
+    }
+
+    .form-footer-bar {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .consent-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .submission-receipt {
+      background: var(--bg-canvas);
+      border: 1.5px solid var(--accent-verified);
+      border-radius: 20px;
+      padding: 26px;
+    }
+
+    .submission-receipt[hidden] {
+      display: none;
+    }
+
+    .receipt-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .receipt-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent-verified);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .receipt-dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .receipt-dl dt {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .receipt-dl dd {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .form-side-guide {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       05. Modern Spatial Cards Showcase
+       ========================================================================== */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Featured Architect Split Card */
+    .architect-split-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+    }
+
+    .carousel-stage {
+      position: relative;
+      min-height: 320px;
+      background: #18181B;
+      overflow: hidden;
+    }
+
+    .carousel-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s var(--ease-spatial);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-slide.is-active {
+      opacity: 1;
+    }
+
+    .carousel-overlay-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .rating-pill {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink-primary);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .carousel-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(17, 17, 17, 0.68);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .carousel-dot.is-active {
+      width: 20px;
+      border-radius: 9999px;
+      background: var(--brand-primary);
+    }
+
+    .carousel-arrow {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .architect-body {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .architect-head-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .architect-title {
+      font-size: 1.32rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .architect-loc {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* Clean text-focused specs grid (zero cluttered decorative UI icons) */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .specs-grid dt {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .specs-grid dd {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .architect-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .fee-figure {
+      font-size: 1.28rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .fee-unit {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Mini Studio Map Card & Floating Map Fee Pill */
+    .map-preview-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .monochrome-map-viewport {
+      position: relative;
+      height: 215px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: #E8EAED;
+    }
+
+    .leaflet-tile-pane-sim {
+      position: absolute;
+      inset: 0;
+      filter: grayscale(100%) brightness(105%) contrast(90%);
+    }
+
+    .map-fee-pill {
+      position: absolute;
+      z-index: 2;
+      appearance: none;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-elevated);
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .map-fee-pill:hover {
+      transform: translateY(-2px);
+    }
+
+    .map-fee-pill.is-active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      border-color: var(--brand-primary);
+    }
+
+    .osm-credit {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .mini-studio-dock {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .showcase-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    /* News Card (1200x650 banner spec) */
+    .news-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .news-banner {
+      aspect-ratio: 1200 / 650;
+      background: #1C1C21;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .news-banner-spec {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(17, 17, 17, 0.72);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .news-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .news-title {
+      font-size: 1.08rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .news-excerpt {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .news-meta {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Super Admin KPI & Switch Card */
+    .admin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .kpi-tile {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 4px 0;
+    }
+
+    .switch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .switch-label-title {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .switch-label-sub {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+    }
+
+    input[type="checkbox"][switch].arch-switch {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #D1D5DB;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    input[type="checkbox"][switch].arch-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s var(--ease-spatial);
+    }
+
+    input[type="checkbox"][switch].arch-switch:checked {
+      background: var(--brand-primary);
+    }
+
+    input[type="checkbox"][switch].arch-switch:checked::after {
+      transform: translateX(20px);
+    }
+
+    input[type="checkbox"][switch]:focus-visible {
+      outline: 3px solid var(--brand-primary);
+      outline-offset: 3px;
+    }
+
+    .overlay-demo-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .demo-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       06. Pending Senior UI Components (3D Hotspot, Pipeline Stepper, States)
+       ========================================================================== */
+    .pending-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* 3D Spatial Cutaway & Material Hotspots */
+    .spatial-3d-stage {
+      position: relative;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #16161A 0%, #24262D 100%);
+      height: 260px;
+      overflow: hidden;
+      perspective: 900px;
+      margin-bottom: 16px;
+    }
+
+    .hotspot-btn {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 6px rgba(233, 110, 40, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .hotspot-btn.is-active {
+      background: #FFFFFF;
+      color: var(--brand-primary);
+      border-color: var(--brand-primary);
+      transform: scale(1.12);
+    }
+
+    .hotspot-readout {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Inquiry Pipeline Stepper */
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .pipeline-step-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .pipeline-step-btn.is-active {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .pipeline-step-btn.is-completed {
+      background: var(--accent-verified-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #065F46;
+    }
+
+    /* Pagination, Skeleton & Empty State Row */
+    .states-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .pagination-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-canvas);
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .page-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .page-btn.is-active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .skeleton-box {
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ECEEF2 25%, #F8F9FA 50%, #ECEEF2 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ==========================================================================
+       Native <dialog> Modals & Persistent Popover Toasts
+       ========================================================================== */
+    dialog {
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 0;
+      max-width: min(720px, calc(100vw - 32px));
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-floating);
+      font-family: inherit;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(17, 17, 17, 0.45);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-head {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .dialog-body {
+      padding: 24px 26px;
+    }
+
+    .dialog-foot {
+      padding: 16px 26px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-canvas);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .compare-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100vw - 40px);
+      pointer-events: none;
+    }
+
+    .toast-item[popover] {
+      position: static;
+      inset: auto;
+      margin: 0;
+      pointer-events: auto;
+      width: 100%;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-floating);
+      font-family: inherit;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s var(--ease-spatial), transform 0.22s var(--ease-spatial), display 0.22s;
+      transition-behavior: allow-discrete;
+    }
+
+    .toast-item[popover]:is(:popover-open, .\:popover-open) {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @starting-style {
+      .toast-item[popover]:is(:popover-open, .\:popover-open) {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    }
+
+    @supports not selector(:popover-open) {
+      [popover]:not(.\:popover-open) {
+        display: none;
+      }
+    }
+
+    .toast-tone {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .toast-copy {
+      flex: 1;
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .toast-copy strong {
+      display: block;
+      font-size: 0.86rem;
+      margin-bottom: 2px;
+    }
+
+    .toast-close {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #FFFFFF;
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .hero-block,
+      .two-col,
+      .dropdown-grid,
+      .form-showcase-wrap,
+      .showcase-grid,
+      .architect-split-card,
+      .showcase-grid-3,
+      .pending-grid,
+      .states-grid-3,
+      .cascading-pair,
+      .brief-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-dock {
+        grid-template-columns: 1fr;
+        border-radius: 24px;
+        padding: 16px;
+      }
+      .dock-field {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 0 0 10px;
+      }
+      .dock-field:nth-child(3) {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live Broadcast Ribbon (Super Admin Broadcast Preview) -->
+  <div id="broadcastRibbon" class="broadcast-ribbon" role="region" aria-label="Platform Broadcast">
+    <span class="broadcast-badge">Worldwide Edition</span>
+    <span><strong>2026 Architectural Fee Benchmarks</strong> now synced across 7 currencies &amp; 14 statutory boards.</span>
+    <button type="button" class="broadcast-dismiss" id="dismissBroadcast" aria-label="Dismiss announcement">
+      <i class="icon-times-solid" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Top Navigation Masthead -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="#top" aria-label="ArchSaga Design System Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910.4 181" role="img" aria-label="ArchSaga">
+          <path d="M67,1.7l65.1,179h-22.4l-17-46.9H20c-4.5,12.3-12.4,34.2-17.1,46.9H0C16.5,135.3,48.7,47,65.1,1.7h1.9ZM56.3,33.8c-11.7,32.1-23.7,65.1-35.4,97.2h70.9c-6.6-18.1-28.5-78.2-35.4-97.2Z"/>
+          <path d="M411.3,120.3h9.7c-31.6,95.7-161.6,70.8-163.7-27.3-4.4-85.4,105.3-130.1,153.4-54.3-4,3.6-9.6,2.8-11.4-2.5-12.8-28.6-49.1-40.2-77.9-30.9-31,11.8-41.9,49.2-40.5,79.6,1.4,41.1,27.8,95.4,75.4,92.2,28.5-4.8,51.5-28.1,55-56.9ZM457.6,1.3h21.1v178.7h-21.1v-95.1h-81.8v44.9h-21.1V41.1h21.1v41h81.8V1.3Z"/>
+          <g>
+            <path d="M564.3,26.7c5.2,0,9.1.6,11.8,1.8,2.7,1.2,5,2.5,7.1,3.9,1.2.7,2.2,1.3,3,1.6.8.4,1.5.5,2.2.5,1,0,1.8-.6,2.2-1.7.5-1.1.9-2.8,1.2-5.1h3.6c-.1,1.8-.2,3.8-.4,6.3-.2,2.4-.3,5.6-.3,9.6,0,4,0,9.2,0,15.7h-3.6c-.3-4.9-1.4-9.7-3.2-14.2-1.9-4.5-4.6-8.2-8.1-11.1-3.6-2.9-8.2-4.3-14-4.3s-10,1.7-13.5,4.9c-3.6,3.3-5.3,7.6-5.3,13s1.2,8.5,3.6,11.7c2.4,3.1,5.5,6,9.5,8.5,4,2.5,8.3,5.2,12.9,8.1,5.4,3.3,10.1,6.6,14.3,9.8,4.2,3.2,7.5,6.8,9.9,10.7,2.4,3.9,3.6,8.7,3.6,14.2s-1.5,12.1-4.5,16.4c-3,4.3-7,7.6-11.9,9.7-4.9,2.2-10.4,3.2-16.4,3.2s-9.8-.6-13-1.9c-3.2-1.2-5.9-2.5-8.2-3.9-2.3-1.4-4-2.2-5.3-2.2s-1.8.6-2.2,1.7c-.5,1.1-.9,2.8-1.2,5.1h-3.6c.2-2.2.3-4.7.4-7.7,0-2.9.1-6.8.2-11.5,0-4.7,0-10.7,0-17.9h3.6c.4,6.2,1.6,12,3.5,17.3,1.9,5.4,4.8,9.7,8.8,12.9,4,3.2,9.3,4.9,15.8,4.9s6.6-.7,9.7-2.1c3-1.4,5.5-3.6,7.5-6.6,2-3,2.9-7,2.9-11.8s-1-7.9-3-11.1c-2-3.1-4.8-6.1-8.4-8.8-3.6-2.7-7.8-5.5-12.7-8.4-4.8-3-9.4-6-13.6-9.1-4.2-3.1-7.6-6.7-10.1-10.7-2.5-4.1-3.8-9-3.8-14.8s1.4-11.1,4.1-15.1c2.7-4,6.3-6.9,10.7-8.8,4.4-1.9,9.2-2.9,14.2-2.9Z"/>
+            <path d="M657.4,27.6l37.7,97.3c1.5,3.9,3.3,6.5,5.3,7.8,2,1.3,3.8,2,5.4,2.1v3.1c-2.1-.2-4.6-.3-7.6-.4-3,0-6,0-9,0s-7.8,0-11.3,0c-3.5,0-6.3.2-8.5.4v-3.1c5.3-.2,8.6-1.1,10.1-2.7,1.4-1.6,1.1-5-.9-10.3l-28.8-76.9,2.5-2-26.9,69.9c-1.7,4.1-2.6,7.6-2.9,10.4-.3,2.8,0,5.1.9,6.7.9,1.7,2.4,2.8,4.5,3.6,2.1.7,4.8,1.1,8,1.2v3.1c-2.9-.2-5.9-.3-9-.4-3.1,0-6.1,0-8.7,0s-4.8,0-6.6,0c-1.8,0-3.5.2-5,.4v-3.1c2.1-.5,4.2-1.7,6.3-3.6,2.2-1.9,4.1-5.2,5.9-9.8l36.3-93.7h2.5ZM676.3,93.4v3.1h-46.1l1.5-3.1h44.5Z"/>
+            <path d="M761.5,26.2c6.7,0,12.1,1,16.2,3,4.1,2,8,4.4,11.6,7,1.3,1,2.4,1.5,3.1,1.5,2,0,3.2-3.1,3.9-9.4h3.6c-.2,3.8-.4,8.5-.5,13.9-.1,5.5-.2,12.7-.2,21.6h-3.6c-.7-4.3-1.6-8.5-2.6-12.5-1-4-2.7-7.5-5.1-10.4-3-3.8-6.9-6.8-11.8-8.9-4.8-2.1-9.8-3.2-15-3.2s-9.8,1.3-14,3.8c-4.2,2.5-7.8,6.2-10.7,10.9-3,4.7-5.3,10.4-6.9,17.1-1.6,6.6-2.4,14.1-2.4,22.5,0,18.6,3,32.1,9,40.7,6,8.6,15.3,12.9,27.8,12.9s6.9-.5,9.7-1.6c2.7-1.1,4.9-2.1,6.4-3.2,2-1.3,3.2-2.6,3.7-3.8.5-1.2.8-2.8.8-4.7v-14.8c0-4.2-.4-7.4-1.2-9.4-.8-2.1-2.3-3.5-4.6-4.2-2.2-.7-5.5-1.1-9.8-1.2v-3.1c1.9.1,4,.2,6.5.2,2.5,0,5.1.1,7.8.2,2.7,0,5.2,0,7.5,0,3.4,0,6.5,0,9.2-.2,2.7-.1,5-.2,6.9-.3v3.1c-2.3.1-4,.5-5.1,1.1-1.1.6-1.9,1.9-2.2,3.7-.4,1.9-.5,4.7-.5,8.5v30.6h-3.1c-.1-1.8-.5-3.7-1.2-5.7-.7-2.1-1.7-3.1-3-3.1s-1.2.2-1.9.5c-.6.3-1.7,1-3.2,2.2-3.4,2.6-7,4.6-10.8,6.1-3.8,1.5-8.2,2.2-13.3,2.2-10.6,0-19.7-2.2-27.3-6.6-7.6-4.4-13.4-10.7-17.4-18.9-4-8.2-6-18.1-6-29.5s2.2-22.5,6.5-31.2c4.3-8.8,10.2-15.5,17.7-20.3,7.5-4.8,16-7.2,25.6-7.2Z"/>
+            <path d="M862,27.6l37.7,97.3c1.5,3.9,3.3,6.5,5.3,7.8,2,1.3,3.8,2,5.4,2.1v3.1c-2.1-.2-4.6-.3-7.6-.4-3,0-6,0-9,0s-7.8,0-11.3,0c-3.5,0-6.3.2-8.5.4v-3.1c5.3-.2,8.6-1.1,10.1-2.7,1.4-1.6,1.1-5-.9-10.3l-28.8-76.9,2.5-2-26.9,69.9c-1.7,4.1-2.6,7.6-2.9,10.4-.3,2.8,0,5.1.9,6.7.9,1.7,2.4,2.8,4.5,3.6,2.1.7,4.8,1.1,8,1.2v3.1c-2.9-.2-5.9-.3-9-.4-3.1,0-6.1,0-8.7,0s-4.8,0-6.6,0c-1.8,0-3.5.2-5,.4v-3.1c2.1-.5,4.2-1.7,6.3-3.6,2.2-1.9,4.1-5.2,5.9-9.8l36.3-93.7h2.5ZM880.9,93.4v3.1h-46.1l1.5-3.1h44.5Z"/>
+          </g>
+          <path d="M197.7,94.1c16.6-4.7,37.5-8.6,46.4-24.5,15.7-23.4,4.3-56.5-22.2-65.3-16.5-5.2-62.7-1.2-80.3-2.5v178.7h21.1v-76.3l13.4-3.9,61.4,80.7h26.4l-66.2-86.9ZM162.7,101.4V4.5h31.2c10,0,19.4,4.9,24.9,13.2,13.9,21.2,10.1,53.4-11,68.8-.5.3-1,.7-1.5.9l-1,.6c-.7.4-1.4.7-2.2,1-8.5,3.1-33,10.3-40.4,12.4Z"/>
+        </svg>
+        <span class="phase-tag"><span class="phase-dot" aria-hidden="true"></span>Phase 1 Â· UI MoodBoard v2</span>
+      </a>
+
+      <nav class="nav-pills" aria-label="MoodBoard sections">
+        <a class="nav-pill" href="#swatches">Swatches</a>
+        <a class="nav-pill" href="#typography">Satoshi &amp; Icons</a>
+        <a class="nav-pill" href="#dropdowns">Dropdowns</a>
+        <a class="nav-pill" href="#forms">Form Submission</a>
+        <a class="nav-pill" href="#cards">Spatial Cards</a>
+        <a class="nav-pill" href="#pending">3D &amp; Pipeline UI</a>
+      </nav>
+
+      <div class="currency-control">
+        <label for="globalCurrency">Currency</label>
+        <select id="globalCurrency" class="currency-select" aria-label="Preview Currency">
+          <option value="INR" selected>INR (â‚¹)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (Â£)</option>
+          <option value="AED">AED</option>
+          <option value="SGD">SGD (S$)</option>
+          <option value="JPY">JPY (Â¥)</option>
+          <option value="EUR">EUR (â‚¬)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- Hero Monograph Banner -->
+    <section class="hero-block" aria-labelledby="hero-heading">
+      <div>
+        <p class="hero-eyebrow"><i class="icon-pencil-ruler-solid" aria-hidden="true"></i> ArchSaga Design System Â· Satoshi + #E96E28</p>
+        <h1 id="hero-heading" class="hero-title">Architectural Monograph &amp; Spatial UI</h1>
+        <p class="hero-desc">
+          Unified visual grammar for licensed architects, interior studios, and homeowners worldwide â€” powered by Satoshi typography, pre-uploaded architectural icomoon vectors, terracotta brand accents, accessible dropdowns, and validated brief submissions.
+        </p>
+        <div class="hero-actions">
+          <a href="#forms" class="btn btn-brand"><i class="icon-paper-plane" aria-hidden="true"></i> Test Form Submission</a>
+          <a href="#dropdowns" class="btn btn-primary"><i class="icon-angle-down-solid" aria-hidden="true"></i> Inspect Dropdowns</a>
+          <button type="button" class="btn btn-secondary" command="show-modal" commandfor="shortlistDialog"><i class="icon-crop-alt-solid" aria-hidden="true"></i> Shortlist Modal</button>
+          <button type="button" class="btn btn-subtle" id="heroToastBtn"><i class="icon-bell" aria-hidden="true"></i> Trigger Toast</button>
+        </div>
+      </div>
+
+      <div class="hero-spec-panel" aria-label="System specification summary">
+        <div class="spec-item">
+          <span class="spec-key">Font Family</span>
+          <span class="spec-val">Satoshi (400â€“600 Max)</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Primary Brand</span>
+          <span class="spec-val tabular"><span class="brand-swatch-dot" aria-hidden="true"></span>#E96E28</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Icon Library</span>
+          <span class="spec-val"><i class="icon-bezier-curve-solid" aria-hidden="true"></i>assets/fonts/icomoon</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Banner Spec</span>
+          <span class="spec-val tabular">1200 Ã— 650 px JPG</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. Brand & Color Swatches -->
+    <section id="swatches" class="section" aria-labelledby="swatches-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">01 Â· Color System</div>
+          <h2 id="swatches-heading" class="section-title">Terracotta Brand Accent &amp; Monochrome Surfaces</h2>
+        </div>
+        <p class="section-subtitle">Click any swatch to copy its hex token to your clipboard.</p>
+      </div>
+
+      <div class="swatch-grid">
+        <button type="button" class="swatch-btn is-primary-brand" data-hex="#E96E28" data-token="--brand-primary">
+          <div class="swatch-chip" style="background:#E96E28;"><span class="swatch-role-tag">Primary Brand</span><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Terracotta Brand</p>
+          <div class="swatch-meta"><span>--brand-primary</span><span class="swatch-hex tabular">#E96E28</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#111111" data-token="--ink-primary">
+          <div class="swatch-chip" style="background:#111111;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Obsidian Ink</p>
+          <div class="swatch-meta"><span>--ink-primary</span><span class="swatch-hex tabular">#111111</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#F4F5F7" data-token="--bg-canvas">
+          <div class="swatch-chip" style="background:#F4F5F7;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Canvas Background</p>
+          <div class="swatch-meta"><span>--bg-canvas</span><span class="swatch-hex tabular">#F4F5F7</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#FFFFFF" data-token="--bg-surface">
+          <div class="swatch-chip" style="background:#FFFFFF;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Elevated Surface</p>
+          <div class="swatch-meta"><span>--bg-surface</span><span class="swatch-hex tabular">#FFFFFF</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#6E7179" data-token="--ink-secondary">
+          <div class="swatch-chip" style="background:#6E7179;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Secondary Text</p>
+          <div class="swatch-meta"><span>--ink-secondary</span><span class="swatch-hex tabular">#6E7179</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#9FA3AD" data-token="--ink-muted">
+          <div class="swatch-chip" style="background:#9FA3AD;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Muted Labels</p>
+          <div class="swatch-meta"><span>--ink-muted</span><span class="swatch-hex tabular">#9FA3AD</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#E5E7EB" data-token="--border-subtle">
+          <div class="swatch-chip" style="background:#E5E7EB;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Subtle Borders</p>
+          <div class="swatch-meta"><span>--border-subtle</span><span class="swatch-hex tabular">#E5E7EB</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#2563EB" data-token="--accent-spatial">
+          <div class="swatch-chip" style="background:#2563EB;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Spatial Blueprint Blue</p>
+          <div class="swatch-meta"><span>--accent-spatial</span><span class="swatch-hex tabular">#2563EB</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#10B981" data-token="--accent-verified">
+          <div class="swatch-chip" style="background:#10B981;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Verified Emerald</p>
+          <div class="swatch-meta"><span>--accent-verified</span><span class="swatch-hex tabular">#10B981</span></div>
+        </button>
+
+        <button type="button" class="swatch-btn" data-hex="#EF4444" data-token="--accent-danger">
+          <div class="swatch-chip" style="background:#EF4444;"><span class="swatch-copy-hint">Copy</span></div>
+          <p class="swatch-name">Alert Rose</p>
+          <div class="swatch-meta"><span>--accent-danger</span><span class="swatch-hex tabular">#EF4444</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 02. Satoshi Typography, Badges & Pre-Uploaded Architectural Icon Library -->
+    <section id="typography" class="section" aria-labelledby="type-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">02 Â· Satoshi Typography &amp; Architectural Iconography</div>
+          <h2 id="type-heading" class="section-title">Satoshi Hierarchy, Statutory Badges &amp; Icomoon Set</h2>
+        </div>
+        <p class="section-subtitle">Loaded from <code>assets/fonts/fonts.css</code> &amp; <code>assets/fonts/icomoon/style.css</code>.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="surface-card">
+          <div class="type-row">
+            <span class="type-spec">Display Title Â· 500</span>
+            <div style="font-size:2.15rem;font-weight:500;letter-spacing:-0.03em;line-height:1.08;">
+              Global Architectural Monographs
+            </div>
+          </div>
+          <div class="type-row">
+            <span class="type-spec">Section Title Â· 500</span>
+            <div style="font-size:1.5rem;font-weight:500;letter-spacing:-0.03em;line-height:1.15;">
+              Residential Villas &amp; Interior Ateliers
+            </div>
+          </div>
+          <div class="type-row">
+            <span class="type-spec">Editorial Title Â· 400</span>
+            <div style="font-size:1.18rem;font-weight:400;letter-spacing:-0.02em;">
+              Studio Sangath &amp; Courtyard Typologies
+            </div>
+          </div>
+          <div class="type-row">
+            <span class="type-spec">Body Copy Â· 400</span>
+            <div style="font-size:0.95rem;font-weight:400;color:var(--ink-secondary);">
+              Structured client briefs remain clean and text-focused while architectural icons anchor navigation, typology selectors, and spatial tools.
+            </div>
+          </div>
+          <div class="type-row">
+            <span class="type-spec">Max Emphasis Â· 600</span>
+            <div style="font-size:0.74rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);">
+              COA INDIA Â· RIBA CHARTERED Â· AIA / NCARB Â· BOA SINGAPORE
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="badge-group">
+            <span class="group-label">Statutory Verification &amp; Status Badges</span>
+            <div class="pill-wrap">
+              <span class="badge badge-brand"><i class="icon-crown-solid" aria-hidden="true"></i> Featured Spotlight</span>
+              <span class="badge badge-verified"><i class="icon-check-solid" aria-hidden="true"></i> COA Verified</span>
+              <span class="badge badge-verified"><i class="icon-check-solid" aria-hidden="true"></i> RIBA Chartered</span>
+              <span class="badge badge-spatial">AIA / NCARB</span>
+              <span class="badge badge-warning">Pending Audit</span>
+              <span class="badge badge-danger">Suspended</span>
+            </div>
+          </div>
+
+          <div class="badge-group">
+            <span class="group-label">3D Globe Country Callout Pills</span>
+            <div class="pill-wrap" id="countryPills">
+              <button type="button" class="country-pill is-active" data-country="India"><span class="count tabular">06</span><span class="divider">|</span><span>India</span></button>
+              <button type="button" class="country-pill" data-country="United States"><span class="count tabular">14</span><span class="divider">|</span><span>United States</span></button>
+              <button type="button" class="country-pill" data-country="United Kingdom"><span class="count tabular">08</span><span class="divider">|</span><span>United Kingdom</span></button>
+              <button type="button" class="country-pill" data-country="UAE"><span class="count tabular">05</span><span class="divider">|</span><span>UAE</span></button>
+              <button type="button" class="country-pill" data-country="Singapore"><span class="count tabular">04</span><span class="divider">|</span><span>Singapore</span></button>
+              <button type="button" class="country-pill" data-country="Japan"><span class="count tabular">07</span><span class="divider">|</span><span>Japan</span></button>
+            </div>
+          </div>
+
+          <div class="badge-group">
+            <span class="group-label">Typology &amp; Editorial Tags</span>
+            <div class="pill-wrap">
+              <span class="badge badge-dark"><i class="icon-leaf-solid" aria-hidden="true"></i> Sustainability</span>
+              <span class="badge badge-neutral"><i class="icon-home-solid" aria-hidden="true"></i> Villa</span>
+              <span class="badge badge-neutral"><i class="icon-couch-solid" aria-hidden="true"></i> Interior Design</span>
+              <span class="badge badge-neutral"><i class="icon-bed-solid" aria-hidden="true"></i> Hospitality</span>
+              <span class="badge badge-neutral">Fee Benchmarks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pre-Uploaded Architectural & Interior Design Icomoon Library -->
+      <div class="surface-card" style="margin-top:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="group-label" style="margin-bottom:2px;">Pre-Uploaded Icon Library (assets/fonts/icomoon)</span>
+            <strong style="font-size:1.05rem;">Architecture, Interior Design &amp; Spatial UI Icons</strong>
+          </div>
+          <span style="font-size:0.8rem;color:var(--ink-secondary);">Click any icon tile to copy its HTML tag.</span>
+        </div>
+
+        <div class="icon-specimen-grid" id="iconSpecimenGrid">
+          <button type="button" class="icon-tile" data-icon="icon-pencil-ruler-solid"><span class="icon-tile-glyph"><i class="icon-pencil-ruler-solid"></i></span><span class="icon-tile-name">Drafting &amp; Scale</span><span class="icon-tile-class">.icon-pencil-ruler-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-bezier-curve-solid"><span class="icon-tile-glyph"><i class="icon-bezier-curve-solid"></i></span><span class="icon-tile-name">Parametric Form</span><span class="icon-tile-class">.icon-bezier-curve-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-paint-roller-solid"><span class="icon-tile-glyph"><i class="icon-paint-roller-solid"></i></span><span class="icon-tile-name">Interior Finishes</span><span class="icon-tile-class">.icon-paint-roller-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-couch-solid"><span class="icon-tile-glyph"><i class="icon-couch-solid"></i></span><span class="icon-tile-name">Living &amp; Furniture</span><span class="icon-tile-class">.icon-couch-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-bed-solid"><span class="icon-tile-glyph"><i class="icon-bed-solid"></i></span><span class="icon-tile-name">Hospitality / Suites</span><span class="icon-tile-class">.icon-bed-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-home-solid"><span class="icon-tile-glyph"><i class="icon-home-solid"></i></span><span class="icon-tile-name">Villa &amp; Residential</span><span class="icon-tile-class">.icon-home-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-crop-alt-solid"><span class="icon-tile-glyph"><i class="icon-crop-alt-solid"></i></span><span class="icon-tile-name">Floorplan / Area</span><span class="icon-tile-class">.icon-crop-alt-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-leaf-solid"><span class="icon-tile-glyph"><i class="icon-leaf-solid"></i></span><span class="icon-tile-name">Biophilic / Green</span><span class="icon-tile-class">.icon-leaf-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-global"><span class="icon-tile-glyph"><i class="icon-global"></i></span><span class="icon-tile-name">Global Edition</span><span class="icon-tile-class">.icon-global</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-map-marker-solid"><span class="icon-tile-glyph"><i class="icon-map-marker-solid"></i></span><span class="icon-tile-name">Site Location</span><span class="icon-tile-class">.icon-map-marker-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-camera-retro-solid"><span class="icon-tile-glyph"><i class="icon-camera-retro-solid"></i></span><span class="icon-tile-name">Built Portfolio</span><span class="icon-tile-class">.icon-camera-retro-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-feather-alt-solid"><span class="icon-tile-glyph"><i class="icon-feather-alt-solid"></i></span><span class="icon-tile-name">Editorial &amp; Monograph</span><span class="icon-tile-class">.icon-feather-alt-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-chart-line-solid"><span class="icon-tile-glyph"><i class="icon-chart-line-solid"></i></span><span class="icon-tile-name">Studio Analytics</span><span class="icon-tile-class">.icon-chart-line-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-lock-solid"><span class="icon-tile-glyph"><i class="icon-lock-solid"></i></span><span class="icon-tile-name">2FA &amp; Licensing</span><span class="icon-tile-class">.icon-lock-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-crown-solid"><span class="icon-tile-glyph"><i class="icon-crown-solid"></i></span><span class="icon-tile-name">Spotlight Studio</span><span class="icon-tile-class">.icon-crown-solid</span></button>
+          <button type="button" class="icon-tile" data-icon="icon-arrow-top-right"><span class="icon-tile-glyph"><i class="icon-arrow-top-right"></i></span><span class="icon-tile-name">External Brief</span><span class="icon-tile-class">.icon-arrow-top-right</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Buttons, Floating Pill Search & Interactive Dropdowns -->
+    <section id="dropdowns" class="section" aria-labelledby="dropdowns-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">03 Â· Controls &amp; Dropdown Systems</div>
+          <h2 id="dropdowns-heading" class="section-title">Buttons, Search Dock, Dropdowns &amp; 2FA Cells</h2>
+        </div>
+        <p class="section-subtitle">Branded <code>base-select</code>, cascading Country â†’ City searchable dropdowns, and multi-select style filters.</p>
+      </div>
+
+      <div class="surface-card">
+        <span class="group-label">Button Hierarchy (#E96E28 Primary Brand + Obsidian Ink)</span>
+        <div class="pill-wrap" style="gap:10px;">
+          <button type="button" class="btn btn-brand"><i class="icon-search-solid" aria-hidden="true"></i> Primary Brand (#E96E28)</button>
+          <button type="button" class="btn btn-primary">Obsidian Secondary</button>
+          <button type="button" class="btn btn-secondary">Outlined Interactive</button>
+          <button type="button" class="btn btn-subtle">Subtle Surface</button>
+          <button type="button" class="btn btn-brand btn-sm">Compact Action</button>
+        </div>
+
+        <!-- Floating Pill Search Dock -->
+        <form class="search-dock" id="searchDockForm" aria-label="Directory search preview">
+          <div class="dock-field">
+            <label for="dockLocation">Location</label>
+            <select id="dockLocation">
+              <option value="Ahmedabad, India">Ahmedabad, India</option>
+              <option value="London, UK">London, United Kingdom</option>
+              <option value="Austin, USA">Austin, United States</option>
+              <option value="Dubai, UAE">Dubai, UAE</option>
+              <option value="Tokyo, Japan">Tokyo, Japan</option>
+            </select>
+          </div>
+          <div class="dock-field">
+            <label for="dockTypology">Typology</label>
+            <select id="dockTypology">
+              <option value="Villa">Courtyard Villa</option>
+              <option value="Residential">Residential</option>
+              <option value="Interior">Interior Architecture</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
+          <div class="dock-field">
+            <label for="dockBudget">Max Normalized Budget</label>
+            <input id="dockBudget" type="text" readonly class="tabular" value="â‚¹2.49 Cr ($300,000 USD)">
+          </div>
+          <button type="submit" class="btn btn-brand"><i class="icon-search-solid" aria-hidden="true"></i> Find Architects</button>
+        </form>
+
+        <!-- Complete Dropdown Suite -->
+        <div class="dropdown-grid">
+          <!-- A. Branded Native Customizable Select (appearance: base-select) -->
+          <div class="control-box">
+            <span class="group-label">A Â· Branded Native Select (<code>appearance: base-select</code>)</span>
+            <label for="statutoryBoardSelect" style="display:block;font-size:0.84rem;font-weight: 600;margin-bottom:8px;">
+              Statutory Licensing Board
+            </label>
+            <select id="statutoryBoardSelect" class="arch-base-select" name="statutoryBoard">
+              <button>
+                <selectedcontent></selectedcontent>
+              </button>
+              <option value="COA" selected>COA â€” Council of Architecture (India)</option>
+              <option value="AIA">AIA / NCARB â€” United States</option>
+              <option value="RIBA">RIBA / ARB â€” United Kingdom</option>
+              <option value="DM">Dubai Municipality / RIBA Gulf (UAE)</option>
+              <option value="BOA">BOA â€” Board of Architects (Singapore)</option>
+              <option value="JIA">JIA â€” Japan Institute of Architects</option>
+              <option value="BAK">BAK â€” Bundesarchitektenkammer (Germany)</option>
+            </select>
+            <p style="font-size:0.74rem;color:var(--ink-secondary);margin:8px 0 0;">
+              Uses CSS <code>base-select</code> top-layer picker with <code>#E96E28</code> accents and native OS fallback in Firefox.
+            </p>
+          </div>
+
+          <!-- B. Cascading Searchable Country -> City Dropdown -->
+          <div class="control-box">
+            <span class="group-label">B Â· Cascading Searchable Country &rarr; City Dropdown</span>
+            <div class="cascading-pair">
+              <div>
+                <span style="display:block;font-size:0.8rem;font-weight: 600;margin-bottom:6px;">Country Edition</span>
+                <div class="custom-dd" id="countryDropdown">
+                  <button type="button" class="custom-dd-trigger" aria-expanded="false" aria-haspopup="listbox">
+                    <span class="dd-left"><i class="icon-global" aria-hidden="true"></i><span class="dd-label">India</span></span>
+                    <i class="icon-angle-down-solid dd-chevron" aria-hidden="true"></i>
+                  </button>
+                  <div class="custom-dd-menu" role="listbox" aria-label="Select country">
+                    <div class="dd-search-wrap">
+                      <i class="icon-search-solid" style="font-size:0.76rem;color:var(--ink-muted);" aria-hidden="true"></i>
+                      <input type="search" placeholder="Filter country..." aria-label="Filter country">
+                    </div>
+                    <div class="dd-list"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <span style="display:block;font-size:0.8rem;font-weight: 600;margin-bottom:6px;">Studio City</span>
+                <div class="custom-dd" id="cityDropdown">
+                  <button type="button" class="custom-dd-trigger" aria-expanded="false" aria-haspopup="listbox">
+                    <span class="dd-left"><i class="icon-map-marker-solid" aria-hidden="true"></i><span class="dd-label">Ahmedabad</span></span>
+                    <i class="icon-angle-down-solid dd-chevron" aria-hidden="true"></i>
+                  </button>
+                  <div class="custom-dd-menu" role="listbox" aria-label="Select city">
+                    <div class="dd-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p id="cascadeReadout" style="font-size:0.74rem;color:var(--ink-secondary);margin:10px 0 0;">
+              Active region: <strong>Ahmedabad, India</strong>
+            </p>
+          </div>
+
+          <!-- C. Multi-Select Architectural Styles Dropdown -->
+          <div class="control-box">
+            <span class="group-label">C Â· Multi-Select Architectural &amp; Interior Style Dropdown</span>
+            <div class="custom-dd" id="styleMultiDropdown">
+              <button type="button" class="custom-dd-trigger" aria-expanded="false" aria-haspopup="menu">
+                <span class="dd-left"><i class="icon-bezier-curve-solid" aria-hidden="true"></i><span class="dd-label">Architectural Styles (2 selected)</span></span>
+                <i class="icon-angle-down-solid dd-chevron" aria-hidden="true"></i>
+              </button>
+              <div class="custom-dd-menu" role="menu" aria-label="Select architectural styles">
+                <label class="dd-check-row"><input type="checkbox" value="Brutalist Concrete" checked> Brutalist Concrete</label>
+                <label class="dd-check-row"><input type="checkbox" value="Tropical Modernism" checked> Tropical Modernism</label>
+                <label class="dd-check-row"><input type="checkbox" value="Biophilic Timber"> Biophilic Timber</label>
+                <label class="dd-check-row"><input type="checkbox" value="Minimalist Monochrome"> Minimalist Monochrome</label>
+                <label class="dd-check-row"><input type="checkbox" value="Turnkey Interior"> Turnkey Interior Architecture</label>
+                <label class="dd-check-row"><input type="checkbox" value="Heritage Adaptive Reuse"> Heritage Adaptive Reuse</label>
+              </div>
+            </div>
+            <div class="selected-chip-row" id="selectedStyleChips"></div>
+          </div>
+
+          <!-- D. Range Slider & 6-Digit 2FA OTP Cells -->
+          <div class="control-box">
+            <div class="range-header">
+              <label for="budgetRange" style="font-size:0.84rem;font-weight: 600;">Multi-Currency Project Budget Cap</label>
+              <strong id="budgetReadout" class="tabular" style="font-size:1.05rem;color:var(--brand-primary);">â‚¹2.49 Cr</strong>
+            </div>
+            <input id="budgetRange" type="range" min="50" max="1000" step="10" value="300" aria-describedby="budgetSubNote">
+            <div id="budgetSubNote" style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--ink-secondary);margin-top:6px;">
+              <span>Normalized USD Base: <strong id="usdBaseReadout" class="tabular">$300,000</strong></span>
+              <span>#E96E28 accent</span>
+            </div>
+
+            <div style="border-top:1px solid var(--border-subtle);margin-top:14px;padding-top:14px;">
+              <div class="range-header" style="margin-bottom:4px;">
+                <span style="font-size:0.82rem;font-weight: 600;">Super Admin 6-Digit TOTP 2FA</span>
+                <button type="button" class="btn btn-subtle btn-sm" id="fillOtpBtn">Fill 482910</button>
+              </div>
+              <div class="otp-row" role="group" aria-label="6-digit verification code" id="otpGroup">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+              </div>
+              <div id="otpStatus" style="font-size:0.76rem;font-weight:600;color:var(--ink-muted);">Enter 6 digits to verify.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Form Submission & Accessible Validation System -->
+    <section id="forms" class="section" aria-labelledby="forms-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">04 Â· Form Submission &amp; Validation</div>
+          <h2 id="forms-heading" class="section-title">Pre-Qualified Project Brief Submission Flow</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-subtle btn-sm" id="fillSampleFormBtn">Fill Sample Valid Brief</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="testErrorsFormBtn">Trigger Validation Check</button>
+        </div>
+      </div>
+
+      <div class="surface-card">
+        <div class="form-showcase-wrap">
+          <div>
+            <!-- Live Validated Brief Form -->
+            <form id="briefSubmissionForm">
+              <div class="brief-form-grid">
+                <div class="field">
+                  <label for="clientName">Client or Developer Name</label>
+                  <span id="nameHint" class="field-hint">Full name or organization</span>
+                  <input class="arch-input" id="clientName" name="clientName" type="text" required minlength="2" autocomplete="name" aria-describedby="nameHint" data-error="nameError" placeholder="e.g., Aarav Mehta">
+                  <div id="nameError" class="error-msg">
+                    <span role="img" aria-label="Error">!</span> Enter at least 2 characters for your name.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="clientEmail">Work Email Address</label>
+                  <span id="emailHint" class="field-hint">Format: name@company.com</span>
+                  <input class="arch-input" id="clientEmail" name="clientEmail" type="email" required autocomplete="email" aria-describedby="emailHint" data-error="emailError" placeholder="aarav@domain.com">
+                  <div id="emailError" class="error-msg">
+                    <span role="img" aria-label="Error">!</span> Enter a valid email address in the format name@company.com.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="briefTypology">Architectural Typology</label>
+                  <span id="typologyHint" class="field-hint">Select primary scope</span>
+                  <select class="arch-input" id="briefTypology" name="briefTypology" required aria-describedby="typologyHint" data-error="typologyError">
+                    <option value="">Choose a typology...</option>
+                    <option value="Courtyard Villa">Courtyard Villa</option>
+                    <option value="Residential Residence">Residential Apartment / Duplex</option>
+                    <option value="Interior Architecture">Turnkey Interior Architecture</option>
+                    <option value="Commercial / Hospitality">Commercial &amp; Hospitality</option>
+                  </select>
+                  <div id="typologyError" class="error-msg">
+                    <span role="img" aria-label="Error">!</span> Select a project typology before submitting.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="briefArea">Built-Up Area (sq.ft)</label>
+                  <span id="areaHint" class="field-hint">Minimum 300 sq.ft</span>
+                  <input class="arch-input tabular" id="briefArea" name="briefArea" type="number" min="300" max="500000" required aria-describedby="areaHint" data-error="areaError" placeholder="4500">
+                  <div id="areaError" class="error-msg">
+                    <span role="img" aria-label="Error">!</span> Enter a built-up area of at least 300 sq.ft.
+                  </div>
+                </div>
+
+                <div class="field field-full">
+                  <label for="briefSummary">Spatial &amp; Material Project Brief</label>
+                  <span id="summaryHint" class="field-hint">Minimum 20 characters â€” describe site context, climate goals, and timeline</span>
+                  <textarea class="arch-input" id="briefSummary" name="briefSummary" rows="3" required minlength="20" aria-describedby="summaryHint" data-error="summaryError" placeholder="Seeking a passive-cooled 4,500 sq.ft courtyard villa in Ahmedabad with exposed concrete and Burmese teak louvers..."></textarea>
+                  <div id="summaryError" class="error-msg">
+                    <span role="img" aria-label="Error">!</span> Provide at least 20 characters describing your project scope.
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-footer-bar">
+                <label class="consent-label">
+                  <input type="checkbox" id="briefConsent" required data-error="consentError">
+                  <span>Share brief confidentially with matched verified studios</span>
+                </label>
+                <div style="display:flex;gap:10px;">
+                  <button type="reset" class="btn btn-secondary">Reset</button>
+                  <button type="submit" class="btn btn-brand" id="briefSubmitBtn">
+                    <i class="icon-paper-plane" aria-hidden="true"></i>
+                    <span>Submit Project Brief</span>
+                  </button>
+                </div>
+              </div>
+              <div id="consentError" class="error-msg" style="margin-top:8px;">
+                <span role="img" aria-label="Error">!</span> Confirm brief sharing consent to submit.
+              </div>
+            </form>
+
+            <!-- Post-Submission Receipt State -->
+            <div id="submissionReceipt" class="submission-receipt" hidden aria-live="polite">
+              <div class="receipt-head">
+                <div class="receipt-icon"><i class="icon-check-solid" aria-hidden="true"></i></div>
+                <div>
+                  <div style="font-size:0.74rem;font-weight: 600;text-transform:uppercase;letter-spacing:0.06em;color:#065F46;">Brief Submitted &amp; Routed</div>
+                  <h3 style="margin:2px 0 0;font-size:1.25rem;font-weight:500;">Reference <span id="receiptRef" class="tabular">#ARCH-2026-4918</span></h3>
+                </div>
+              </div>
+
+              <dl class="receipt-dl">
+                <div><dt>Client</dt><dd id="receiptClient">â€”</dd></div>
+                <div><dt>Typology &amp; Area</dt><dd id="receiptScope" class="tabular">â€”</dd></div>
+                <div><dt>Selected Region</dt><dd id="receiptRegion">â€”</dd></div>
+                <div><dt>Normalized Cap</dt><dd id="receiptBudget" class="tabular">â€”</dd></div>
+              </dl>
+
+              <p id="receiptBriefText" style="font-size:0.86rem;color:var(--ink-secondary);margin:0 0 18px;"></p>
+              <button type="button" class="btn btn-primary btn-sm" id="submitAnotherBtn">Submit Another Brief</button>
+            </div>
+          </div>
+
+          <aside class="form-side-guide" aria-label="Validation architecture notes">
+            <div>
+              <span class="group-label">Submission Lifecycle Specs</span>
+              <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:500;">Post-Interaction Validation</h3>
+              <p style="margin:0;font-size:0.85rem;color:var(--ink-secondary);">
+                Uses <code>:user-invalid</code> and <code>aria-invalid</code> synchronization so empty required fields never flash red before user interaction.
+              </p>
+            </div>
+            <dl class="specs-grid" style="border-bottom:none;padding-bottom:0;">
+              <div><dt>Hints Placement</dt><dd>Above inputs</dd></div>
+              <div><dt>Error Linking</dt><dd>Dynamic aria-describedby</dd></div>
+              <div><dt>Live Region</dt><dd>Polite 500ms debounce</dd></div>
+              <div><dt>Submit Feedback</dt><dd>Inline receipt + Toast</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Modern Spatial Cards Preview -->
+    <section id="cards" class="section" aria-labelledby="cards-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">05 Â· Core Spatial Cards</div>
+          <h2 id="cards-heading" class="section-title">Studio Split Card, Map Pills, News &amp; Admin Controls</h2>
+        </div>
+        <p class="section-subtitle">All five card archetypes unified with Satoshi, <code>#E96E28</code>, and <code>icomoon</code> icons.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <!-- 1. Featured Architect Split Card -->
+        <article class="architect-split-card" aria-label="Featured Architect Card Preview">
+          <div class="carousel-stage">
+            <div class="carousel-overlay-top">
+              <span class="badge badge-brand" style="background:var(--brand-primary);color:#FFFFFF;border-color:transparent;"><i class="icon-crown-solid" aria-hidden="true"></i> Spotlight</span>
+              <span class="rating-pill tabular"><i class="icon-star-solid" style="color:var(--brand-primary);" aria-hidden="true"></i> 4.9 (28)</span>
+            </div>
+
+            <div class="carousel-slide is-active" data-slide="0">
+              <svg viewBox="0 0 420 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Cantilevered concrete courtyard architectural elevation">
+                <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7DCE2"/><stop offset="100%" stop-color="#F1F3F5"/></linearGradient></defs>
+                <rect width="420" height="320" fill="url(#sky1)"/>
+                <rect x="0" y="236" width="420" height="84" fill="#C4C9D0"/>
+                <rect x="44" y="108" width="230" height="128" fill="#E8EAEF" stroke="#111111" stroke-width="1.5"/>
+                <rect x="110" y="64" width="265" height="62" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+                <rect x="132" y="80" width="180" height="32" fill="#1F242D"/>
+                <rect x="74" y="148" width="94" height="88" fill="#111111"/>
+                <rect x="184" y="148" width="66" height="88" fill="#E96E28" opacity="0.88"/>
+                <rect x="274" y="126" width="14" height="110" fill="#111111"/>
+              </svg>
+            </div>
+            <div class="carousel-slide" data-slide="1">
+              <svg viewBox="0 0 420 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Double-height architectural timber and stone interior">
+                <rect width="420" height="320" fill="#ECEEF2"/>
+                <polygon points="0,0 160,68 160,252 0,320" fill="#D9DCE2"/>
+                <polygon points="420,0 260,68 260,252 420,320" fill="#E2E5EB"/>
+                <rect x="160" y="68" width="100" height="184" fill="#1C2026"/>
+                <polygon points="0,320 160,252 260,252 420,320" fill="#B8BDC6"/>
+                <rect x="115" y="218" width="190" height="22" rx="4" fill="#E96E28"/>
+              </svg>
+            </div>
+            <div class="carousel-slide" data-slide="2">
+              <svg viewBox="0 0 420 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Architectural axonometric structural blueprint">
+                <rect width="420" height="320" fill="#111111"/>
+                <g stroke="rgba(255,255,255,0.22)" stroke-width="1" fill="none">
+                  <path d="M210 48 L350 124 L210 200 L70 124 Z"/>
+                  <path d="M210 92 L350 168 L210 244 L70 168 Z"/>
+                  <line x1="210" y1="48" x2="210" y2="244"/>
+                </g>
+                <circle cx="210" cy="124" r="6" fill="#E96E28"/>
+              </svg>
+            </div>
+
+            <div class="carousel-controls" aria-label="Project gallery controls">
+              <button type="button" class="carousel-arrow" id="prevSlide" aria-label="Previous project image">&lsaquo;</button>
+              <button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Image 1"></button>
+              <button type="button" class="carousel-dot" data-goto="1" aria-label="Image 2"></button>
+              <button type="button" class="carousel-dot" data-goto="2" aria-label="Image 3"></button>
+              <button type="button" class="carousel-arrow" id="nextSlide" aria-label="Next project image">&rsaquo;</button>
+            </div>
+          </div>
+
+          <div class="architect-body">
+            <div>
+              <div class="architect-head-meta">
+                <span class="badge badge-verified"><i class="icon-check-solid" aria-hidden="true"></i> COA Verified</span>
+                <span style="font-size:0.75rem;font-weight: 600;color:var(--ink-muted);" class="tabular">COA/2014/61842</span>
+              </div>
+              <h3 class="architect-title">Atelier Vastu &amp; Concrete</h3>
+              <p class="architect-loc">Ahmedabad, India Â· 14 Built Residences</p>
+            </div>
+
+            <!-- Clean text-focused specs (zero cluttered icons) -->
+            <dl class="specs-grid">
+              <div><dt>Primary Typology</dt><dd>Courtyard Villa</dd></div>
+              <div><dt>Style Signature</dt><dd>Tropical Brutalism</dd></div>
+              <div><dt>Min. Built Area</dt><dd class="tabular">3,200 sq.ft</dd></div>
+              <div><dt>Lead Time</dt><dd>3â€“4 Weeks</dd></div>
+            </dl>
+
+            <div class="architect-footer">
+              <div>
+                <span class="fee-figure tabular" data-usd-sqft="1.75">â‚¹145</span>
+                <span class="fee-unit">/ sq.ft</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" command="show-modal" commandfor="shortlistDialog">Compare</button>
+                <button type="button" class="btn btn-brand btn-sm" id="prefillDemoBtn">Send Brief</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Mini Studio Map Card & Floating Map Fee Pill -->
+        <aside class="map-preview-card" aria-label="Monochrome Spatial Map Preview">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.84rem;font-weight: 600;"><i class="icon-map-marker-solid" style="color:var(--brand-primary);" aria-hidden="true"></i> Spatial Map Explorer</span>
+            <span class="badge badge-neutral">Keyless OSM Grayscale</span>
+          </div>
+
+          <div class="monochrome-map-viewport">
+            <svg class="leaflet-tile-pane-sim" viewBox="0 0 480 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="480" height="240" fill="#E5E7EB"/>
+              <path d="M295,0 C285,80 315,150 280,240" stroke="#CBD5E1" stroke-width="26" fill="none"/>
+              <g stroke="#FFFFFF" stroke-width="3">
+                <line x1="0" y1="60" x2="480" y2="75"/>
+                <line x1="0" y1="148" x2="480" y2="132"/>
+                <line x1="92" y1="0" x2="112" y2="240"/>
+                <line x1="210" y1="0" x2="195" y2="240"/>
+                <line x1="380" y1="0" x2="365" y2="240"/>
+              </g>
+            </svg>
+
+            <button type="button" class="map-fee-pill is-active" style="top:46px;left:36px;" data-studio="Atelier Vastu &amp; Concrete" data-city="Ahmedabad" data-usd="1.75" data-board="COA Verified">
+              <span class="tabular" data-usd-sqft="1.75">â‚¹145</span>/sq.ft â€¢ Ahmedabad
+            </button>
+            <button type="button" class="map-fee-pill" style="top:116px;left:188px;" data-studio="Spire &amp; Limestone" data-city="Mumbai" data-usd="2.30" data-board="COA Verified">
+              <span class="tabular" data-usd-sqft="2.30">â‚¹190</span>/sq.ft â€¢ Mumbai
+            </button>
+            <button type="button" class="map-fee-pill" style="top:162px;left:48px;" data-studio="Monolith Yard" data-city="Bengaluru" data-usd="1.98" data-board="COA Verified">
+              <span class="tabular" data-usd-sqft="1.98">â‚¹165</span>/sq.ft â€¢ Bengaluru
+            </button>
+
+            <span class="osm-credit">&copy; OpenStreetMap</span>
+          </div>
+
+          <div class="mini-studio-dock" id="miniStudioDock">
+            <div>
+              <div style="font-size:0.72rem;font-weight: 600;color:var(--brand-primary);text-transform:uppercase;letter-spacing:0.05em;" id="miniDockBoard">COA Verified Â· Selected Pin</div>
+              <div style="font-size:0.98rem;font-weight: 600;" id="miniDockName">Atelier Vastu &amp; Concrete</div>
+              <div style="font-size:0.8rem;color:var(--ink-secondary);" id="miniDockLoc">Ahmedabad Â· Residential &amp; Villas</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.05rem;font-weight: 600;" class="tabular" id="miniDockFee">â‚¹145/sq.ft</div>
+              <div style="font-size:0.72rem;color:var(--ink-muted);">Normalized live</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="showcase-grid-3">
+        <!-- 3. News Card -->
+        <article class="news-card" aria-label="Architectural News Card Preview">
+          <div class="news-banner">
+            <svg viewBox="0 0 1200 650" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Modernist passive cooling facade architectural render">
+              <rect width="1200" height="650" fill="#18181B"/>
+              <rect x="90" y="90" width="1020" height="470" fill="#27272A"/>
+              <g fill="#3F3F46">
+                <rect x="140" y="130" width="110" height="390"/><rect x="290" y="130" width="110" height="390"/>
+                <rect x="440" y="130" width="110" height="390"/><rect x="590" y="130" width="110" height="390"/>
+                <rect x="740" y="130" width="110" height="390"/><rect x="890" y="130" width="110" height="390"/>
+              </g>
+              <rect x="90" y="295" width="1020" height="24" fill="#E96E28"/>
+            </svg>
+            <span class="news-banner-spec tabular">1200 Ã— 650 JPG Spec</span>
+          </div>
+          <div class="news-body">
+            <div class="pill-wrap">
+              <span class="badge badge-dark">India Edition</span>
+              <span class="badge badge-brand">Policy &amp; Codes</span>
+            </div>
+            <h3 class="news-title">Updated Daylight &amp; Thermal Envelope Norms for Courtyard Residences</h3>
+            <p class="news-excerpt">
+              How regional building codes across tropical cities reward deep overhangs, lime plaster, and passive cross-ventilation.
+            </p>
+            <div class="news-meta">
+              <span><i class="icon-feather-alt-solid" aria-hidden="true"></i> Editorial Desk</span>
+              <span class="tabular">6 min read Â· Dec 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Super Admin KPI & Switch Card -->
+        <section class="admin-card" aria-label="Super Admin KPI and Toggle Controls">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.86rem;font-weight: 600;"><i class="icon-chart-line-solid" style="color:var(--brand-primary);" aria-hidden="true"></i> Super Admin Control</span>
+            <span class="badge badge-verified">2FA Active</span>
+          </div>
+
+          <div class="kpi-pair">
+            <div class="kpi-tile">
+              <span class="spec-key">Verified Studios</span>
+              <div class="kpi-value tabular">142</div>
+              <span style="font-size:0.75rem;font-weight: 600;color:var(--accent-verified);">+12.4% MoM</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="spec-key">Active Briefs</span>
+              <div class="kpi-value tabular">38</div>
+              <span style="font-size:0.75rem;font-weight: 600;color:var(--brand-primary);">94% SLA Met</span>
+            </div>
+          </div>
+
+          <div class="switch-list">
+            <label class="switch-row">
+              <span>
+                <span class="switch-label-title">Featured Spotlight</span>
+                <span class="switch-label-sub">Pin verified studios in global hero</span>
+              </span>
+              <input type="checkbox" switch class="arch-switch" checked data-switch-label="Featured Spotlight">
+            </label>
+
+            <label class="switch-row">
+              <span>
+                <span class="switch-label-title">Worldwide Broadcast</span>
+                <span class="switch-label-sub">Toggle top announcement ribbon</span>
+              </span>
+              <input type="checkbox" switch class="arch-switch" id="broadcastToggleSwitch" checked data-switch-label="Worldwide Broadcast">
+            </label>
+
+            <label class="switch-row">
+              <span>
+                <span class="switch-label-title">Strict TOTP Enforcement</span>
+                <span class="switch-label-sub">Require 3-step login for edits</span>
+              </span>
+              <input type="checkbox" switch class="arch-switch" checked data-switch-label="Strict TOTP Enforcement">
+            </label>
+          </div>
+        </section>
+
+        <!-- 5. Overlay & Modal Trigger Demo -->
+        <section class="overlay-demo-card" aria-label="Modals and Toast Notification Triggers">
+          <div>
+            <span class="group-label">Native Dialogs &amp; Popover Toasts</span>
+            <h3 style="margin:0 0 8px;font-size:1.12rem;font-weight:500;">Overlay &amp; Feedback System</h3>
+            <p style="margin:0;font-size:0.86rem;color:var(--ink-secondary);">
+              Native top-layer <code>&lt;dialog closedby="any"&gt;</code> modals paired with stackable <code>popover="manual"</code> toast notifications.
+            </p>
+          </div>
+
+          <div class="demo-btn-stack">
+            <button type="button" class="btn btn-brand" command="show-modal" commandfor="shortlistDialog"><i class="icon-crop-alt-solid" aria-hidden="true"></i> Shortlist Comparison Modal</button>
+            <button type="button" class="btn btn-secondary" command="show-modal" commandfor="supportDialog"><i class="icon-envelope-solid" aria-hidden="true"></i> Frontend Support Modal</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-subtle btn-sm" data-toast-kind="success">Verified Toast</button>
+              <button type="button" class="btn btn-subtle btn-sm" data-toast-kind="brand">Match Toast</button>
+              <button type="button" class="btn btn-subtle btn-sm" data-toast-kind="warning">SLA Warning</button>
+              <button type="button" class="btn btn-subtle btn-sm" data-toast-kind="danger">2FA Alert</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 06. Pending Senior UI Components (3D Spatial Explorer, Inquiry Pipeline, States) -->
+    <section id="pending" class="section" aria-labelledby="pending-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">06 Â· Pending Platform Archetypes</div>
+          <h2 id="pending-heading" class="section-title">3D Room Cutaway Hotspots, Inquiry Pipeline &amp; System States</h2>
+        </div>
+        <p class="section-subtitle">Senior UI patterns completing <code>3d-spaces.html</code>, Studio Dashboard, and Directory states.</p>
+      </div>
+
+      <div class="pending-grid">
+        <!-- 3D Spatial Room Cutaway + Material Hotspots -->
+        <div class="surface-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <span class="group-label" style="margin-bottom:2px;">3D Spatial Explorer (3d-spaces.html)</span>
+              <strong style="font-size:1.05rem;">Concave Courtyard Pavilion Cutaway</strong>
+            </div>
+            <span class="badge badge-brand"><i class="icon-couch-solid" aria-hidden="true"></i> 3 Hotspots</span>
+          </div>
+
+          <div class="spatial-3d-stage">
+            <svg viewBox="0 0 640 260" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <polygon points="80,35 560,35 490,95 150,95" fill="#2E3038"/>
+              <polygon points="80,35 150,95 150,210 80,245" fill="#212329"/>
+              <polygon points="560,35 490,95 490,210 560,245" fill="#1B1D22"/>
+              <rect x="150" y="95" width="340" height="115" fill="#13151A" stroke="rgba(255,255,255,0.12)"/>
+              <polygon points="80,245 150,210 490,210 560,245" fill="#353842"/>
+              <rect x="240" y="182" width="160" height="18" rx="4" fill="#E96E28" opacity="0.9"/>
+              <line x1="320" y1="95" x2="320" y2="210" stroke="rgba(255,255,255,0.2)"/>
+            </svg>
+
+            <button type="button" class="hotspot-btn is-active" style="top:110px;left:19%;" data-mat-title="Exposed Board-Formed Concrete" data-mat-spec="Thermal mass wall Â· 280mm poured in-situ Â· Zero VOC matte sealer">01</button>
+            <button type="button" class="hotspot-btn" style="top:86px;left:50%;" data-mat-title="Low-E Triple Solar Glazing" data-mat-spec="SHGC 0.24 Â· Acoustic laminated glass Â· Anodized bronze mullion">02</button>
+            <button type="button" class="hotspot-btn" style="top:174px;left:64%;" data-mat-title="Reclaimed Burmese Teak Louvers" data-mat-spec="Passive cross-ventilation screen Â· Natural linseed oil finish">03</button>
+          </div>
+
+          <div class="hotspot-readout" id="hotspotReadout">
+            <div>
+              <span class="spec-key">Selected Material Hotspot</span>
+              <strong style="font-size:0.96rem;" id="hotspotTitle">Exposed Board-Formed Concrete</strong>
+              <div style="font-size:0.8rem;color:var(--ink-secondary);" id="hotspotSpec">Thermal mass wall Â· 280mm poured in-situ Â· Zero VOC matte sealer</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="hotspotStudioBtn">Filter Matching Studios</button>
+          </div>
+        </div>
+
+        <!-- 5-Tab Studio Workspace Pipeline Stepper -->
+        <div class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="group-label" style="margin-bottom:2px;">Studio Workspace (dashboard.html)</span>
+            <h3 style="margin:0 0 6px;font-size:1.12rem;font-weight:500;">Client Inquiry Pipeline Stepper</h3>
+            <p style="margin:0;font-size:0.84rem;color:var(--ink-secondary);">
+              Click any stage pill to advance the active project brief across the 4-stage studio workflow.
+            </p>
+
+            <div class="pipeline-steps" id="pipelineSteps" role="group" aria-label="Inquiry status pipeline">
+              <button type="button" class="pipeline-step-btn is-completed" data-stage="New">1. New</button>
+              <button type="button" class="pipeline-step-btn is-active" data-stage="In Discussion">2. Discussion</button>
+              <button type="button" class="pipeline-step-btn" data-stage="Proposal Sent">3. Proposal</button>
+              <button type="button" class="pipeline-step-btn" data-stage="Closed">4. Closed</button>
+            </div>
+          </div>
+
+          <div class="control-box" style="margin:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:0.95rem;">Brief #INQ-2026-109 Â· Mehta Villa</strong>
+              <span class="badge badge-brand" id="pipelineStageBadge">In Discussion</span>
+            </div>
+            <dl class="specs-grid" style="padding:10px 0;margin-bottom:10px;">
+              <div><dt>Location</dt><dd>Ahmedabad, India</dd></div>
+              <div><dt>Match Score</dt><dd class="tabular">96% Fit</dd></div>
+            </dl>
+            <div style="font-size:0.78rem;color:var(--ink-secondary);" id="pipelineNote">
+              Schematic courtyard orientation review scheduled with principal architect.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination, Skeleton Shimmer & Empty State -->
+      <div class="states-grid-3">
+        <div class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <span class="group-label">Directory Pagination</span>
+            <strong style="font-size:0.98rem;">Monograph Page Controls</strong>
+          </div>
+          <nav class="pagination-bar" aria-label="Directory pagination" id="paginationDemo">
+            <button type="button" class="page-btn" aria-label="Previous page">&lsaquo;</button>
+            <button type="button" class="page-btn is-active" aria-current="page">1</button>
+            <button type="button" class="page-btn">2</button>
+            <button type="button" class="page-btn">3</button>
+            <button type="button" class="page-btn">12</button>
+            <button type="button" class="page-btn" aria-label="Next page">&rsaquo;</button>
+          </nav>
+          <span style="font-size:0.76rem;color:var(--ink-muted);" id="pageIndicator">Showing studios 1â€“12 of 142 globally</span>
+        </div>
+
+        <div class="surface-card" aria-label="Skeleton Loading Card">
+          <span class="group-label">Async Loading Skeleton</span>
+          <div class="skeleton-box" style="height:86px;margin-bottom:12px;"></div>
+          <div class="skeleton-box" style="height:16px;width:72%;margin-bottom:8px;"></div>
+          <div class="skeleton-box" style="height:12px;width:48%;"></div>
+        </div>
+
+        <div class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <span class="group-label">Zero-Result Empty State</span>
+            <strong style="display:block;font-size:1rem;margin-bottom:4px;">No studios match this budget</strong>
+            <p style="margin:0;font-size:0.82rem;color:var(--ink-secondary);">
+              Broaden your normalized budget cap or clear typology filters to inspect adjacent regional practices.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersDemoBtn">Reset Directory Filters</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal 1: Shortlist Comparison -->
+  <dialog id="shortlistDialog" closedby="any" aria-labelledby="shortlistTitle">
+    <div class="dialog-head">
+      <h1 id="shortlistTitle" class="dialog-title">Studio Shortlist Comparison</h1>
+      <button type="button" class="btn btn-subtle btn-sm" command="close" commandfor="shortlistDialog" aria-label="Close comparison dialog">Close</button>
+    </div>
+    <div class="dialog-body">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Atelier Vastu &amp; Concrete</th>
+            <th>Kengo Timber Studio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Statutory Board</td>
+            <td><span class="badge badge-verified">COA India</span></td>
+            <td><span class="badge badge-verified">JIA Japan</span></td>
+          </tr>
+          <tr>
+            <td>Base Design Fee</td>
+            <td class="tabular"><strong data-usd-sqft="1.75">â‚¹145</strong> / sq.ft</td>
+            <td class="tabular"><strong data-usd-sqft="3.10">â‚¹257</strong> / sq.ft</td>
+          </tr>
+          <tr>
+            <td>Primary Typologies</td>
+            <td>Courtyard Villa, Residential</td>
+            <td>Pavilion, Luxury Hospitality</td>
+          </tr>
+          <tr>
+            <td>Initial Proposal Turnaround</td>
+            <td>3â€“4 Weeks</td>
+            <td>4â€“6 Weeks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog" style="display:flex;gap:10px;">
+        <button value="close" class="btn btn-secondary" autofocus>Keep Browsing</button>
+        <button value="proceed" class="btn btn-brand">Prefill Smart Match Brief</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 2: Frontend Support Ticket -->
+  <dialog id="supportDialog" closedby="any" aria-labelledby="supportTitle">
+    <div class="dialog-head">
+      <h1 id="supportTitle" class="dialog-title">Support Desk Ticket</h1>
+      <button type="button" class="btn btn-subtle btn-sm" command="close" commandfor="supportDialog" aria-label="Close support dialog">Close</button>
+    </div>
+    <form method="dialog" id="supportForm">
+      <div class="dialog-body">
+        <div class="field" style="margin-bottom:14px;">
+          <label for="supportCategory">Ticket Category</label>
+          <select id="supportCategory" class="arch-input">
+            <option>Statutory License Verification</option>
+            <option>Smart Match Brief Inquiry</option>
+            <option>Currency or Fee Discrepancy</option>
+            <option>Studio Account Access</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="supportSubject">Subject</label>
+          <input id="supportSubject" class="arch-input" type="text" placeholder="e.g., COA Certificate verification for new studio" required autofocus>
+        </div>
+        <div class="field">
+          <label for="supportDesc">Brief Description</label>
+          <textarea id="supportDesc" class="arch-input" rows="3" placeholder="Provide concise context for the Super Admin Support Resolution Desk..." required></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" command="close" commandfor="supportDialog">Cancel</button>
+        <button type="submit" value="submit" class="btn btn-brand">Route to Super Admin</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Accessible Live Region & Persistent Stackable Toast Region -->
+  <p class="inclusively-hidden">Screen reader announcements</p>
+  <div id="liveAnnouncer" class="inclusively-hidden" aria-live="polite"></div>
+  <div id="toastRegion" class="toast-region" role="region" aria-label="Notifications"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Conditional Popover polyfill
+      if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js';
+        document.head.appendChild(s);
+      }
+
+      if (!('switch' in HTMLInputElement.prototype)) {
+        document.querySelectorAll('input[type="checkbox"][switch]').forEach((el) => {
+          el.setAttribute('role', 'switch');
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // Multi-Currency FX Engine
+      // -----------------------------------------------------------------------
+      const FX = {
+        USD: { rate: 1, symbol: '$', sqftDecimals: 2 },
+        INR: { rate: 83.0, symbol: 'â‚¹', sqftDecimals: 0 },
+        GBP: { rate: 0.79, symbol: 'Â£', sqftDecimals: 2 },
+        AED: { rate: 3.67, symbol: 'AED ', sqftDecimals: 1 },
+        SGD: { rate: 1.34, symbol: 'S$', sqftDecimals: 2 },
+        JPY: { rate: 152.0, symbol: 'Â¥', sqftDecimals: 0 },
+        EUR: { rate: 0.92, symbol: 'â‚¬', sqftDecimals: 2 }
+      };
+      let activeCurrency = 'INR';
+
+      function formatPerSqFt(usdPerSqFt, currency) {
+        const cfg = FX[currency] || FX.USD;
+        return cfg.symbol + (usdPerSqFt * cfg.rate).toLocaleString('en-US', {
+          minimumFractionDigits: cfg.sqftDecimals,
+          maximumFractionDigits: cfg.sqftDecimals
+        });
+      }
+
+      function formatBudget(usdThousands, currency) {
+        const cfg = FX[currency] || FX.USD;
+        const val = usdThousands * 1000 * cfg.rate;
+        if (currency === 'INR') {
+          if (val >= 10000000) return 'â‚¹' + (val / 10000000).toFixed(2) + ' Cr';
+          return 'â‚¹' + (val / 100000).toFixed(1) + ' L';
+        }
+        return cfg.symbol + Math.round(val).toLocaleString('en-US');
+      }
+
+      function refreshCurrencyDisplays() {
+        document.querySelectorAll('[data-usd-sqft]').forEach((el) => {
+          el.textContent = formatPerSqFt(parseFloat(el.getAttribute('data-usd-sqft')), activeCurrency);
+        });
+        updateBudgetSlider();
+        const activePin = document.querySelector('.map-fee-pill.is-active');
+        if (activePin) {
+          document.getElementById('miniDockFee').textContent =
+            formatPerSqFt(parseFloat(activePin.dataset.usd), activeCurrency) + '/sq.ft';
+        }
+      }
+
+      document.getElementById('globalCurrency').addEventListener('change', (e) => {
+        activeCurrency = e.target.value;
+        refreshCurrencyDisplays();
+        showToast('Currency Normalized', `All fees and budgets updated to ${activeCurrency}.`, 'brand');
+      });
+
+      // -----------------------------------------------------------------------
+      // Persistent Stackable Popover Toasts
+      // -----------------------------------------------------------------------
+      const toastRegion = document.getElementById('toastRegion');
+      const liveAnnouncer = document.getElementById('liveAnnouncer');
+      const toneColors = {
+        success: '#10B981',
+        brand: '#E96E28',
+        warning: '#F59E0B',
+        danger: '#EF4444'
+      };
+
+      function showToast(title, message, tone = 'brand') {
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.setAttribute('popover', 'manual');
+
+        const dot = document.createElement('span');
+        dot.className = 'toast-tone';
+        dot.style.background = toneColors[tone] || toneColors.brand;
+
+        const copy = document.createElement('div');
+        copy.className = 'toast-copy';
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        const span = document.createElement('span');
+        span.textContent = message;
+        copy.append(strong, span);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'toast-close';
+        closeBtn.textContent = 'Close';
+
+        el.append(dot, copy, closeBtn);
+        toastRegion.appendChild(el);
+
+        const dismiss = () => {
+          if (typeof el.hidePopover === 'function') {
+            try { el.hidePopover(); } catch (_) {}
+          }
+          el.classList.remove(':popover-open');
+          el.remove();
+        };
+        closeBtn.addEventListener('click', dismiss);
+
+        if (typeof el.showPopover === 'function') {
+          try { el.showPopover(); } catch (_) { el.classList.add(':popover-open'); }
+        } else {
+          el.classList.add(':popover-open');
+        }
+
+        if (typeof document.ariaNotify === 'function') {
+          document.ariaNotify(`${title}: ${message}`);
+        } else {
+          liveAnnouncer.textContent = `${title}: ${message}`;
+        }
+
+        let timer = setTimeout(dismiss, 4500);
+        el.addEventListener('focusin', () => clearTimeout(timer));
+        el.addEventListener('focusout', () => { timer = setTimeout(dismiss, 2500); });
+      }
+
+      document.getElementById('heroToastBtn').addEventListener('click', () => {
+        showToast('Satoshi & Terracotta Active', 'MoodBoard v2 tokens loaded cleanly.', 'brand');
+      });
+
+      document.querySelectorAll('[data-toast-kind]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const map = {
+            success: ['COA License Approved', 'Atelier Vastu & Concrete is now live globally.', 'success'],
+            brand: ['Smart Match Ready', `96% compatibility score computed in ${activeCurrency}.`, 'brand'],
+            warning: ['SLA Attention', '2 support tickets approaching 4-hour response window.', 'warning'],
+            danger: ['2FA Alert', 'Unrecognized TOTP attempt logged to security.html.', 'danger']
+          };
+          const [t, m, tone] = map[btn.dataset.toastKind];
+          showToast(t, m, tone);
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // Broadcast Ribbon & Toggle
+      // -----------------------------------------------------------------------
+      const broadcastRibbon = document.getElementById('broadcastRibbon');
+      const broadcastSwitch = document.getElementById('broadcastToggleSwitch');
+      document.getElementById('dismissBroadcast').addEventListener('click', () => {
+        broadcastRibbon.hidden = true;
+        broadcastSwitch.checked = false;
+      });
+      broadcastSwitch.addEventListener('change', () => {
+        broadcastRibbon.hidden = !broadcastSwitch.checked;
+      });
+
+      // -----------------------------------------------------------------------
+      // Click-to-Copy Swatches & Icomoon Icons
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const hex = btn.dataset.hex;
+          try { if (navigator.clipboard) await navigator.clipboard.writeText(hex); } catch (_) {}
+          const hint = btn.querySelector('.swatch-copy-hint');
+          hint.textContent = 'Copied';
+          setTimeout(() => { hint.textContent = 'Copy'; }, 1400);
+          showToast('Color Token Copied', `${hex} (${btn.dataset.token}) copied.`, 'success');
+        });
+      });
+
+      document.querySelectorAll('#iconSpecimenGrid .icon-tile').forEach((tile) => {
+        tile.addEventListener('click', async () => {
+          const cls = tile.dataset.icon;
+          const markup = `<i class="${cls}" aria-hidden="true"></i>`;
+          try { if (navigator.clipboard) await navigator.clipboard.writeText(markup); } catch (_) {}
+          showToast('Icomoon Markup Copied', markup, 'brand');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // Cascading Searchable Country -> City Dropdowns & Multi-Select Dropdown
+      // -----------------------------------------------------------------------
+      const REGION_MAP = {
+        'India': { count: '06 studios', cities: ['Ahmedabad', 'Mumbai', 'Bengaluru', 'New Delhi', 'Jaipur'] },
+        'United States': { count: '14 studios', cities: ['Austin', 'New York', 'San Francisco', 'Chicago', 'Seattle'] },
+        'United Kingdom': { count: '08 studios', cities: ['London', 'Manchester', 'Edinburgh', 'Bristol'] },
+        'UAE': { count: '05 studios', cities: ['Dubai', 'Abu Dhabi', 'Sharjah'] },
+        'Singapore': { count: '04 studios', cities: ['Singapore Central', 'Marina Bay', 'Tiong Bahru'] },
+        'Japan': { count: '07 studios', cities: ['Tokyo', 'Kyoto', 'Osaka', 'Naoshima'] }
+      };
+
+      let selectedCountry = 'India';
+      let selectedCity = 'Ahmedabad';
+
+      const countryDD = document.getElementById('countryDropdown');
+      const cityDD = document.getElementById('cityDropdown');
+      const styleDD = document.getElementById('styleMultiDropdown');
+      const allCustomDDs = [countryDD, cityDD, styleDD];
+
+      function closeAllDDs(except = null) {
+        allCustomDDs.forEach((dd) => {
+          if (dd !== except) {
+            dd.classList.remove('is-open');
+            dd.querySelector('.custom-dd-trigger').setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      allCustomDDs.forEach((dd) => {
+        const trigger = dd.querySelector('.custom-dd-trigger');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !dd.classList.contains('is-open');
+          closeAllDDs(willOpen ? dd : null);
+          dd.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+          const searchInput = dd.querySelector('input[type="search"]');
+          if (willOpen && searchInput) searchInput.focus();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.custom-dd')) closeAllDDs();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllDDs();
+      });
+
+      function renderCountryOptions(filterText = '') {
+        const list = countryDD.querySelector('.dd-list');
+        list.innerHTML = '';
+        Object.keys(REGION_MAP)
+          .filter((c) => c.toLowerCase().includes(filterText.toLowerCase()))
+          .forEach((country) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dd-option' + (country === selectedCountry ? ' is-selected' : '');
+            btn.innerHTML = `<span>${country}</span><span class="dd-option-meta">${REGION_MAP[country].count}</span>`;
+            btn.addEventListener('click', () => {
+              selectedCountry = country;
+              selectedCity = REGION_MAP[country].cities[0];
+              countryDD.querySelector('.dd-label').textContent = selectedCountry;
+              renderCountryOptions(countryDD.querySelector('input[type="search"]').value);
+              renderCityOptions();
+              updateCascadeReadout();
+              closeAllDDs();
+            });
+            list.appendChild(btn);
+          });
+      }
+
+      function renderCityOptions() {
+        const list = cityDD.querySelector('.dd-list');
+        list.innerHTML = '';
+        cityDD.querySelector('.dd-label').textContent = selectedCity;
+        REGION_MAP[selectedCountry].cities.forEach((city) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dd-option' + (city === selectedCity ? ' is-selected' : '');
+          btn.innerHTML = `<span>${city}</span>${city === selectedCity ? '<i class="icon-check-solid" aria-hidden="true"></i>' : ''}`;
+          btn.addEventListener('click', () => {
+            selectedCity = city;
+            renderCityOptions();
+            updateCascadeReadout();
+            closeAllDDs();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      function updateCascadeReadout() {
+        document.getElementById('cascadeReadout').innerHTML =
+          `Active region: <strong>${selectedCity}, ${selectedCountry}</strong>`;
+      }
+
+      countryDD.querySelector('input[type="search"]').addEventListener('input', (e) => {
+        renderCountryOptions(e.target.value);
+      });
+
+      renderCountryOptions();
+      renderCityOptions();
+
+      // Multi-select styles
+      const chipsWrap = document.getElementById('selectedStyleChips');
+      function syncStyleChips() {
+        const checked = Array.from(styleDD.querySelectorAll('input[type="checkbox"]:checked'));
+        styleDD.querySelector('.dd-label').textContent = `Architectural Styles (${checked.length} selected)`;
+        chipsWrap.innerHTML = '';
+        checked.forEach((cb) => {
+          const chip = document.createElement('span');
+          chip.className = 'filter-chip';
+          chip.innerHTML = `<span>${cb.value}</span>`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.setAttribute('aria-label', `Remove ${cb.value}`);
+          rm.textContent = 'Ã—';
+          rm.addEventListener('click', () => {
+            cb.checked = false;
+            syncStyleChips();
+          });
+          chip.appendChild(rm);
+          chipsWrap.appendChild(chip);
+        });
+      }
+      styleDD.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', syncStyleChips));
+      syncStyleChips();
+
+      document.getElementById('statutoryBoardSelect').addEventListener('change', (e) => {
+        showToast('Licensing Board Selected', `Filter set to ${e.target.value}.`, 'brand');
+      });
+
+      // -----------------------------------------------------------------------
+      // Country Globe Pills & Budget Slider
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('#countryPills .country-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#countryPills .country-pill').forEach((p) => p.classList.remove('is-active'));
+          pill.classList.add('is-active');
+          showToast('Globe Region Filtered', `Showing licensed studios in ${pill.dataset.country}.`, 'brand');
+        });
+      });
+
+      const budgetRange = document.getElementById('budgetRange');
+      const budgetReadout = document.getElementById('budgetReadout');
+      const usdBaseReadout = document.getElementById('usdBaseReadout');
+      const dockBudget = document.getElementById('dockBudget');
+
+      function updateBudgetSlider() {
+        const val = parseFloat(budgetRange.value);
+        const pct = ((val - parseFloat(budgetRange.min)) / (parseFloat(budgetRange.max) - parseFloat(budgetRange.min))) * 100;
+        budgetRange.style.setProperty('--progress', pct + '%');
+        const formatted = formatBudget(val, activeCurrency);
+        const usdFormatted = '$' + (val * 1000).toLocaleString('en-US');
+        budgetReadout.textContent = formatted;
+        usdBaseReadout.textContent = usdFormatted;
+        dockBudget.value = `${formatted} (${usdFormatted} USD)`;
+      }
+      budgetRange.addEventListener('input', updateBudgetSlider);
+
+      document.getElementById('searchDockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast('Directory Filtered', `${document.getElementById('dockTypology').value} studios in ${document.getElementById('dockLocation').value}.`, 'brand');
+      });
+
+      // -----------------------------------------------------------------------
+      // 6-Digit OTP / 2FA Keyboard Handling
+      // -----------------------------------------------------------------------
+      const otpInputs = Array.from(document.querySelectorAll('#otpGroup .otp-input'));
+      const otpStatus = document.getElementById('otpStatus');
+
+      function evaluateOtp() {
+        const code = otpInputs.map((i) => i.value).join('');
+        const complete = code.length === 6;
+        otpInputs.forEach((i) => i.classList.toggle('is-verified', complete));
+        otpStatus.textContent = complete
+          ? `6-digit TOTP token (${code}) verified cleanly.`
+          : 'Enter 6 digits to verify.';
+        otpStatus.style.color = complete ? '#065F46' : 'var(--ink-muted)';
+      }
+
+      otpInputs.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          const digit = e.target.value.replace(/\D/g, '').slice(-1);
+          e.target.value = digit;
+          if (digit && idx < otpInputs.length - 1) otpInputs[idx + 1].focus();
+          evaluateOtp();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) otpInputs[idx - 1].focus();
+        });
+        input.addEventListener('paste', (e) => {
+          const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (!pasted) return;
+          e.preventDefault();
+          pasted.split('').forEach((ch, i) => { if (otpInputs[i]) otpInputs[i].value = ch; });
+          otpInputs[Math.min(pasted.length, 5)].focus();
+          evaluateOtp();
+        });
+      });
+
+      document.getElementById('fillOtpBtn').addEventListener('click', () => {
+        '482910'.split('').forEach((ch, i) => { otpInputs[i].value = ch; });
+        evaluateOtp();
+        showToast('TOTP Step Verified', 'Super Admin 2FA code accepted.', 'success');
+      });
+
+      // -----------------------------------------------------------------------
+      // Form Submission & Accessible Validation (:user-invalid + ARIA sync)
+      // -----------------------------------------------------------------------
+      const briefForm = document.getElementById('briefSubmissionForm');
+      const briefSubmitBtn = document.getElementById('briefSubmitBtn');
+      const receiptEl = document.getElementById('submissionReceipt');
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      const syncFieldAria = (el, forceFallback = false) => {
+        if (!el.matches?.('input, select, textarea')) return;
+        const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+        const isInvalid = forceFallback
+          ? !el.validity.valid
+          : (supportsUserInvalid ? el.matches(':user-invalid') : el.classList.contains('user-invalid-fallback'));
+
+        if (forceFallback) {
+          el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+          el.classList.toggle('user-valid-fallback', el.validity.valid);
+        }
+        el.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
+        linkError(el, isInvalid);
+        const consentErr = document.getElementById('consentError');
+        if (el.id === 'briefConsent') {
+          consentErr.style.display = isInvalid ? 'flex' : 'none';
+        }
+      };
+
+      briefForm.querySelectorAll('input, select, textarea').forEach((el) => el.setAttribute('aria-invalid', 'false'));
+      briefForm.addEventListener('blur', (e) => syncFieldAria(e.target, !CSS.supports('selector(:user-invalid)')), true);
+      briefForm.addEventListener('input', (e) => {
+        if (e.target.getAttribute('aria-invalid') === 'true' || e.target.classList.contains('user-invalid-fallback')) {
+          syncFieldAria(e.target, !e.target.validity.valid ? true : false);
+        }
+      });
+      briefForm.addEventListener('change', (e) => syncFieldAria(e.target, true), true);
+      briefForm.addEventListener('invalid', (e) => {
+        syncFieldAria(e.target, true);
+      }, true);
+      briefForm.addEventListener('reset', () => {
+        setTimeout(() => {
+          briefForm.querySelectorAll('input, select, textarea').forEach((el) => {
+            el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+            el.setAttribute('aria-invalid', 'false');
+            linkError(el, false);
+          });
+          document.getElementById('consentError').style.display = 'none';
+        });
+      });
+
+      briefForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const controls = Array.from(briefForm.querySelectorAll('input, select, textarea'));
+        let firstBad = null;
+        controls.forEach((ctrl) => {
+          if (!ctrl.validity.valid) {
+            syncFieldAria(ctrl, true);
+            if (!firstBad) firstBad = ctrl;
+          }
+        });
+        if (firstBad) {
+          firstBad.focus();
+          liveAnnouncer.textContent = 'Please resolve highlighted fields before submitting your project brief.';
+          showToast('Validation Required', 'Check highlighted fields to complete your brief.', 'danger');
+          return;
+        }
+
+        briefSubmitBtn.disabled = true;
+        briefSubmitBtn.querySelector('span').textContent = 'Routing Brief...';
+
+        setTimeout(() => {
+          const refCode = '#ARCH-2026-' + Math.floor(1000 + Math.random() * 8999);
+          document.getElementById('receiptRef').textContent = refCode;
+          document.getElementById('receiptClient').textContent = `${document.getElementById('clientName').value} (${document.getElementById('clientEmail').value})`;
+          document.getElementById('receiptScope').textContent = `${document.getElementById('briefTypology').value} Â· ${Number(document.getElementById('briefArea').value).toLocaleString('en-US')} sq.ft`;
+          document.getElementById('receiptRegion').textContent = `${selectedCity}, ${selectedCountry}`;
+          document.getElementById('receiptBudget').textContent = `${budgetReadout.textContent} (${usdBaseReadout.textContent})`;
+          document.getElementById('receiptBriefText').textContent = document.getElementById('briefSummary').value;
+
+          briefForm.hidden = true;
+          receiptEl.hidden = false;
+          briefSubmitBtn.disabled = false;
+          briefSubmitBtn.querySelector('span').textContent = 'Submit Project Brief';
+          showToast('Brief Submitted', `${refCode} routed to matched verified studios.`, 'success');
+        }, 650);
+      });
+
+      document.getElementById('submitAnotherBtn').addEventListener('click', () => {
+        receiptEl.hidden = true;
+        briefForm.hidden = false;
+        briefForm.reset();
+        document.getElementById('clientName').focus();
+      });
+
+      document.getElementById('fillSampleFormBtn').addEventListener('click', () => {
+        receiptEl.hidden = true;
+        briefForm.hidden = false;
+        document.getElementById('clientName').value = 'Aarav Mehta';
+        document.getElementById('clientEmail').value = 'aarav.mehta@atelierclient.in';
+        document.getElementById('briefTypology').value = 'Courtyard Villa';
+        document.getElementById('briefArea').value = '4800';
+        document.getElementById('briefSummary').value = 'Seeking a passive-cooled courtyard villa in Ahmedabad featuring board-formed concrete and shaded verandas.';
+        document.getElementById('briefConsent').checked = true;
+        briefForm.querySelectorAll('input, select, textarea').forEach((el) => syncFieldAria(el, true));
+        showToast('Sample Brief Populated', 'Click Submit Project Brief to test submission flow.', 'brand');
+      });
+
+      document.getElementById('testErrorsFormBtn').addEventListener('click', () => {
+        receiptEl.hidden = true;
+        briefForm.hidden = false;
+        briefForm.reset();
+        setTimeout(() => briefForm.requestSubmit(), 20);
+      });
+
+      // -----------------------------------------------------------------------
+      // Architect Card Carousel & Map Fee Pins
+      // -----------------------------------------------------------------------
+      let slideIdx = 0;
+      const slides = document.querySelectorAll('.carousel-slide');
+      const dots = document.querySelectorAll('.carousel-dot');
+      function setSlide(idx) {
+        slideIdx = (idx + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === slideIdx));
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === slideIdx));
+      }
+      dots.forEach((d) => d.addEventListener('click', () => setSlide(parseInt(d.dataset.goto, 10))));
+      document.getElementById('prevSlide').addEventListener('click', () => setSlide(slideIdx - 1));
+      document.getElementById('nextSlide').addEventListener('click', () => setSlide(slideIdx + 1));
+
+      document.getElementById('prefillDemoBtn').addEventListener('click', () => {
+        document.getElementById('forms').scrollIntoView({ behavior: 'smooth' });
+        showToast('Brief Prefill Ready', 'Scroll to Section 04 to submit to Atelier Vastu & Concrete.', 'brand');
+      });
+
+      document.querySelectorAll('.map-fee-pill').forEach((pin) => {
+        pin.addEventListener('click', () => {
+          document.querySelectorAll('.map-fee-pill').forEach((p) => p.classList.remove('is-active'));
+          pin.classList.add('is-active');
+          document.getElementById('miniDockBoard').textContent = `${pin.dataset.board} Â· Selected Pin`;
+          document.getElementById('miniDockName').textContent = pin.dataset.studio;
+          document.getElementById('miniDockLoc').textContent = `${pin.dataset.city} Â· Residential & Villas`;
+          document.getElementById('miniDockFee').textContent =
+            formatPerSqFt(parseFloat(pin.dataset.usd), activeCurrency) + '/sq.ft';
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // Pending UI: 3D Material Hotspots, Pipeline Stepper, Pagination & Reset
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('.hotspot-btn').forEach((hs) => {
+        hs.addEventListener('click', () => {
+          document.querySelectorAll('.hotspot-btn').forEach((b) => b.classList.remove('is-active'));
+          hs.classList.add('is-active');
+          document.getElementById('hotspotTitle').textContent = hs.dataset.matTitle;
+          document.getElementById('hotspotSpec').textContent = hs.dataset.matSpec;
+        });
+      });
+
+      document.getElementById('hotspotStudioBtn').addEventListener('click', () => {
+        showToast('Material Filter Applied', `Filtering studios specializing in ${document.getElementById('hotspotTitle').textContent}.`, 'brand');
+      });
+
+      const stageNotes = {
+        'New': 'Pre-qualified Smart Match brief received. Awaiting initial studio review.',
+        'In Discussion': 'Schematic courtyard orientation review scheduled with principal architect.',
+        'Proposal Sent': 'Concept fee schedule & 14-week schematic timeline shared with client.',
+        'Closed': 'Architectural retainer signed and kickoff site survey initiated.'
+      };
+      const stageBtns = Array.from(document.querySelectorAll('#pipelineSteps .pipeline-step-btn'));
+      stageBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          stageBtns.forEach((b, i) => {
+            b.classList.remove('is-active', 'is-completed');
+            if (i < idx) b.classList.add('is-completed');
+            if (i === idx) b.classList.add('is-active');
+          });
+          document.getElementById('pipelineStageBadge').textContent = btn.dataset.stage;
+          document.getElementById('pipelineNote').textContent = stageNotes[btn.dataset.stage];
+          showToast('Pipeline Updated', `Brief #INQ-2026-109 moved to ${btn.dataset.stage}.`, 'success');
+        });
+      });
+
+      document.querySelectorAll('#paginationDemo .page-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const txt = btn.textContent.trim();
+          if (!/^\d+$/.test(txt)) return;
+          document.querySelectorAll('#paginationDemo .page-btn').forEach((p) => {
+            p.classList.remove('is-active');
+            p.removeAttribute('aria-current');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-current', 'page');
+          const pNum = parseInt(txt, 10);
+          document.getElementById('pageIndicator').textContent = `Showing studios ${(pNum - 1) * 12 + 1}â€“${Math.min(pNum * 12, 142)} of 142 globally`;
+        });
+      });
+
+      document.getElementById('resetFiltersDemoBtn').addEventListener('click', () => {
+        showToast('Filters Reset', 'Restored all 142 verified studios across 7 currencies.', 'brand');
+      });
+
+      // -----------------------------------------------------------------------
+      // Admin Switches & Native Dialog Fallbacks
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('.arch-switch').forEach((sw) => {
+        sw.addEventListener('change', () => {
+          showToast(sw.dataset.switchLabel, sw.checked ? 'Enabled in Unified State Store.' : 'Disabled in Unified State Store.', sw.checked ? 'success' : 'warning');
+        });
+      });
+
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        document.querySelectorAll('[command][commandfor]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dlg = document.getElementById(btn.getAttribute('commandfor'));
+            if (!dlg) return;
+            if (btn.getAttribute('command') === 'show-modal') dlg.showModal();
+            if (btn.getAttribute('command') === 'close') dlg.close('close');
+          });
+        });
+      }
+
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+          dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+        });
+      }
+
+      document.querySelectorAll('dialog').forEach((dlg) => {
+        dlg.addEventListener('close', () => {
+          if (dlg.id === 'shortlistDialog' && dlg.returnValue === 'proceed') {
+            showToast('Comparison Ready', 'Shortlisted studios forwarded to Smart Match.', 'brand');
+          }
+          dlg.returnValue = '';
+        });
+      });
+
+      document.getElementById('supportForm').addEventListener('submit', () => {
+        showToast('Support Ticket Logged', 'Routed directly to Super Admin Resolution Desk.', 'success');
+        document.getElementById('supportForm').reset();
+      });
+
+      refreshCurrencyDisplays();
+    })();
+  </script>
+</body>
+</html>

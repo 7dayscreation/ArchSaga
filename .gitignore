@@ -1,0 +1,14 @@
+# Local Cloudflare state, logs & secrets
+.wrangler/
+.wrangler-cfg/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+node_modules/
+worker-configuration.d.ts
+.DS_Store
+
+# Local backup folders
+Old/
+superadmin-backup/
+index - Copy.html

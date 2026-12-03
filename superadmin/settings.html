@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — ArchSaga Admin</title>
+  <meta name="description" content="Admin settings for ArchSaga — Global Architects & Design Studios Directory.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home" style="font-size:11px;"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Settings</a>
+          </div>
+          <h1 class="page-title">Settings</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="settingsSearch" class="settings-search" placeholder="Search settings...">
+          </div>
+        </div>
+      </div>
+
+
+      <!-- SETTINGS LAYOUT -->
+      <div class="settings-layout">
+
+        <!-- SETTINGS NAV -->
+        <nav class="settings-nav" id="settingsNav">
+          <!-- Mobile Dropdown Trigger -->
+          <div class="settings-nav-trigger" id="settingsNavTrigger">
+            <span id="currentSectionLabel"><i class="fas fa-gear"></i> General</span>
+            <i class="fas fa-chevron-down trigger-chevron"></i>
+          </div>
+
+          <div class="settings-nav-menu">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Configuration</div>
+              <a href="#" class="settings-nav-item active" data-section="sectionGeneral"><span class="nav-icon"><i
+                    class="fas fa-gear"></i></span> General</a>
+              <a href="#" class="settings-nav-item" data-section="sectionSeo"><span class="nav-icon"><i
+                    class="fas fa-chart-line"></i></span> SEO & Analytics</a>
+              <a href="#" class="settings-nav-item" data-section="sectionEmail"><span class="nav-icon"><i
+                    class="fas fa-envelope"></i></span> Email (Resend)</a>
+              <a href="#" class="settings-nav-item" data-section="sectionPayment"><span class="nav-icon"><i
+                    class="fas fa-credit-card"></i></span> Payment (Razorpay)</a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Security</div>
+              <a href="#" class="settings-nav-item" data-section="sectionSecurity"><span class="nav-icon"><i
+                    class="fas fa-shield-halved"></i></span> Captcha & Auth</a>
+              <a href="#" class="settings-nav-item" data-section="sectionUsers"><span class="nav-icon"><i
+                    class="fas fa-user-plus"></i></span> User Management</a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Appearance</div>
+              <a href="#" class="settings-nav-item" data-section="sectionTheme"><span class="nav-icon"><i
+                    class="fas fa-palette"></i></span> Theme & Design</a>
+            </div>
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Advanced</div>
+              <a href="#" class="settings-nav-item" data-section="sectionAi"><span class="nav-icon"><i
+                    class="fas fa-brain"></i></span> AI Integration <span class="nav-badge">New</span></a>
+              <a href="#" class="settings-nav-item" data-section="sectionMaintenance"><span class="nav-icon"><i
+                    class="fas fa-wrench"></i></span> Maintenance</a>
+              <a href="#" class="settings-nav-item" data-section="sectionBackup"><span class="nav-icon"><i
+                    class="fas fa-database"></i></span> Backup & Data</a>
+              <a href="#" class="settings-nav-item" data-section="sectionSocial"><span class="nav-icon"><i
+                    class="fas fa-share-nodes"></i></span> Social Links</a>
+            </div>
+          </div>
+        </nav>
+
+
+        <!-- SETTINGS CONTENT -->
+        <div class="settings-content">
+
+
+          <!-- ===== 1. GENERAL SETTINGS ===== -->
+          <div id="sectionGeneral" class="settings-section active">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>General Settings</h3>
+                <p>Basic site information and branding configuration.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Site Name</label>
+                    <input type="text" class="form-input" value="ArchSaga" placeholder="Your site name">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Site Tagline</label>
+                    <input type="text" class="form-input" value="Global Architects & Design Studios Directory"
+                      placeholder="Short description">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Site URL</label>
+                  <input type="url" class="form-input" value="https://archsaga.com" placeholder="https://example.com">
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Contact Email</label>
+                    <input type="email" class="form-input" value="info@archsaga.com" placeholder="admin@example.com">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Contact Phone</label>
+                    <input type="tel" class="form-input" value="+91 98765 43210" placeholder="+91 XXXXX XXXXX">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Address</label>
+                  <textarea class="form-textarea" rows="2"
+                    placeholder="Full business address">Bodakdev, Ahmedabad, Gujarat 380054, India</textarea>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Copyright Text</label>
+                  <input type="text" class="form-input" value="© 2026 ArchSaga. All rights reserved."
+                    placeholder="© Year Company Name">
+                </div>
+                <hr class="section-divider">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Logo Upload
+                      <span class="form-description">PNG or SVG, max 2MB. Recommended 200×50px.</span>
+                    </label>
+                    <div class="file-upload-area">
+                      <i class="fas fa-cloud-arrow-up"></i>
+                      <span>Click to upload or drag & drop</span>
+                      <input type="file" accept=".png,.svg,.jpg,.webp">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Favicon Upload
+                      <span class="form-description">ICO or PNG, 32×32px or 16×16px.</span>
+                    </label>
+                    <div class="file-upload-area">
+                      <i class="fas fa-cloud-arrow-up"></i>
+                      <span>Click to upload or drag & drop</span>
+                      <input type="file" accept=".ico,.png">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save Changes</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 2. SEO & ANALYTICS ===== -->
+          <div id="sectionSeo" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>SEO Configuration</h3>
+                <p>Search engine optimization, meta tags, and structured data.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="form-label">Meta Title Template
+                    <span class="form-description">Use {page_title} as placeholder. E.g.: {page_title} | ArchSaga</span>
+                  </label>
+                  <input type="text" class="form-input" value="{page_title} — ArchSaga | Global Architects Directory"
+                    placeholder="{page_title} | Brand Name">
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Default Meta Description</label>
+                  <textarea class="form-textarea" rows="3"
+                    placeholder="Default description for pages without custom meta">ArchSaga connects homeowners and developers with verified architects, interior designers, and suppliers across cities worldwide.</textarea>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Meta Keywords</label>
+                  <input type="text" class="form-input"
+                    value="property prices, real estate trends, area analysis, sq ft price, investment analytics"
+                    placeholder="keyword1, keyword2, keyword3">
+                </div>
+                <hr class="section-divider">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Google Site Verification</label>
+                    <input type="text" class="form-input" placeholder="Google verification meta tag content">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Bing Site Verification</label>
+                    <input type="text" class="form-input" placeholder="Bing verification meta tag content">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Robots.txt Content</label>
+                  <textarea class="form-textarea code-textarea" rows="5" placeholder="User-agent: *">User-agent: *
+Allow: /
+Disallow: /admin/
+Sitemap: https://archsaga.com/sitemap.xml</textarea>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Sitemap URL</label>
+                  <input type="url" class="form-input" value="https://archsaga.com/sitemap.xml"
+                    placeholder="https://example.com/sitemap.xml">
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save SEO Settings</button>
+              </div>
+            </div>
+
+            <!-- Analytics & Tracking -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Analytics & Tracking Codes</h3>
+                <p>Connect analytics services and tracking pixels.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Google Analytics ID
+                      <span class="form-description">e.g., G-XXXXXXXXXX</span>
+                    </label>
+                    <input type="text" class="form-input" placeholder="G-XXXXXXXXXX">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Google Tag Manager ID
+                      <span class="form-description">e.g., GTM-XXXXXXX</span>
+                    </label>
+                    <input type="text" class="form-input" placeholder="GTM-XXXXXXX">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Facebook Pixel ID</label>
+                    <input type="text" class="form-input" placeholder="Enter Pixel ID">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Google Search Console</label>
+                    <input type="text" class="form-input" placeholder="Verification code">
+                  </div>
+                </div>
+                <hr class="section-divider">
+                <div class="form-row">
+                  <label class="form-label">Custom Head Code
+                    <span class="form-description">Injected before &lt;/head&gt;. Use for custom scripts, schemas, or
+                      pixels.</span>
+                  </label>
+                  <textarea class="form-textarea code-textarea" rows="5"
+                    placeholder="<!-- Custom scripts here -->"></textarea>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Custom Body Code
+                    <span class="form-description">Injected before &lt;/body&gt;. Use for chat widgets, analytics
+                      etc.</span>
+                  </label>
+                  <textarea class="form-textarea code-textarea" rows="5"
+                    placeholder="<!-- Custom scripts here -->"></textarea>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save Analytics</button>
+              </div>
+            </div>
+
+            <!-- Open Graph -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Open Graph & Social Sharing</h3>
+                <p>Default image and metadata for social media sharing.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="form-label">OG Image
+                    <span class="form-description">1200×630px recommended for Facebook/LinkedIn.</span>
+                  </label>
+                  <div class="file-upload-area">
+                    <i class="fas fa-image"></i>
+                    <span>Upload OG Image (1200×630px)</span>
+                    <input type="file" accept=".jpg,.png,.webp">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">OG Title</label>
+                    <input type="text" class="form-input" value="ArchSaga — Global Architects Directory"
+                      placeholder="Social sharing title">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">OG Type</label>
+                    <select class="form-select">
+                      <option value="website" selected>website</option>
+                      <option value="article">article</option>
+                      <option value="product">product</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Schema Markup (JSON-LD)</label>
+                  <textarea class="form-textarea code-textarea" rows="6"
+                    placeholder='{"@context":"https://schema.org"}'>{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ArchSaga",
+  "description": "Global Architects & Design Studios Directory"
+}</textarea>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save OG Settings</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 3. EMAIL (RESEND API) ===== -->
+          <div id="sectionEmail" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="flex-between" style="width:100%;">
+                  <div>
+                    <h3>Resend Email API</h3>
+                    <p>Configure Resend for transactional emails.</p>
+                  </div>
+                  <span class="status-badge disconnected"><span class="status-dot"></span> Not Connected</span>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="form-label">Resend API Key
+                    <span class="form-description">Get your API key from <a href="https://resend.com" target="_blank"
+                        rel="noopener">resend.com/api-keys</a></span>
+                  </label>
+                  <div class="api-key-field">
+                    <input type="password" class="form-input" placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="">
+                    <div class="api-key-actions">
+                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                        <span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">From Email Address</label>
+                    <input type="email" class="form-input" value="noreply@archsaga.com"
+                      placeholder="noreply@yourdomain.com">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">From Name</label>
+                    <input type="text" class="form-input" value="ArchSaga" placeholder="Your brand name">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Reply-To Email</label>
+                  <input type="email" class="form-input" value="support@archsaga.com"
+                    placeholder="support@yourdomain.com">
+                </div>
+                <hr class="section-divider">
+                <div class="form-row">
+                  <label class="form-label">Email Template</label>
+                  <select class="form-select">
+                    <option value="default">Default Template</option>
+                    <option value="minimal">Minimal</option>
+                    <option value="branded">Branded (with Logo)</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Test Email Address
+                    <span class="form-description">Send a test email to verify your configuration.</span>
+                  </label>
+                  <div style="display:flex;gap:10px;">
+                    <input type="email" class="form-input" placeholder="test@example.com" style="flex:1;">
+                    <button class="btn-test"><i class="fas fa-paper-plane" style="margin-right:6px;"></i> Send
+                      Test</button>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-test">Test Connection</button>
+                <button class="btn-save">Save Email Settings</button>
+              </div>
+            </div>
+
+            <!-- SMTP Fallback -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>SMTP Fallback</h3>
+                <p>Backup SMTP configuration if Resend is unavailable.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable SMTP Fallback</span>
+                      <span class="toggle-description">Falls back to SMTP when Resend API fails.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="toggle-dependent" style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;">
+                  <div class="form-grid">
+                    <div class="form-row">
+                      <label class="form-label">SMTP Host</label>
+                      <input type="text" class="form-input" placeholder="smtp.gmail.com">
+                    </div>
+                    <div class="form-row">
+                      <label class="form-label">SMTP Port</label>
+                      <input type="number" class="form-input" placeholder="587">
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-row">
+                      <label class="form-label">SMTP Username</label>
+                      <input type="text" class="form-input" placeholder="your-email@gmail.com">
+                    </div>
+                    <div class="form-row">
+                      <label class="form-label">SMTP Password</label>
+                      <div class="api-key-field">
+                        <input type="password" class="form-input" placeholder="App password">
+                        <div class="api-key-actions">
+                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Encryption</label>
+                    <select class="form-select">
+                      <option value="tls">TLS</option>
+                      <option value="ssl">SSL</option>
+                      <option value="none">None</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save SMTP</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 4. PAYMENT (RAZORPAY) ===== -->
+          <div id="sectionPayment" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="flex-between" style="width:100%;">
+                  <div>
+                    <h3>Razorpay Payment Gateway</h3>
+                    <p>Configure Razorpay for payments and subscriptions.</p>
+                  </div>
+                  <span class="status-badge disconnected"><span class="status-dot"></span> Not Connected</span>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Test Mode</span>
+                      <span class="toggle-description">Use test credentials. Disable for production payments.</span>
+                    </div>
+                  </label>
+                </div>
+                <hr class="section-divider">
+                <div class="form-row">
+                  <label class="form-label">Razorpay Key ID
+                    <span class="form-description">Found in Razorpay Dashboard → Settings → API Keys.</span>
+                  </label>
+                  <div class="api-key-field">
+                    <input type="password" class="form-input" placeholder="rzp_test_xxxxxxxxxxxx">
+                    <div class="api-key-actions">
+                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                        <span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Razorpay Key Secret</label>
+                  <div class="api-key-field">
+                    <input type="password" class="form-input" placeholder="xxxxxxxxxxxxxxxxxxxxxxxx">
+                    <div class="api-key-actions">
+                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Webhook Secret
+                    <span class="form-description">For verifying Razorpay webhook signatures.</span>
+                  </label>
+                  <div class="api-key-field">
+                    <input type="password" class="form-input" placeholder="whsec_xxxxxxxxxxxxxxx">
+                    <div class="api-key-actions">
+                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                    </div>
+                  </div>
+                </div>
+                <hr class="section-divider">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Currency</label>
+                    <select class="form-select">
+                      <option value="INR" selected>INR (₹) — Indian Rupee</option>
+                      <option value="USD">USD ($) — US Dollar</option>
+                      <option value="EUR">EUR (€) — Euro</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Webhook URL
+                      <span class="form-description">Add this in Razorpay Webhook settings.</span>
+                    </label>
+                    <div class="api-key-field">
+                      <input type="text" class="form-input" value="https://archsaga.com/api/razorpay/webhook" readonly>
+                      <div class="api-key-actions">
+                        <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                          <span>Copy</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Payment Success URL</label>
+                    <input type="url" class="form-input" value="/payment/success" placeholder="/payment/success">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Payment Failure URL</label>
+                    <input type="url" class="form-input" value="/payment/failed" placeholder="/payment/failed">
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-test">Test Payment (₹1)</button>
+                <button class="btn-save">Save Razorpay</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 5. SECURITY (CAPTCHA & AUTHENTICATOR) ===== -->
+          <div id="sectionSecurity" class="settings-section">
+            <!-- CloudFlare Turnstile -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="flex-between" style="width:100%;">
+                  <div>
+                    <h3>CloudFlare Turnstile Captcha</h3>
+                    <p>Protect forms from spam and bots using CloudFlare Turnstile.</p>
+                  </div>
+                  <span class="status-badge disconnected"><span class="status-dot"></span> Not Active</span>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Turnstile Captcha</span>
+                      <span class="toggle-description">Apply captcha to login, registration, and contact forms.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="toggle-dependent" style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;">
+                  <hr class="section-divider">
+                  <div class="form-row">
+                    <label class="form-label">Site Key
+                      <span class="form-description">Get from <a href="https://dash.cloudflare.com" target="_blank"
+                          rel="noopener">CloudFlare Dashboard</a> → Turnstile.</span>
+                    </label>
+                    <div class="api-key-field">
+                      <input type="text" class="form-input" placeholder="0x4AAAAAAXXXXXXXXXXXXXXX">
+                      <div class="api-key-actions">
+                        <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                          <span>Copy</span></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Secret Key</label>
+                    <div class="api-key-field">
+                      <input type="password" class="form-input" placeholder="0x4AAAAAAXXXXXXXXXXXXXXX">
+                      <div class="api-key-actions">
+                        <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Apply Captcha To</label>
+                    <div class="checkbox-group">
+                      <label class="checkbox-item"><input type="checkbox" checked> Admin Login</label>
+                      <label class="checkbox-item"><input type="checkbox" checked> Contact Form</label>
+                      <label class="checkbox-item"><input type="checkbox"> Property Inquiry</label>
+                      <label class="checkbox-item"><input type="checkbox"> Newsletter Signup</label>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Captcha Theme</label>
+                    <select class="form-select">
+                      <option value="light" selected>Light</option>
+                      <option value="dark">Dark</option>
+                      <option value="auto">Auto (follow system)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-test">Verify Integration</button>
+                <button class="btn-save">Save Captcha</button>
+              </div>
+            </div>
+
+            <!-- Google Authenticator -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Google Authenticator (2FA)</h3>
+                <p>Add time-based one-time password (TOTP) authentication for admin login.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Google Authenticator</span>
+                      <span class="toggle-description">Require TOTP code in addition to password for admin login.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="toggle-dependent" style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;">
+                  <hr class="section-divider">
+                  <div class="auth-setup-box">
+                    <div class="auth-setup-steps">
+                      <div class="auth-step-item">
+                        <span class="step-number">1</span>
+                        <div>
+                          <strong>Install Google Authenticator</strong>
+                          <p>Download from <a href="#" target="_blank">Play Store</a> or <a href="#" target="_blank">App
+                              Store</a></p>
+                        </div>
+                      </div>
+                      <div class="auth-step-item">
+                        <span class="step-number">2</span>
+                        <div>
+                          <strong>Generate Secret Key</strong>
+                          <p>Click below to generate a new secret key for your account.</p>
+                        </div>
+                      </div>
+                      <div class="auth-step-item">
+                        <span class="step-number">3</span>
+                        <div>
+                          <strong>Scan QR Code</strong>
+                          <p>Open Google Authenticator and scan the QR code below.</p>
+                        </div>
+                      </div>
+                    </div>
+                    <hr class="section-divider">
+                    <div style="display:flex;align-items:flex-start;gap:32px;flex-wrap:wrap;">
+                      <div>
+                        <label class="form-label">Secret Key</label>
+                        <div class="secret-key-display" id="authSecretKey">Click "Generate" to create a new key</div>
+                        <button type="button" class="btn-accent" id="generateAuthSecret" style="margin-top:12px;">
+                          <i class="fas fa-rotate" style="margin-right:6px;"></i> Generate New Secret
+                        </button>
+                      </div>
+                      <div id="authQrCode" style="text-align:center;">
+                        <div
+                          style="width:180px;height:180px;background:#f0f0f0;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px dashed #e5e5e5;">
+                          <i class="fas fa-qrcode" style="font-size:48px;color:#d4d4d4;"></i>
+                        </div>
+                        <p style="font-size:12px;color:#71717a;margin-top:8px;">Generate key first</p>
+                      </div>
+                    </div>
+                    <hr class="section-divider">
+                    <div class="form-row">
+                      <label class="form-label">Verify Setup — Enter 6-digit code from app</label>
+                      <div style="display:flex;gap:10px;max-width:340px;">
+                        <input type="text" class="form-input" placeholder="000 000" maxlength="7"
+                          style="text-align:center;font-weight:600;letter-spacing:4px;font-size:18px;">
+                        <button class="btn-test">Verify</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save 2FA Settings</button>
+              </div>
+            </div>
+
+            <!-- Session & Security -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Session & Password Policy</h3>
+                <p>Control session duration, login attempts, and password requirements.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Session Timeout (minutes)</label>
+                    <input type="number" class="form-input" value="30" min="5" max="1440">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Max Login Attempts</label>
+                    <input type="number" class="form-input" value="5" min="1" max="20">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Lockout Duration (minutes)</label>
+                    <input type="number" class="form-input" value="15" min="1" max="120">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Minimum Password Length</label>
+                    <input type="number" class="form-input" value="8" min="6" max="32">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Password Requirements</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" checked> Uppercase letter (A-Z)</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Lowercase letter (a-z)</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Number (0-9)</label>
+                    <label class="checkbox-item"><input type="checkbox"> Special character (!@#$%)</label>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Force 2FA for all admin users</span>
+                      <span class="toggle-description">Require all managers and admins to use two-factor
+                        authentication.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save Security Policy</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 6. USER MANAGEMENT ===== -->
+          <div id="sectionUsers" class="settings-section">
+            <!-- Add New Manager -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Add New Account</h3>
+                <p>Create a new manager or editor account with admin rights.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" placeholder="John Doe" id="newUserName">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="john@archsaga.com" id="newUserEmail">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Password</label>
+                    <div class="api-key-field">
+                      <input type="password" class="form-input" placeholder="Min 8 characters" id="newUserPassword">
+                      <div class="api-key-actions">
+                        <button type="button" class="api-key-btn" id="toggleNewUserPwd"><i
+                            class="fas fa-eye"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="newUserRole">
+                      <option value="admin">Admin — Full access</option>
+                      <option value="manager" selected>Manager — Manage content & data</option>
+                      <option value="editor">Editor — Edit content only</option>
+                      <option value="viewer">Viewer — Read-only access</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Permissions</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" checked> Dashboard Access</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Area Management</label>
+                    <label class="checkbox-item"><input type="checkbox" checked> Blog Management</label>
+                    <label class="checkbox-item"><input type="checkbox"> User Management</label>
+                    <label class="checkbox-item"><input type="checkbox"> Settings Access</label>
+                    <label class="checkbox-item"><input type="checkbox"> Payment Management</label>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Send welcome email</span>
+                      <span class="toggle-description">Email login credentials to the new user.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-accent" style="font-weight:600;"><i class="fas fa-user-plus"
+                    style="margin-right:6px;"></i> Create Account</button>
+              </div>
+            </div>
+
+            <!-- Existing Users -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Existing Users</h3>
+                <p>Manage current admin, manager, and editor accounts.</p>
+              </div>
+              <div class="settings-card-body" style="padding:0;">
+                <div style="overflow-x:auto;">
+                  <table class="user-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teamUsersTbody">
+                      <tr>
+                        <td colspan="6" class="text-secondary">No team members loaded yet. Invite or connect Cloudflare D1 team records.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 7. THEME & DESIGN ===== -->
+          <div id="sectionTheme" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Website Theme Settings</h3>
+                <p>Customize colors, typography, and visual appearance of your website.</p>
+              </div>
+              <div class="settings-card-body">
+                <h4 class="settings-sub-heading">Colors</h4>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Primary Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-input" value="#E96E28">
+                      <input type="text" class="form-input color-hex-input" value="#E96E28" maxlength="7">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Secondary Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-input" value="#1a1a1a">
+                      <input type="text" class="form-input color-hex-input" value="#1a1a1a" maxlength="7">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Accent Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-input" value="#ff8c42">
+                      <input type="text" class="form-input color-hex-input" value="#ff8c42" maxlength="7">
+                    </div>
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Background Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-input" value="#ffffff">
+                      <input type="text" class="form-input color-hex-input" value="#ffffff" maxlength="7">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Text Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-input" value="#1a1a1a">
+                      <input type="text" class="form-input color-hex-input" value="#1a1a1a" maxlength="7">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Link Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-input" value="#E96E28">
+                      <input type="text" class="form-input color-hex-input" value="#E96E28" maxlength="7">
+                    </div>
+                  </div>
+                </div>
+                <hr class="section-divider">
+                <h4 class="settings-sub-heading">Typography</h4>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Font Family</label>
+                    <select class="form-select" id="fontFamily">
+                      <option value="DM Sans" selected>DM Sans</option>
+                      <option value="Inter">Inter</option>
+                      <option value="Poppins">Poppins</option>
+                      <option value="Roboto">Roboto</option>
+                      <option value="Open Sans">Open Sans</option>
+                      <option value="Outfit">Outfit</option>
+                      <option value="Nunito">Nunito</option>
+                      <option value="Montserrat">Montserrat</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Heading Font Family</label>
+                    <select class="form-select">
+                      <option value="DM Sans" selected>DM Sans</option>
+                      <option value="Inter">Inter</option>
+                      <option value="Poppins">Poppins</option>
+                      <option value="Playfair Display">Playfair Display</option>
+                      <option value="Montserrat">Montserrat</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Font Preview</label>
+                  <div class="font-preview" id="fontPreview"
+                    style="font-family:'DM Sans',sans-serif;font-size:16px;padding:16px;background:#f9f9f9;border-radius:12px;border:1px solid #e5e5e5;line-height:1.6;">
+                    The quick brown fox jumps over the lazy dog — DM Sans
+                  </div>
+                </div>
+                <div class="form-grid cols-3">
+                  <div class="form-row">
+                    <label class="form-label">Heading Size</label>
+                    <div class="slider-group">
+                      <input type="range" class="size-slider" min="24" max="48" value="34" step="1">
+                      <span class="size-value">34px</span>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Body Size</label>
+                    <div class="slider-group">
+                      <input type="range" class="size-slider" min="12" max="20" value="16" step="1">
+                      <span class="size-value">16px</span>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Border Radius</label>
+                    <div class="slider-group">
+                      <input type="range" class="size-slider" min="0" max="24" value="8" step="1">
+                      <span class="size-value">8px</span>
+                    </div>
+                  </div>
+                </div>
+                <hr class="section-divider">
+                <div class="form-row">
+                  <label class="form-label">Custom CSS
+                    <span class="form-description">Injected site-wide. Use for minor style overrides.</span>
+                  </label>
+                  <textarea class="form-textarea code-textarea" rows="6" placeholder="/* Custom CSS */"></textarea>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-test">Preview Changes</button>
+                <button class="btn-save">Save Theme</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 8. AI INTEGRATION ===== -->
+          <div id="sectionAi" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="flex-between" style="width:100%;">
+                  <div>
+                    <h3>AI API Configuration</h3>
+                    <p>Connect AI services to power content generation, price prediction, and intelligent search.</p>
+                  </div>
+                  <span class="nav-badge" style="font-size:12px;padding:4px 14px;">✨ AI Powered</span>
+                </div>
+              </div>
+              <div class="settings-card-body">
+                <!-- OpenAI -->
+                <div class="ai-provider-block">
+                  <div class="flex-between">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <div class="ai-provider-icon" style="background:#10a37f;">
+                        <i class="fas fa-robot"></i>
+                      </div>
+                      <div>
+                        <strong class="fz-14">OpenAI (GPT)</strong>
+                        <span class="form-description" style="display:block;">ChatGPT, GPT-4o, DALL·E</span>
+                      </div>
+                    </div>
+                    <label class="toggle-switch" style="gap:8px;">
+                      <input type="checkbox" class="toggle-input">
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-dependent"
+                    style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;margin-top:16px;">
+                    <div class="form-row">
+                      <label class="form-label">OpenAI API Key</label>
+                      <div class="api-key-field">
+                        <input type="password" class="form-input"
+                          placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                        <div class="api-key-actions">
+                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                          <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                            <span>Copy</span></button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-grid">
+                      <div class="form-row">
+                        <label class="form-label">Model</label>
+                        <select class="form-select">
+                          <option value="gpt-4o" selected>GPT-4o (Recommended)</option>
+                          <option value="gpt-4o-mini">GPT-4o Mini</option>
+                          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                          <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                        </select>
+                      </div>
+                      <div class="form-row">
+                        <label class="form-label">Max Tokens</label>
+                        <input type="number" class="form-input" value="4096" min="100" max="16000">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <!-- Google Gemini -->
+                <div class="ai-provider-block">
+                  <div class="flex-between">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <div class="ai-provider-icon" style="background:#4285f4;">
+                        <i class="fas fa-brain"></i>
+                      </div>
+                      <div>
+                        <strong class="fz-14">Google Gemini</strong>
+                        <span class="form-description" style="display:block;">Gemini 2.5 Pro, Flash</span>
+                      </div>
+                    </div>
+                    <label class="toggle-switch" style="gap:8px;">
+                      <input type="checkbox" class="toggle-input">
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-dependent"
+                    style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;margin-top:16px;">
+                    <div class="form-row">
+                      <label class="form-label">Gemini API Key</label>
+                      <div class="api-key-field">
+                        <input type="password" class="form-input" placeholder="AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX">
+                        <div class="api-key-actions">
+                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                          <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                            <span>Copy</span></button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <label class="form-label">Model</label>
+                      <select class="form-select">
+                        <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <!-- Anthropic Claude -->
+                <div class="ai-provider-block">
+                  <div class="flex-between">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <div class="ai-provider-icon" style="background:#d97757;">
+                        <i class="fas fa-comment-dots"></i>
+                      </div>
+                      <div>
+                        <strong class="fz-14">Anthropic (Claude)</strong>
+                        <span class="form-description" style="display:block;">Claude Sonnet, Opus</span>
+                      </div>
+                    </div>
+                    <label class="toggle-switch" style="gap:8px;">
+                      <input type="checkbox" class="toggle-input">
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-dependent"
+                    style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;margin-top:16px;">
+                    <div class="form-row">
+                      <label class="form-label">Anthropic API Key</label>
+                      <div class="api-key-field">
+                        <input type="password" class="form-input"
+                          placeholder="sk-ant-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                        <div class="api-key-actions">
+                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                          <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
+                            <span>Copy</span></button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <label class="form-label">Model</label>
+                      <select class="form-select">
+                        <option value="claude-sonnet-4" selected>Claude Sonnet 4</option>
+                        <option value="claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                        <option value="claude-3-opus">Claude 3 Opus</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <!-- AI Features -->
+                <h4 class="settings-sub-heading">AI Features</h4>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">AI Content Generation</span>
+                      <span class="toggle-description">Auto-generate area descriptions, blog posts, and SEO
+                        content.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Price Prediction Engine</span>
+                      <span class="toggle-description">Use AI to predict future property price trends based on
+                        historical data.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">AI Chatbot</span>
+                      <span class="toggle-description">Enable AI-powered chatbot for visitor queries on the
+                        frontend.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Smart Search</span>
+                      <span class="toggle-description">Natural language area search — e.g., "affordable 3BHK near SG
+                        Highway".</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-test">Test AI Connection</button>
+                <button class="btn-save">Save AI Settings</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 9. MAINTENANCE MODE ===== -->
+          <div id="sectionMaintenance" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Maintenance Mode</h3>
+                <p>Take the website offline for maintenance. Only admins can access the site.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" id="maintenanceToggle">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Maintenance Mode</span>
+                      <span class="toggle-description">Visitors will see a maintenance page. Admins can still access the
+                        site.</span>
+                    </div>
+                  </label>
+                </div>
+                <hr class="section-divider">
+                <div class="form-row">
+                  <label class="form-label">Maintenance Message</label>
+                  <textarea class="form-textarea" rows="3" id="maintenanceMessage"
+                    placeholder="We are currently performing scheduled maintenance.">We are currently performing scheduled maintenance. We'll be back shortly with an improved experience!</textarea>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Expected Completion</label>
+                    <input type="datetime-local" class="form-input">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Retry After (minutes)</label>
+                    <input type="number" class="form-input" value="60" min="5" max="1440">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Allow admin access during maintenance</span>
+                      <span class="toggle-description">Admins can browse the site normally while visitors see the
+                        maintenance page.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="form-label">Whitelisted IPs
+                    <span class="form-description">One IP per line. These IPs can access the site during
+                      maintenance.</span>
+                  </label>
+                  <textarea class="form-textarea code-textarea" rows="3"
+                    placeholder="192.168.1.1&#10;10.0.0.1"></textarea>
+                </div>
+                <hr class="section-divider">
+                <!-- Maintenance Preview -->
+                <div class="maintenance-preview" id="maintenancePreview" style="display:none;">
+                  <div class="maintenance-preview-inner">
+                    <div class="lime-dot"></div>
+                    <h2>🛠️ Under Maintenance</h2>
+                    <p class="preview-message">We are currently performing scheduled maintenance. We'll be back shortly
+                      with an improved experience!</p>
+                    <div style="margin-top:16px;font-size:12px;opacity:0.5;">Preview of maintenance page</div>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save Maintenance Settings</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 10. BACKUP & DATA ===== -->
+          <div id="sectionBackup" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Backup & Database</h3>
+                <p>Manage database backups, export data, and cleanup.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Automatic Daily Backups</span>
+                      <span class="toggle-description">Automatically backup the database daily at 3:00 AM IST.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Backup Retention (days)</label>
+                    <input type="number" class="form-input" value="30" min="7" max="365">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Backup Storage</label>
+                    <select class="form-select">
+                      <option value="local" selected>Local Server</option>
+                      <option value="s3">Amazon S3</option>
+                      <option value="gcs">Google Cloud Storage</option>
+                      <option value="dropbox">Dropbox</option>
+                    </select>
+                  </div>
+                </div>
+                <hr class="section-divider">
+                <div class="form-row">
+                  <label class="form-label">Manual Actions</label>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn-accent"><i class="fas fa-download" style="margin-right:6px;"></i> Download
+                      Backup</button>
+                    <button class="btn-test"><i class="fas fa-upload" style="margin-right:6px;"></i> Restore
+                      Backup</button>
+                    <button class="btn-test"><i class="fas fa-file-export" style="margin-right:6px;"></i> Export
+                      CSV</button>
+                    <button class="btn-danger"><i class="fas fa-trash" style="margin-right:6px;"></i> Clear
+                      Cache</button>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save Backup Settings</button>
+              </div>
+            </div>
+
+            <!-- Database Stats -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Database Statistics</h3>
+              </div>
+              <div class="settings-card-body" style="padding:0;">
+                <div style="overflow-x:auto;">
+                  <table class="user-table">
+                    <thead>
+                      <tr>
+                        <th>Table</th>
+                        <th>Records</th>
+                        <th>Size</th>
+                        <th>Last Updated</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dbStatsTbody">
+                      <tr>
+                        <td colspan="4" class="text-secondary">No database metrics loaded yet. Connect Cloudflare D1 database stats endpoint.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ===== 11. SOCIAL LINKS ===== -->
+          <div id="sectionSocial" class="settings-section">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3>Social Media Links</h3>
+                <p>Add your social media profile URLs. These appear in the website footer and social sharing.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-facebook" style="margin-right:6px;color:#1877f2;"></i>
+                      Facebook</label>
+                    <input type="url" class="form-input" placeholder="https://facebook.com/archsaga">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-instagram" style="margin-right:6px;color:#e4405f;"></i>
+                      Instagram</label>
+                    <input type="url" class="form-input" placeholder="https://instagram.com/archsaga">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-twitter" style="margin-right:6px;color:#1da1f2;"></i>
+                      Twitter / X</label>
+                    <input type="url" class="form-input" placeholder="https://x.com/archsaga">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-linkedin" style="margin-right:6px;color:#0a66c2;"></i>
+                      LinkedIn</label>
+                    <input type="url" class="form-input" placeholder="https://linkedin.com/company/archsaga">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-youtube" style="margin-right:6px;color:#ff0000;"></i>
+                      YouTube</label>
+                    <input type="url" class="form-input" placeholder="https://youtube.com/@archsaga">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-whatsapp" style="margin-right:6px;color:#25d366;"></i>
+                      WhatsApp</label>
+                    <input type="text" class="form-input" placeholder="+91 98765 43210">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-telegram" style="margin-right:6px;color:#0088cc;"></i>
+                      Telegram</label>
+                    <input type="url" class="form-input" placeholder="https://t.me/archsaga">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label"><i class="fab fa-pinterest" style="margin-right:6px;color:#e60023;"></i>
+                      Pinterest</label>
+                    <input type="url" class="form-input" placeholder="https://pinterest.com/archsaga">
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button class="btn-save">Save Social Links</button>
+              </div>
+            </div>
+          </div>
+
+
+        </div><!-- /.settings-content -->
+      </div><!-- /.settings-layout -->
+
+    </main>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/settings.js?v=1.2"></script>
+</body>
+
+</html>
