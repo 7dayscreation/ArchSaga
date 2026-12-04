@@ -612,6 +612,36 @@ async function handleAuth(request, url, env) {
       });
     }
 
+    if (request.method === 'POST') {
+      const body = await readJsonBody(request);
+      const action = String(body?.action || '').trim();
+      if (action === 'generate') {
+        const secret = generateBase32Secret(20);
+        return jsonResponse({
+          ok: true,
+          secret,
+          otpauthUrl: `otpauth://totp/ArchSaga:${encodeURIComponent(auth.session.email)}?secret=${secret}&issuer=ArchSaga`
+        });
+      }
+      if (action === 'verify') {
+        const code = String(body?.code || '').replace(/\s+/g, '');
+        const candidateSecret = String(body?.secret || '').replace(/\s+/g, '').toUpperCase();
+        const admin = await env.DB.prepare(
+          'SELECT totp_secret FROM admin_users WHERE id = ? LIMIT 1'
+        ).bind(auth.session.adminId).first();
+        const secretToTest = candidateSecret || admin?.totp_secret || '';
+        if (!secretToTest || !/^\d{6}$/.test(code)) {
+          return jsonResponse({ error: 'Enter a valid 6-digit authenticator code and generate secret first.' }, 400);
+        }
+        const ok = await verifyTotpCode(secretToTest, code);
+        if (!ok) {
+          return jsonResponse({ error: 'Code does not match Authenticator secret.' }, 400);
+        }
+        return jsonResponse({ ok: true, verified: true });
+      }
+      return jsonResponse({ error: 'Unsupported 2FA action.' }, 400);
+    }
+
     if (request.method === 'PUT' || request.method === 'PATCH') {
       const body = await readJsonBody(request);
       const enable = Boolean(body?.enabled);
@@ -619,9 +649,11 @@ async function handleAuth(request, url, env) {
         'SELECT email, totp_secret FROM admin_users WHERE id = ? LIMIT 1'
       ).bind(auth.session.adminId).first();
 
-      let secret = admin?.totp_secret || '';
+      let secret = body?.secret
+        ? String(body.secret).replace(/\s+/g, '').toUpperCase()
+        : (admin?.totp_secret || '');
       if (enable && !secret) {
-        secret = body?.secret ? String(body.secret).toUpperCase().trim() : generateBase32Secret(20);
+        secret = generateBase32Secret(20);
       }
 
       await env.DB.prepare(
@@ -1314,6 +1346,87 @@ async function handleMedia(request, url, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+const ALL_SETTING_KEYS = [
+  'general_config',
+  'seo_config',
+  'analytics_config',
+  'og_config',
+  'email_config',
+  'smtp_config',
+  'payment_config',
+  'turnstile_config',
+  'security_policy',
+  'theme_config',
+  'ai_config',
+  'maintenance_config',
+  'backup_config',
+  'social_config',
+  'sla_policy',
+  'notification_prefs'
+];
+
+async function handleTeamUsers(request, url, env, auth) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare(
+      'SELECT id, name, email, role, status, totp_enabled, last_login, created_at FROM admin_users ORDER BY id ASC'
+    ).all();
+    return jsonResponse({ items: results || [], currentAdminId: auth.session.adminId });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const name = String(body?.name || '').trim();
+    const email = String(body?.email || '').trim().toLowerCase();
+    const roleMap = { admin: 'Admin', manager: 'Manager', editor: 'Editor', viewer: 'Editor' };
+    const role = roleMap[String(body?.role || 'manager').toLowerCase()] || 'Manager';
+
+    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: 'Valid name and email address are required.' }, 400);
+    }
+
+    const existing = await env.DB.prepare('SELECT id FROM admin_users WHERE lower(email) = ?').bind(email).first();
+    if (existing) {
+      return jsonResponse({ error: 'An admin account with this email already exists.' }, 409);
+    }
+
+    const res = await env.DB.prepare(
+      "INSERT INTO admin_users (name, email, role, status, totp_enabled, totp_secret) VALUES (?, ?, ?, 'Active', 0, '')"
+    ).bind(name, email, role).run();
+
+    await logAudit(env, auth.session.email, 'CREATE_TEAM_USER', 'admin_user', res.meta.last_row_id, { email, role });
+    const created = await env.DB.prepare(
+      'SELECT id, name, email, role, status, totp_enabled, last_login, created_at FROM admin_users WHERE id = ?'
+    ).bind(res.meta.last_row_id).first();
+    return jsonResponse({ item: created }, 201);
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    const id = Number(body?.id);
+    if (!id) return jsonResponse({ error: 'Admin user id is required.' }, 400);
+    const status = body?.status === 'Inactive' ? 'Inactive' : 'Active';
+    await env.DB.prepare('UPDATE admin_users SET status = ? WHERE id = ?').bind(status, id).run();
+    await logAudit(env, auth.session.email, 'UPDATE_TEAM_USER', 'admin_user', id, { status });
+    const updated = await env.DB.prepare(
+      'SELECT id, name, email, role, status, totp_enabled, last_login, created_at FROM admin_users WHERE id = ?'
+    ).bind(id).first();
+    return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'User not found.' }, 404);
+  }
+
+  if (request.method === 'DELETE') {
+    const id = Number(url.searchParams.get('id'));
+    if (!id) return jsonResponse({ error: 'Admin user id is required.' }, 400);
+    if (id === Number(auth.session.adminId)) {
+      return jsonResponse({ error: 'Cannot delete your currently signed-in account.' }, 400);
+    }
+    await env.DB.prepare('DELETE FROM admin_users WHERE id = ?').bind(id).run();
+    await logAudit(env, auth.session.email, 'DELETE_TEAM_USER', 'admin_user', id);
+    return jsonResponse({ deleted: id });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
 async function handleSettings(request, url, env, auth) {
   if (url.pathname === '/api/settings/test-email' && request.method === 'POST') {
     const body = await readJsonBody(request);
@@ -1336,39 +1449,113 @@ async function handleSettings(request, url, env, auth) {
     return jsonResponse({ ok: true, id: res.id, to });
   }
 
-  if (request.method === 'GET') {
-    const [emailConfig, turnstileConfig, slaPolicy, notificationPrefs] = await Promise.all([
-      getPlatformSetting(env, 'email_config', {
-        enabled: true,
-        fromEmail: 'noreply@archsaga.com',
-        fromName: 'ArchSaga',
-        replyTo: 'support@archsaga.com',
-        template: 'default'
-      }),
-      getPlatformSetting(env, 'turnstile_config', {
-        enabled: true,
-        theme: 'light',
-        targets: ['admin_login', 'contact_form']
-      }),
-      getPlatformSetting(env, 'sla_policy', {}),
-      getPlatformSetting(env, 'notification_prefs', {})
+  if (url.pathname === '/api/settings/db-stats' && request.method === 'GET') {
+    const tables = [
+      'providers',
+      'builders',
+      'builder_projects',
+      'leads',
+      'support_tickets',
+      'broadcasts',
+      'notifications',
+      'admin_users',
+      'country_licenses',
+      'platform_settings',
+      'audit_logs'
+    ];
+    const counts = await Promise.all(
+      tables.map(async (tbl) => {
+        const row = await env.DB.prepare(`SELECT COUNT(*) AS cnt FROM ${tbl}`).first();
+        return { table: tbl, records: Number(row?.cnt || 0) };
+      })
+    );
+    return jsonResponse({ tables: counts, checkedAt: new Date().toISOString() });
+  }
+
+  if (url.pathname === '/api/settings/cache/clear' && request.method === 'POST') {
+    await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    await logAudit(env, auth.session.email, 'CLEAR_KV_CACHE', 'kv', GLOBE_CACHE_KEY);
+    return jsonResponse({ ok: true, cleared: [GLOBE_CACHE_KEY] });
+  }
+
+  if (url.pathname === '/api/settings/export' && request.method === 'GET') {
+    const format = (url.searchParams.get('format') || 'json').toLowerCase();
+    const [settingsRows, providerRows] = await Promise.all([
+      env.DB.prepare('SELECT setting_key, value_json, updated_at FROM platform_settings ORDER BY setting_key ASC').all(),
+      env.DB.prepare('SELECT id, role, name, owner_name, email, website, specialty, fee_display, license_number, country, state, city, status, created_at FROM providers ORDER BY id ASC').all()
     ]);
 
+    if (format === 'csv') {
+      const cols = ['id', 'role', 'name', 'owner_name', 'email', 'website', 'specialty', 'fee_display', 'license_number', 'country', 'state', 'city', 'status', 'created_at'];
+      const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const lines = [cols.join(',')].concat(
+        (providerRows.results || []).map((r) => cols.map((c) => escCsv(r[c])).join(','))
+      );
+      return new Response(lines.join('\r\n'), {
+        status: 200,
+        headers: {
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': 'attachment; filename="archsaga-providers-export.csv"',
+          'cache-control': 'no-store'
+        }
+      });
+    }
+
+    const exportedSettings = {};
+    for (const row of settingsRows.results || []) {
+      try { exportedSettings[row.setting_key] = JSON.parse(row.value_json); } catch {}
+    }
+    return new Response(
+      JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        settings: exportedSettings,
+        providersCount: (providerRows.results || []).length
+      }, null, 2),
+      {
+        status: 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'content-disposition': 'attachment; filename="archsaga-settings-backup.json"',
+          'cache-control': 'no-store'
+        }
+      }
+    );
+  }
+
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT setting_key, value_json FROM platform_settings').all();
+    const settingsMap = {};
+    for (const row of results || []) {
+      try {
+        settingsMap[row.setting_key] = JSON.parse(row.value_json);
+      } catch {}
+    }
+
+    settingsMap.email_config = {
+      enabled: true,
+      fromEmail: 'noreply@archsaga.com',
+      fromName: 'ArchSaga',
+      replyTo: 'support@archsaga.com',
+      template: 'default',
+      ...(settingsMap.email_config || {})
+    };
+    const tsRaw = settingsMap.turnstile_config || {};
+    settingsMap.turnstile_config = {
+      enabled: tsRaw.enabled !== false,
+      theme: tsRaw.theme || 'light',
+      targets: Array.isArray(tsRaw.targets) ? tsRaw.targets : ['admin_login', 'contact_form']
+    };
+
     return jsonResponse({
-      settings: {
-        email_config: emailConfig,
-        turnstile_config: {
-          enabled: turnstileConfig.enabled !== false,
-          theme: turnstileConfig.theme || 'light',
-          targets: Array.isArray(turnstileConfig.targets) ? turnstileConfig.targets : ['admin_login', 'contact_form']
-        },
-        sla_policy: slaPolicy,
-        notification_prefs: notificationPrefs
-      },
+      settings: settingsMap,
       secrets: {
         resendConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_API_KEY !== 're_local_placeholder'),
         turnstileSecretConfigured: Boolean(env.TURNSTILE_SECRET),
-        turnstileSitekeyConfigured: Boolean(env.TURNSTILE_SITEKEY)
+        turnstileSitekeyConfigured: Boolean(env.TURNSTILE_SITEKEY),
+        razorpayConfigured: Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
+        openaiConfigured: Boolean(env.OPENAI_API_KEY),
+        geminiConfigured: Boolean(env.GEMINI_API_KEY),
+        anthropicConfigured: Boolean(env.ANTHROPIC_API_KEY)
       }
     });
   }
@@ -1376,21 +1563,18 @@ async function handleSettings(request, url, env, auth) {
   if (request.method === 'PUT' || request.method === 'PATCH') {
     const body = await readJsonBody(request);
     const key = String(body?.key || '').trim();
-    const allowedKeys = ['email_config', 'turnstile_config', 'sla_policy', 'notification_prefs'];
-    if (!allowedKeys.includes(key) || !body?.value || typeof body.value !== 'object') {
+    if (!ALL_SETTING_KEYS.includes(key) || !body?.value || typeof body.value !== 'object') {
       return jsonResponse({ error: 'Valid setting key and object value are required.' }, 400);
     }
 
     const sanitizedValue = { ...body.value };
+    ['secret', 'secretKey', 'sitekey', 'siteKey', 'apiKey', 'password', 'webhookSecret'].forEach((f) => {
+      delete sanitizedValue[f];
+    });
     if (key === 'turnstile_config') {
-      delete sanitizedValue.secret;
-      delete sanitizedValue.secretKey;
-      delete sanitizedValue.sitekey;
-      delete sanitizedValue.siteKey;
       sanitizedValue.enabled = Boolean(sanitizedValue.enabled);
     }
     if (key === 'email_config') {
-      delete sanitizedValue.apiKey;
       sanitizedValue.enabled = sanitizedValue.enabled !== false;
     }
 
@@ -1477,7 +1661,8 @@ export default {
         if (url.pathname === '/api/notifications') return await handleNotifications(request, env);
         if (url.pathname === '/api/media' || url.pathname.startsWith('/api/media/')) return await handleMedia(request, url, env);
         if (url.pathname === '/api/kv/state') return await handleKvState(request, url, env);
-        if (url.pathname === '/api/settings' || url.pathname === '/api/settings/test-email') {
+        if (url.pathname === '/api/team') return await handleTeamUsers(request, url, env, auth);
+        if (url.pathname === '/api/settings' || url.pathname.startsWith('/api/settings/')) {
           return await handleSettings(request, url, env, auth);
         }
 

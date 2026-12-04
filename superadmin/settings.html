@@ -106,7 +106,7 @@
 
           <!-- ===== 1. GENERAL SETTINGS ===== -->
           <div id="sectionGeneral" class="settings-section active">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="general_config">
               <div class="settings-card-header">
                 <h3>General Settings</h3>
                 <p>Basic site information and branding configuration.</p>
@@ -180,7 +180,7 @@
 
           <!-- ===== 2. SEO & ANALYTICS ===== -->
           <div id="sectionSeo" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="seo_config">
               <div class="settings-card-header">
                 <h3>SEO Configuration</h3>
                 <p>Search engine optimization, meta tags, and structured data.</p>
@@ -234,7 +234,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
             </div>
 
             <!-- Analytics & Tracking -->
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="analytics_config">
               <div class="settings-card-header">
                 <h3>Analytics & Tracking Codes</h3>
                 <p>Connect analytics services and tracking pixels.</p>
@@ -288,7 +288,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
             </div>
 
             <!-- Open Graph -->
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="og_config">
               <div class="settings-card-header">
                 <h3>Open Graph & Social Sharing</h3>
                 <p>Default image and metadata for social media sharing.</p>
@@ -404,7 +404,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
             </div>
 
             <!-- SMTP Fallback -->
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="smtp_config">
               <div class="settings-card-header">
                 <h3>SMTP Fallback</h3>
                 <p>Backup SMTP configuration if Resend is unavailable.</p>
@@ -457,14 +457,14 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
 
           <!-- ===== 4. PAYMENT (RAZORPAY) ===== -->
           <div id="sectionPayment" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="payment_config">
               <div class="settings-card-header">
                 <div class="flex-between" style="width:100%;">
                   <div>
                     <h3>Razorpay Payment Gateway</h3>
                     <p>Configure Razorpay for payments and subscriptions.</p>
                   </div>
-                  <span class="status-badge disconnected"><span class="status-dot"></span> Not Connected</span>
+                  <span class="status-badge disconnected" id="razorpayStatusBadge"><span class="status-dot"></span> Not Connected</span>
                 </div>
               </div>
               <div class="settings-card-body">
@@ -523,8 +523,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-test">Test Payment (₹1)</button>
-                <button class="btn-save">Save Razorpay</button>
+                <button type="button" class="btn-test" id="razorpayTestBtn" data-api-managed="true">Test Payment (₹1)</button>
+                <button type="button" class="btn-save">Save Razorpay</button>
               </div>
             </div>
           </div>
@@ -582,19 +582,24 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
             </div>
 
             <!-- Google Authenticator -->
-            <div class="settings-card">
+            <div class="settings-card" id="google2faCard">
               <div class="settings-card-header">
-                <h3>Google Authenticator (2FA)</h3>
-                <p>Add time-based one-time password (TOTP) authentication for admin login.</p>
+                <div class="flex-between" style="width:100%;">
+                  <div>
+                    <h3>Google Authenticator (2FA)</h3>
+                    <p>Add time-based one-time password (TOTP) authentication for admin login.</p>
+                  </div>
+                  <span class="status-badge disconnected" id="auth2faBadge"><span class="status-dot"></span> Inactive</span>
+                </div>
               </div>
               <div class="settings-card-body">
                 <div class="form-row">
                   <label class="toggle-switch">
-                    <input type="checkbox" class="toggle-input">
+                    <input type="checkbox" class="toggle-input" id="auth2faToggle">
                     <span class="toggle-track"></span>
                     <div>
                       <span class="toggle-label">Enable Google Authenticator</span>
-                      <span class="toggle-description">Require TOTP code in addition to password for admin login.</span>
+                      <span class="toggle-description">Require 6-digit TOTP code instead of Email OTP for Superadmin login.</span>
                     </div>
                   </label>
                 </div>
@@ -644,23 +649,23 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                     </div>
                     <hr class="section-divider">
                     <div class="form-row">
-                      <label class="form-label">Verify Setup — Enter 6-digit code from app</label>
+                      <label class="form-label" for="authVerifyCodeInput">Verify Setup — Enter 6-digit code from app</label>
                       <div style="display:flex;gap:10px;max-width:340px;">
-                        <input type="text" class="form-input" placeholder="000 000" maxlength="7"
+                        <input type="text" class="form-input" id="authVerifyCodeInput" placeholder="000 000" maxlength="7"
                           style="text-align:center;font-weight:600;letter-spacing:4px;font-size:18px;">
-                        <button class="btn-test">Verify</button>
+                        <button type="button" class="btn-test" id="authVerifyBtn" data-api-managed="true">Verify</button>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-save">Save 2FA Settings</button>
+                <button type="button" class="btn-save" id="authSaveBtn" data-api-managed="true">Save 2FA Settings</button>
               </div>
             </div>
 
             <!-- Session & Security -->
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="security_policy">
               <div class="settings-card-header">
                 <h3>Session & Password Policy</h3>
                 <p>Control session duration, login attempts, and password requirements.</p>
@@ -735,17 +740,11 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
                 <div class="form-grid">
                   <div class="form-row">
-                    <label class="form-label">Password</label>
-                    <div class="api-key-field">
-                      <input type="password" class="form-input" placeholder="Min 8 characters" id="newUserPassword">
-                      <div class="api-key-actions">
-                        <button type="button" class="api-key-btn" id="toggleNewUserPwd"><i
-                            class="fas fa-eye"></i></button>
-                      </div>
-                    </div>
+                    <label class="form-label">Authentication Mode</label>
+                    <input type="text" class="form-input" value="Passwordless (Email OTP / 2FA)" readonly>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Role</label>
+                    <label class="form-label" for="newUserRole">Role</label>
                     <select class="form-select" id="newUserRole">
                       <option value="admin">Admin — Full access</option>
                       <option value="manager" selected>Manager — Manage content & data</option>
@@ -777,7 +776,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-accent" style="font-weight:600;"><i class="fas fa-user-plus"
+                <button type="button" class="btn-accent" id="createUserBtn" style="font-weight:600;"><i class="fas fa-user-plus"
                     style="margin-right:6px;"></i> Create Account</button>
               </div>
             </div>
@@ -815,7 +814,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
 
           <!-- ===== 7. THEME & DESIGN ===== -->
           <div id="sectionTheme" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="theme_config">
               <div class="settings-card-header">
                 <h3>Website Theme Settings</h3>
                 <p>Customize colors, typography, and visual appearance of your website.</p>
@@ -934,8 +933,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-test">Preview Changes</button>
-                <button class="btn-save">Save Theme</button>
+                <button type="button" class="btn-test" id="themePreviewBtn" data-api-managed="true">Preview Changes</button>
+                <button type="button" class="btn-save">Save Theme</button>
               </div>
             </div>
           </div>
@@ -943,7 +942,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
 
           <!-- ===== 8. AI INTEGRATION ===== -->
           <div id="sectionAi" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="ai_config">
               <div class="settings-card-header">
                 <div class="flex-between" style="width:100%;">
                   <div>
@@ -1108,8 +1107,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-test">Test AI Connection</button>
-                <button class="btn-save">Save AI Settings</button>
+                <button type="button" class="btn-test" id="aiTestBtn" data-api-managed="true">Test AI Connection</button>
+                <button type="button" class="btn-save">Save AI Settings</button>
               </div>
             </div>
           </div>
@@ -1117,7 +1116,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
 
           <!-- ===== 9. MAINTENANCE MODE ===== -->
           <div id="sectionMaintenance" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="maintenance_config">
               <div class="settings-card-header">
                 <h3>Maintenance Mode</h3>
                 <p>Take the website offline for maintenance. Only admins can access the site.</p>
@@ -1190,7 +1189,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
 
           <!-- ===== 10. BACKUP & DATA ===== -->
           <div id="sectionBackup" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="backup_config">
               <div class="settings-card-header">
                 <h3>Backup & Database</h3>
                 <p>Manage database backups, export data, and cleanup.</p>
@@ -1214,10 +1213,10 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Backup Storage</label>
                     <select class="form-select">
-                      <option value="local" selected>Local Server</option>
+                      <option value="r2" selected>Cloudflare R2 (archsaga-media)</option>
+                      <option value="local">Local Server</option>
                       <option value="s3">Amazon S3</option>
                       <option value="gcs">Google Cloud Storage</option>
-                      <option value="dropbox">Dropbox</option>
                     </select>
                   </div>
                 </div>
@@ -1225,13 +1224,14 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 <div class="form-row">
                   <label class="form-label">Manual Actions</label>
                   <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <button class="btn-accent"><i class="fas fa-download" style="margin-right:6px;"></i> Download
+                    <button type="button" class="btn-accent" id="backupDownloadBtn"><i class="fas fa-download" style="margin-right:6px;"></i> Download
                       Backup</button>
-                    <button class="btn-test"><i class="fas fa-upload" style="margin-right:6px;"></i> Restore
+                    <button type="button" class="btn-test" id="backupRestoreBtn" data-api-managed="true"><i class="fas fa-upload" style="margin-right:6px;"></i> Restore
                       Backup</button>
-                    <button class="btn-test"><i class="fas fa-file-export" style="margin-right:6px;"></i> Export
+                    <input type="file" id="backupRestoreFile" accept=".json" style="display:none;">
+                    <button type="button" class="btn-test" id="backupExportCsvBtn" data-api-managed="true"><i class="fas fa-file-export" style="margin-right:6px;"></i> Export
                       CSV</button>
-                    <button class="btn-danger"><i class="fas fa-trash" style="margin-right:6px;"></i> Clear
+                    <button type="button" class="btn-danger" id="backupClearCacheBtn"><i class="fas fa-trash" style="margin-right:6px;"></i> Clear
                       Cache</button>
                   </div>
                 </div>
@@ -1271,7 +1271,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
 
           <!-- ===== 11. SOCIAL LINKS ===== -->
           <div id="sectionSocial" class="settings-section">
-            <div class="settings-card">
+            <div class="settings-card" data-setting-card="social_config">
               <div class="settings-card-header">
                 <h3>Social Media Links</h3>
                 <p>Add your social media profile URLs. These appear in the website footer and social sharing.</p>

@@ -1,25 +1,98 @@
 /*
-  Admin Settings — ArchSaga
-  Settings Page Interactivity
-  Handles: Tab navigation, form state, toggles, copy API keys,
-           color pickers, user management, maintenance preview
+  Admin Settings — ArchSaga (Cloudflare D1 + KV + R2 + 2FA Connected)
+  Handles all 11 tabs on settings.html:
+    1. General (+ R2 file uploads)        7. Theme & Design (+ live preview)
+    2. SEO & Analytics (+ OG R2 upload)   8. AI Integration
+    3. Email (Resend) + SMTP Fallback     9. Maintenance Mode (+ live preview)
+    4. Payment (Razorpay)                10. Backup & Data (+ D1 stats + KV cache clear)
+    5. Security (Turnstile + 2FA + Policy)11. Social Links
+    6. User Management (admin_users CRUD)
 */
 
 (function () {
   'use strict';
 
+  function esc(val) {
+    return String(val == null ? '' : val).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showSaveToast(message, isError) {
+    var existing = document.querySelector('.save-toast');
+    if (existing) existing.remove();
+
+    var toast = document.createElement('div');
+    toast.className = 'save-toast';
+    toast.innerHTML = isError
+      ? '<i class="fas fa-triangle-exclamation" style="color:#ef4444;"></i> ' + esc(message)
+      : '<i class="fas fa-check-circle lime-check"></i> ' + esc(message);
+    document.body.appendChild(toast);
+
+    setTimeout(function () {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(20px)';
+      setTimeout(function () { toast.remove(); }, 300);
+    }, 3000);
+  }
+
+  function apiCall(url, opts) {
+    return fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opts || {}))
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ')'));
+          return d;
+        });
+      });
+  }
+
+  function setStatusBadge(el, active, activeText, inactiveText) {
+    if (!el) return;
+    el.className = 'status-badge ' + (active ? 'connected' : 'disconnected');
+    el.innerHTML = '<span class="status-dot"></span> ' + esc(active ? activeText : inactiveText);
+  }
+
+  function syncToggleDependent(input, animate) {
+    var card = input.closest('.ai-provider-block') || input.closest('.settings-card');
+    var dependents = card ? card.querySelectorAll('.toggle-dependent') : [];
+    dependents.forEach(function (dep) {
+      if (input.checked) {
+        if (animate) {
+          dep.style.maxHeight = dep.scrollHeight + 'px';
+          dep.style.opacity = '1';
+          dep.style.pointerEvents = 'auto';
+          var onEnd = function () {
+            if (input.checked) dep.style.maxHeight = 'none';
+            dep.removeEventListener('transitionend', onEnd);
+          };
+          dep.addEventListener('transitionend', onEnd);
+        } else {
+          dep.style.maxHeight = 'none';
+          dep.style.opacity = '1';
+          dep.style.pointerEvents = 'auto';
+        }
+      } else {
+        if (animate) {
+          dep.style.maxHeight = dep.scrollHeight + 'px';
+          dep.offsetHeight;
+        }
+        dep.style.maxHeight = '0';
+        dep.style.opacity = '0';
+        dep.style.pointerEvents = 'none';
+      }
+    });
+  }
+
   // =============================================
-  // SETTINGS NAV / TAB SWITCHING
+  // 1. TAB NAVIGATION & HASH SYNC
   // =============================================
   var navItems = document.querySelectorAll('.settings-nav-item');
   var sections = document.querySelectorAll('.settings-section');
 
   function switchSection(targetId) {
-    // Deactivate all
     navItems.forEach(function (n) { n.classList.remove('active'); });
     sections.forEach(function (s) { s.classList.remove('active'); });
 
-    // Activate target
     var navItem = document.querySelector('.settings-nav-item[data-section="' + targetId + '"]');
     var section = document.getElementById(targetId);
 
@@ -27,11 +100,9 @@
     if (section) {
       section.classList.add('active');
       section.style.animation = 'none';
-      section.offsetHeight; // reflow
+      section.offsetHeight;
       section.style.animation = '';
     }
-
-    // Update URL hash
     history.replaceState(null, '', '#' + targetId);
   }
 
@@ -43,13 +114,11 @@
     });
   });
 
-  // Load from URL hash
   var hash = window.location.hash.replace('#', '');
   if (hash && document.getElementById(hash)) {
     switchSection(hash);
   }
 
-  // Handle URL hash changes while on the same page (e.g., from Profile Dropdown)
   window.addEventListener('hashchange', function () {
     var newHash = window.location.hash.replace('#', '');
     if (newHash && document.getElementById(newHash)) {
@@ -57,143 +126,55 @@
     }
   });
 
-
   // =============================================
-  // SIDEBAR ACTIVE STATE
-  // =============================================
-  var sidebarLinks = document.querySelectorAll('.sidebar-link[data-tooltip]');
-  sidebarLinks.forEach(function (link) {
-    link.addEventListener('click', function (e) {
-      if (this.getAttribute('href') === '#') {
-        e.preventDefault();
-      }
-      sidebarLinks.forEach(function (l) { l.classList.remove('active'); });
-      this.classList.add('active');
-    });
-  });
-
-
-  // =============================================
-  // TOGGLE SWITCHES
+  // 2. TOGGLES, COPY, COLORS, FONT & SLIDERS
   // =============================================
   document.querySelectorAll('.toggle-input').forEach(function (input) {
-    // Initial state on page load
-    var card = input.closest('.settings-card');
-    var dependents = card ? card.querySelectorAll('.toggle-dependent') : [];
-    if (input.checked) {
-      dependents.forEach(function (dep) {
-        dep.style.maxHeight = 'none';
-        dep.style.opacity = '1';
-        dep.style.pointerEvents = 'auto';
-      });
-    }
-
+    syncToggleDependent(input, false);
     input.addEventListener('change', function () {
-      var card = this.closest('.settings-card');
-      var dependents = card ? card.querySelectorAll('.toggle-dependent') : [];
-      dependents.forEach(function (dep) {
-        if (input.checked) {
-          // Temporarily set height to scrollHeight for a smooth CSS slide-down animation
-          dep.style.maxHeight = dep.scrollHeight + 'px';
-          dep.style.opacity = '1';
-          dep.style.pointerEvents = 'auto';
-          
-          // Set height to 'none' after animation ends so responsive grid collapses correctly on resize
-          var onTransitionEnd = function () {
-            if (input.checked) {
-              dep.style.maxHeight = 'none';
-            }
-            dep.removeEventListener('transitionend', onTransitionEnd);
-          };
-          dep.addEventListener('transitionend', onTransitionEnd);
-        } else {
-          // If height is 'none', restore scrollHeight first to trigger a smooth slide-up animation
-          dep.style.maxHeight = dep.scrollHeight + 'px';
-          dep.offsetHeight; // force reflow
-          dep.style.maxHeight = '0';
-          dep.style.opacity = '0';
-          dep.style.pointerEvents = 'none';
-        }
-      });
+      syncToggleDependent(input, true);
     });
   });
 
-
-  // =============================================
-  // API KEY — SHOW/HIDE TOGGLE
-  // =============================================
-  document.querySelectorAll('.api-toggle-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var field = this.closest('.api-key-field');
-      var input = field.querySelector('input');
-      var icon = this.querySelector('i');
-
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fas fa-eye-slash';
-      } else {
-        input.type = 'password';
-        icon.className = 'fas fa-eye';
-      }
-    });
-  });
-
-
-  // =============================================
-  // API KEY — COPY TO CLIPBOARD
-  // =============================================
   document.querySelectorAll('.api-copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var field = this.closest('.api-key-field');
-      var input = field.querySelector('input');
-      var originalType = input.type;
-      input.type = 'text';
-      input.select();
-
+      var input = field ? field.querySelector('input') : null;
+      if (!input) return;
       var self = this;
       navigator.clipboard.writeText(input.value).then(function () {
         self.classList.add('copied');
         var icon = self.querySelector('i');
-        var origClass = icon.className;
-        icon.className = 'fas fa-check';
-        self.querySelector('span').textContent = 'Copied';
-
+        var span = self.querySelector('span');
+        var origClass = icon ? icon.className : '';
+        if (icon) icon.className = 'fas fa-check';
+        if (span) span.textContent = 'Copied';
         setTimeout(function () {
           self.classList.remove('copied');
-          icon.className = origClass;
-          self.querySelector('span').textContent = 'Copy';
-        }, 2000);
+          if (icon) icon.className = origClass;
+          if (span) span.textContent = 'Copy';
+        }, 1800);
+      }).catch(function () {
+        showSaveToast('Copy failed — please copy manually.', true);
       });
-
-      input.type = originalType;
     });
   });
 
-
-  // =============================================
-  // COLOR PICKER SYNC
-  // =============================================
   document.querySelectorAll('.color-picker-group').forEach(function (group) {
     var colorInput = group.querySelector('input[type="color"]');
     var hexInput = group.querySelector('.color-hex-input');
-
     if (colorInput && hexInput) {
       colorInput.addEventListener('input', function () {
         hexInput.value = this.value.toUpperCase();
       });
       hexInput.addEventListener('input', function () {
-        var val = this.value;
-        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-          colorInput.value = val;
+        if (/^#[0-9A-Fa-f]{6}$/.test(this.value)) {
+          colorInput.value = this.value;
         }
       });
     }
   });
 
-
-  // =============================================
-  // FONT PREVIEW
-  // =============================================
   var fontSelect = document.getElementById('fontFamily');
   var fontPreview = document.getElementById('fontPreview');
   if (fontSelect && fontPreview) {
@@ -203,7 +184,6 @@
     });
   }
 
-  // Font size slider sync
   document.querySelectorAll('.size-slider').forEach(function (slider) {
     var display = slider.parentElement.querySelector('.size-value');
     if (display) {
@@ -213,315 +193,273 @@
     }
   });
 
-
-  // =============================================
-  // ADD USER — PASSWORD VISIBILITY
-  // =============================================
-  var toggleNewPwd = document.getElementById('toggleNewUserPwd');
-  if (toggleNewPwd) {
-    toggleNewPwd.addEventListener('click', function () {
-      var input = document.getElementById('newUserPassword');
-      var icon = this.querySelector('i');
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fas fa-eye-slash';
-      } else {
-        input.type = 'password';
-        icon.className = 'fas fa-eye';
-      }
-    });
-  }
-
-
-  // =============================================
-  // MAINTENANCE MODE PREVIEW
-  // =============================================
   var maintToggle = document.getElementById('maintenanceToggle');
   var maintPreview = document.getElementById('maintenancePreview');
   var maintMsg = document.getElementById('maintenanceMessage');
-
   if (maintToggle && maintPreview) {
     maintToggle.addEventListener('change', function () {
-      if (this.checked) {
-        maintPreview.style.display = 'block';
-        maintPreview.style.animation = 'fadeUp 0.3s ease both';
-      } else {
-        maintPreview.style.display = 'none';
-      }
+      maintPreview.style.display = this.checked ? 'block' : 'none';
     });
   }
-
   if (maintMsg && maintPreview) {
     maintMsg.addEventListener('input', function () {
       var previewText = maintPreview.querySelector('.preview-message');
-      if (previewText) {
-        previewText.textContent = this.value || 'We are currently performing scheduled maintenance.';
-      }
+      if (previewText) previewText.textContent = this.value || 'We are currently performing scheduled maintenance.';
     });
   }
 
+  // R2 Media Upload on General & SEO file inputs
+  document.querySelectorAll('.file-upload-area input[type="file"]').forEach(function (fileInput) {
+    fileInput.addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      var area = this.closest('.file-upload-area');
+      var labelSpan = area ? area.querySelector('span') : null;
+      var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      var key = 'system/branding/' + Date.now() + '-' + safeName;
+      if (labelSpan) labelSpan.textContent = 'Uploading ' + file.name + '...';
 
-  // =============================================
-  // FORM SAVE — SHOW TOAST
-  // =============================================
-  document.querySelectorAll('.btn-save').forEach(function (btn) {
-    if (btn.hasAttribute('data-api-managed') || btn.closest('#sectionAddStudio, #sectionAddInterior, #sectionAddSupplier, #sectionRegionRules, .admin-modal')) {
-      return;
-    }
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      var self = this;
-      var origText = self.textContent;
-
-      // Loading state
-      self.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="margin-right:6px;"></i> Saving...';
-      self.disabled = true;
-      self.style.opacity = '0.7';
-
-      // Simulate save
-      setTimeout(function () {
-        self.innerHTML = origText;
-        self.disabled = false;
-        self.style.opacity = '1';
-        showSaveToast(self.getAttribute('data-toast') || 'Settings saved successfully!');
-      }, 1200);
+      fetch('/api/media?key=' + encodeURIComponent(key), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+      })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('Upload failed')); })
+        .then(function (res) {
+          if (labelSpan) labelSpan.textContent = 'Uploaded: ' + file.name;
+          if (area) area.setAttribute('data-r2-key', res.key || key);
+          showSaveToast('Uploaded "' + file.name + '" to Cloudflare R2!');
+        })
+        .catch(function (err) {
+          if (labelSpan) labelSpan.textContent = file.name + ' (Upload error)';
+          showSaveToast(err.message || 'R2 upload failed.', true);
+        });
     });
   });
 
-  // Contextual action buttons with data-toast
-  document.querySelectorAll('[data-toast]:not(.btn-save)').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      showSaveToast(this.getAttribute('data-toast'));
-    });
-  });
-
-  // Test Connection buttons
-  document.querySelectorAll('.btn-test').forEach(function (btn) {
-    if (btn.hasAttribute('data-api-managed') || btn.closest('#sectionEmail, #sectionSecurity')) {
-      return;
-    }
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      var self = this;
-      var origText = self.innerHTML;
-
-      self.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="margin-right:6px;"></i> Testing...';
-      self.disabled = true;
-
-      setTimeout(function () {
-        self.innerHTML = origText;
-        self.disabled = false;
-        showSaveToast('Connection test successful!');
-
-        // Update nearest status badge
-        var card = self.closest('.settings-card');
-        var badge = card ? card.querySelector('.status-badge') : null;
-        if (badge) {
-          badge.className = 'status-badge connected';
-          badge.innerHTML = '<span class="status-dot"></span> Connected';
-        }
-      }, 2000);
-    });
-  });
-
-
   // =============================================
-  // TOAST NOTIFICATION
-  // =============================================
-  function showSaveToast(message) {
-    // Remove existing toast
-    var existing = document.querySelector('.save-toast');
-    if (existing) existing.remove();
-
-    var toast = document.createElement('div');
-    toast.className = 'save-toast';
-    toast.innerHTML = '<i class="fas fa-check-circle lime-check"></i> ' + message;
-    document.body.appendChild(toast);
-
-    setTimeout(function () {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(20px)';
-      setTimeout(function () { toast.remove(); }, 300);
-    }, 3000);
-  }
-
-
-  // =============================================
-  // GENERATE AUTHENTICATOR SECRET (demo)
-  // =============================================
-  var generateAuthBtn = document.getElementById('generateAuthSecret');
-  if (generateAuthBtn) {
-    generateAuthBtn.addEventListener('click', function () {
-      var secretDisplay = document.getElementById('authSecretKey');
-      var qrPlaceholder = document.getElementById('authQrCode');
-
-      // Generate random base32-like key
-      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-      var key = '';
-      for (var i = 0; i < 32; i++) {
-        key += chars.charAt(Math.floor(Math.random() * chars.length));
-        if ((i + 1) % 4 === 0 && i < 31) key += ' ';
-      }
-
-      if (secretDisplay) secretDisplay.textContent = key;
-      if (qrPlaceholder) {
-        qrPlaceholder.innerHTML = '<div style="width:180px;height:180px;background:#f0f0f0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#71717a;border:2px dashed #e5e5e5;"><i class="fas fa-qrcode" style="font-size:48px;color:#d4d4d4;"></i></div><p style="font-size:12px;color:#71717a;margin-top:8px;">Scan with Google Authenticator</p>';
-      }
-
-      showSaveToast('Authenticator secret generated!');
-    });
-  }
-
-
-  // =============================================
-  // SEARCH SETTINGS
+  // 3. SEARCH SETTINGS & RESPONSIVE NAV TRIGGER
   // =============================================
   var searchInput = document.getElementById('settingsSearch');
   if (searchInput) {
     searchInput.addEventListener('input', function () {
       var query = this.value.toLowerCase().trim();
-
       if (!query) {
-        // Show all nav items, restore current section
         navItems.forEach(function (n) { n.style.display = ''; });
         return;
       }
-
-      // Filter nav items by text content
+      var firstMatch = null;
       navItems.forEach(function (n) {
-        var text = n.textContent.toLowerCase();
-        n.style.display = text.indexOf(query) !== -1 ? '' : 'none';
+        var secId = n.getAttribute('data-section');
+        var secEl = secId ? document.getElementById(secId) : null;
+        var navText = n.textContent.toLowerCase();
+        var secText = secEl ? secEl.textContent.toLowerCase() : '';
+        var matched = navText.indexOf(query) !== -1 || secText.indexOf(query) !== -1;
+        n.style.display = matched ? '' : 'none';
+        if (matched && !firstMatch) firstMatch = secId;
       });
+      if (firstMatch) switchSection(firstMatch);
     });
   }
 
-  // =============================================
-  // PROFILE DROPDOWN TOGGLE
-  // =============================================
-  var profileContainer = document.querySelector('.profile-dropdown-container');
-  var profileBtn = document.getElementById('topProfileBtn');
-  
-  if (profileContainer && profileBtn) {
-    profileBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      profileContainer.classList.toggle('active');
-    });
-    
-    document.addEventListener('click', function (e) {
-      if (!profileContainer.contains(e.target)) {
-        profileContainer.classList.remove('active');
-      }
-    });
-  }
-
-  // Logout
-  var logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      showSaveToast('Logging out...');
-      if (window.ArchSagaLayout && typeof window.ArchSagaLayout.logout === 'function') {
-        window.ArchSagaLayout.logout();
-      } else {
-        setTimeout(function () { window.location.href = 'index.html'; }, 600);
-      }
-    });
-  }
-
-  // =============================================
-  // MOBILE MENU TOGGLE
-  // =============================================
-  var menuBtn = document.getElementById('mobileMenuBtn');
-  if (menuBtn) {
-    // Create overlay dynamically if it doesn't exist
-    var overlay = document.querySelector('.sidebar-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.className = 'sidebar-overlay';
-      document.body.appendChild(overlay);
-    }
-
-    menuBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      document.body.classList.toggle('sidebar-open');
-    });
-
-    overlay.addEventListener('click', function () {
-      document.body.classList.remove('sidebar-open');
-    });
-  }
-
-  // =============================================
-  // RESPONSIVE DROPDOWN NAVIGATION MENU
-  // =============================================
   var settingsNav = document.getElementById('settingsNav');
   var navTrigger = document.getElementById('settingsNavTrigger');
   var currentLabel = document.getElementById('currentSectionLabel');
-
   if (settingsNav && navTrigger) {
-    // Open/Close dropdown
     navTrigger.addEventListener('click', function (e) {
       e.stopPropagation();
       settingsNav.classList.toggle('open');
     });
-
-    // Close on click outside
     document.addEventListener('click', function (e) {
-      if (!settingsNav.contains(e.target)) {
-        settingsNav.classList.remove('open');
-      }
+      if (!settingsNav.contains(e.target)) settingsNav.classList.remove('open');
     });
-
-    // Function to sync trigger button content with active nav item
     var syncTriggerLabel = function () {
-      try {
-        var activeItem = settingsNav.querySelector('.settings-nav-item.active');
-        if (activeItem && currentLabel) {
-          var iconHtml = '';
-          var iconEl = activeItem.querySelector('.nav-icon');
-          if (iconEl) {
-            iconHtml = iconEl.innerHTML;
-          }
-          
-          // Clone the active item to cleanly extract text content without badges or icons
-          var clone = activeItem.cloneNode(true);
-          var icon = clone.querySelector('.nav-icon');
-          if (icon) icon.parentNode.removeChild(icon);
-          var badge = clone.querySelector('.nav-badge');
-          if (badge) badge.parentNode.removeChild(badge);
-          
-          var text = clone.textContent || clone.innerText || '';
-          text = text.trim();
-          
-          currentLabel.innerHTML = (iconHtml ? '<span class="nav-icon">' + iconHtml + '</span>' : '') + ' ' + text;
-        }
-      } catch (err) {
-        console.error('Error syncing settings trigger label:', err);
-      }
+      var activeItem = settingsNav.querySelector('.settings-nav-item.active');
+      if (!activeItem || !currentLabel) return;
+      var iconEl = activeItem.querySelector('.nav-icon');
+      var iconHtml = iconEl ? iconEl.innerHTML : '';
+      var clone = activeItem.cloneNode(true);
+      var cIcon = clone.querySelector('.nav-icon');
+      var cBadge = clone.querySelector('.nav-badge');
+      if (cIcon) cIcon.remove();
+      if (cBadge) cBadge.remove();
+      currentLabel.innerHTML = (iconHtml ? '<span class="nav-icon">' + iconHtml + '</span> ' : '') + esc(clone.textContent.trim());
     };
-
-    // Sync on initial load
     syncTriggerLabel();
-
-    // Sync when navigation item clicked
     navItems.forEach(function (item) {
       item.addEventListener('click', function () {
         settingsNav.classList.remove('open');
-        setTimeout(syncTriggerLabel, 50); // slight timeout to allow class change
+        setTimeout(syncTriggerLabel, 30);
       });
     });
+    window.addEventListener('hashchange', function () { setTimeout(syncTriggerLabel, 30); });
+  }
 
-    // Sync on hashchange
-    window.addEventListener('hashchange', function () {
-      setTimeout(syncTriggerLabel, 50);
+  // =============================================
+  // 4. GENERIC D1 SETTINGS CARDS ([data-setting-card])
+  // =============================================
+  function getCardControls(card) {
+    var body = card.querySelector('.settings-card-body');
+    if (!body) return [];
+    return Array.prototype.slice.call(body.querySelectorAll('input:not([type="file"]):not([readonly]), select, textarea'));
+  }
+
+  function collectCardValues(card) {
+    var values = {};
+    getCardControls(card).forEach(function (el, idx) {
+      var key = 'c_' + idx;
+      values[key] = (el.type === 'checkbox' || el.type === 'radio') ? Boolean(el.checked) : el.value;
+    });
+    return { items: values };
+  }
+
+  function applyCardValues(card, saved) {
+    if (!saved || !saved.items) return;
+    var items = saved.items;
+    getCardControls(card).forEach(function (el, idx) {
+      var key = 'c_' + idx;
+      if (!(key in items)) return;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        el.checked = Boolean(items[key]);
+        if (el.classList.contains('toggle-input')) {
+          syncToggleDependent(el, false);
+        }
+      } else {
+        el.value = items[key] != null ? String(items[key]) : '';
+        if (el.type === 'color') {
+          var hex = el.parentElement ? el.parentElement.querySelector('.color-hex-input') : null;
+          if (hex) hex.value = el.value.toUpperCase();
+        }
+        if (el.classList.contains('size-slider')) {
+          var disp = el.parentElement ? el.parentElement.querySelector('.size-value') : null;
+          if (disp) disp.textContent = el.value + 'px';
+        }
+      }
+    });
+
+    if (maintToggle && maintPreview) {
+      maintPreview.style.display = maintToggle.checked ? 'block' : 'none';
+    }
+    if (maintMsg && maintPreview) {
+      var pt = maintPreview.querySelector('.preview-message');
+      if (pt) pt.textContent = maintMsg.value || 'We are currently performing scheduled maintenance.';
+    }
+    if (fontSelect && fontPreview) {
+      fontPreview.style.fontFamily = "'" + fontSelect.value + "', sans-serif";
+      fontPreview.textContent = 'The quick brown fox jumps over the lazy dog — ' + fontSelect.value;
+    }
+  }
+
+  function updateRazorpayBadge(secrets) {
+    var rpCard = document.querySelector('[data-setting-card="payment_config"]');
+    var rpBadge = document.getElementById('razorpayStatusBadge');
+    if (!rpCard || !rpBadge) return;
+    var toggles = rpCard.querySelectorAll('.toggle-input');
+    var enabled = toggles[0] ? toggles[0].checked : false;
+    var testMode = toggles[1] ? toggles[1].checked : true;
+    var hasKeys = Boolean(secrets && secrets.razorpayConfigured);
+    if (!enabled) {
+      setStatusBadge(rpBadge, false, 'Active', 'Disabled');
+    } else if (hasKeys) {
+      setStatusBadge(rpBadge, true, testMode ? 'Test Mode Active' : 'Live Connected', 'Not Connected');
+    } else {
+      rpBadge.className = 'status-badge pending';
+      rpBadge.innerHTML = '<span class="status-dot"></span> Worker Key Pending';
+    }
+  }
+
+  document.querySelectorAll('[data-setting-card]').forEach(function (card) {
+    var settingKey = card.getAttribute('data-setting-card');
+    var saveBtn = card.querySelector('.settings-card-footer .btn-save');
+    if (!saveBtn || !settingKey) return;
+
+    saveBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var orig = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="margin-right:6px;"></i> Saving...';
+
+      apiCall('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: settingKey, value: collectCardValues(card) })
+      })
+        .then(function () {
+          if (settingKey === 'payment_config') updateRazorpayBadge(window.__archsagaSecrets || {});
+          showSaveToast('Settings saved to Cloudflare D1!');
+        })
+        .catch(function (err) {
+          showSaveToast(err.message || 'Failed to save settings.', true);
+        })
+        .finally(function () {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = orig;
+        });
+    });
+  });
+
+  // =============================================
+  // 5. SPECIAL BUTTONS: PAYMENT TEST, THEME PREVIEW, AI TEST
+  // =============================================
+  var razorpayTestBtn = document.getElementById('razorpayTestBtn');
+  if (razorpayTestBtn) {
+    razorpayTestBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      apiCall('/api/settings', { method: 'GET' })
+        .then(function (data) {
+          updateRazorpayBadge(data.secrets);
+          if (data.secrets && data.secrets.razorpayConfigured) {
+            showSaveToast('Razorpay Worker secrets verified!');
+          } else {
+            showSaveToast('Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in Cloudflare Worker Secrets.');
+          }
+        })
+        .catch(function (err) { showSaveToast(err.message, true); });
+    });
+  }
+
+  var themePreviewBtn = document.getElementById('themePreviewBtn');
+  if (themePreviewBtn) {
+    themePreviewBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var themeCard = document.querySelector('[data-setting-card="theme_config"]');
+      if (!themeCard) return;
+      var colors = themeCard.querySelectorAll('input[type="color"]');
+      if (colors[0]) document.documentElement.style.setProperty('--dash-primary', colors[0].value);
+      if (colors[1]) document.documentElement.style.setProperty('--dash-secondary', colors[1].value);
+      if (fontSelect && fontPreview) {
+        fontPreview.style.fontFamily = "'" + fontSelect.value + "', sans-serif";
+      }
+      showSaveToast('Theme preview applied!');
+    });
+  }
+
+  var aiTestBtn = document.getElementById('aiTestBtn');
+  if (aiTestBtn) {
+    aiTestBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      apiCall('/api/settings', { method: 'GET' })
+        .then(function (data) {
+          var s = data.secrets || {};
+          var active = [];
+          if (s.openaiConfigured) active.push('OpenAI');
+          if (s.geminiConfigured) active.push('Gemini');
+          if (s.anthropicConfigured) active.push('Anthropic');
+          if (active.length) {
+            showSaveToast('Connected AI Secrets: ' + active.join(', '));
+          } else {
+            showSaveToast('AI toggles saved; add provider API key in Cloudflare Worker Secrets when needed.');
+          }
+        })
+        .catch(function (err) { showSaveToast(err.message, true); });
     });
   }
 
   // =============================================
-  // RESEND EMAIL & CLOUDFLARE TURNSTILE API SETTINGS
+  // 6. RESEND EMAIL & CLOUDFLARE TURNSTILE SETTINGS
   // =============================================
-  function initResendAndTurnstileSettings() {
+  function initResendAndTurnstileAndHydrateAll() {
     var resendBadge = document.getElementById('resendStatusBadge');
     var resendToggle = document.getElementById('resendEnabledToggle');
     var turnstileBadge = document.getElementById('turnstileStatusBadge');
@@ -539,24 +477,6 @@
     var resendSendTestBtn = document.getElementById('resendSendTestBtn');
     var resendTestConnBtn = document.getElementById('resendTestConnBtn');
     var resendSaveBtn = document.getElementById('resendSaveBtn');
-
-    if (!resendBadge && !turnstileBadge) return;
-
-    function apiCall(url, opts) {
-      return fetch(url, Object.assign({ credentials: 'same-origin' }, opts || {}))
-        .then(function (r) {
-          return r.json().catch(function () { return {}; }).then(function (d) {
-            if (!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ')'));
-            return d;
-          });
-        });
-    }
-
-    function setBadge(el, active, activeText, inactiveText) {
-      if (!el) return;
-      el.className = 'status-badge ' + (active ? 'connected' : 'disconnected');
-      el.innerHTML = '<span class="status-dot"></span> ' + (active ? activeText : inactiveText);
-    }
 
     function collectTurnstilePayload() {
       var targets = [];
@@ -582,33 +502,48 @@
       };
     }
 
-    function refreshSettingsFromApi() {
+    function refreshAllSettings() {
       return apiCall('/api/settings', { method: 'GET' })
         .then(function (data) {
           var s = data.settings || {};
           var sec = data.secrets || {};
-          var emailCfg = s.email_config || {};
-          var tsCfg = s.turnstile_config || {};
+          window.__archsagaSecrets = sec;
 
+          // Hydrate all generic [data-setting-card] sections
+          document.querySelectorAll('[data-setting-card]').forEach(function (card) {
+            var key = card.getAttribute('data-setting-card');
+            if (key && s[key]) applyCardValues(card, s[key]);
+          });
+          updateRazorpayBadge(sec);
+
+          // Hydrate Resend
+          var emailCfg = s.email_config || {};
           if (resendToggle) resendToggle.checked = emailCfg.enabled !== false;
           if (resendFromEmail && emailCfg.fromEmail) resendFromEmail.value = emailCfg.fromEmail;
           if (resendFromName && emailCfg.fromName) resendFromName.value = emailCfg.fromName;
           if (resendReplyTo && emailCfg.replyTo) resendReplyTo.value = emailCfg.replyTo;
           if (resendTemplate && emailCfg.template) resendTemplate.value = emailCfg.template;
-          setBadge(resendBadge, Boolean(sec.resendConfigured && emailCfg.enabled !== false), 'Connected', emailCfg.enabled === false ? 'Disabled' : 'Missing Secret');
+          setStatusBadge(resendBadge, Boolean(sec.resendConfigured && emailCfg.enabled !== false), 'Connected', emailCfg.enabled === false ? 'Disabled' : 'Missing Secret');
 
+          // Hydrate Turnstile
+          var tsCfg = s.turnstile_config || {};
           if (turnstileTheme && tsCfg.theme) turnstileTheme.value = tsCfg.theme;
-          if (turnstileToggle) turnstileToggle.checked = tsCfg.enabled !== false;
+          if (turnstileToggle) {
+            turnstileToggle.checked = tsCfg.enabled !== false;
+            syncToggleDependent(turnstileToggle, false);
+          }
           if (turnstileTargetsGroup && Array.isArray(tsCfg.targets)) {
             turnstileTargetsGroup.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
               cb.checked = tsCfg.targets.indexOf(cb.value) !== -1;
             });
           }
           var tsActive = Boolean((tsCfg.enabled !== false) && sec.turnstileSecretConfigured && sec.turnstileSitekeyConfigured);
-          setBadge(turnstileBadge, tsActive, 'Active', tsCfg.enabled === false ? 'Disabled' : 'Missing Worker Var');
+          setStatusBadge(turnstileBadge, tsActive, 'Active', tsCfg.enabled === false ? 'Disabled' : 'Missing Worker Var');
           return data;
         })
-        .catch(function () {});
+        .catch(function (err) {
+          showSaveToast(err.message || 'Could not load settings from D1.', true);
+        });
     }
 
     if (resendToggle) {
@@ -620,10 +555,10 @@
           body: JSON.stringify({ key: 'email_config', value: payload })
         })
           .then(function () {
-            setBadge(resendBadge, payload.enabled, 'Connected', 'Disabled');
+            setStatusBadge(resendBadge, payload.enabled, 'Connected', 'Disabled');
             showSaveToast(payload.enabled ? 'Resend Email API turned ON!' : 'Resend Email API turned OFF.');
           })
-          .catch(function (err) { showSaveToast(err.message); });
+          .catch(function (err) { showSaveToast(err.message, true); });
       });
     }
 
@@ -636,10 +571,10 @@
           body: JSON.stringify({ key: 'turnstile_config', value: payload })
         })
           .then(function () {
-            setBadge(turnstileBadge, payload.enabled, 'Active', 'Disabled');
+            setStatusBadge(turnstileBadge, payload.enabled, 'Active', 'Disabled');
             showSaveToast(payload.enabled ? 'Cloudflare Turnstile Captcha turned ON!' : 'Cloudflare Turnstile Captcha turned OFF.');
           })
-          .catch(function (err) { showSaveToast(err.message); });
+          .catch(function (err) { showSaveToast(err.message, true); });
       });
     }
 
@@ -653,22 +588,22 @@
           body: JSON.stringify({ key: 'turnstile_config', value: payload })
         })
           .then(function () {
-            setBadge(turnstileBadge, payload.enabled, 'Active', 'Disabled');
+            setStatusBadge(turnstileBadge, payload.enabled, 'Active', 'Disabled');
             showSaveToast('Turnstile settings saved to D1!');
           })
-          .catch(function (err) { showSaveToast(err.message); });
+          .catch(function (err) { showSaveToast(err.message, true); });
       });
     }
 
     if (turnstileVerifyBtn) {
       turnstileVerifyBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        refreshSettingsFromApi().then(function (data) {
+        refreshAllSettings().then(function (data) {
           var sec = (data && data.secrets) || {};
           if (sec.turnstileSecretConfigured && sec.turnstileSitekeyConfigured) {
             showSaveToast('Cloudflare Turnstile Worker Variables verified!');
           } else {
-            showSaveToast('Turnstile Worker Variable/Secret is missing.');
+            showSaveToast('Turnstile Worker Variable/Secret is missing.', true);
           }
         });
       });
@@ -684,10 +619,10 @@
           body: JSON.stringify({ key: 'email_config', value: payload })
         })
           .then(function () {
-            setBadge(resendBadge, payload.enabled, 'Connected', 'Disabled');
+            setStatusBadge(resendBadge, payload.enabled, 'Connected', 'Disabled');
             showSaveToast('Resend email settings saved to D1!');
           })
-          .catch(function (err) { showSaveToast(err.message); });
+          .catch(function (err) { showSaveToast(err.message, true); });
       });
     }
 
@@ -702,12 +637,10 @@
         body: JSON.stringify({ to: to })
       })
         .then(function () {
-          setBadge(resendBadge, true, 'Connected', 'Not Connected');
+          setStatusBadge(resendBadge, true, 'Connected', 'Disabled');
           showSaveToast('Test email sent via Resend to ' + to + '!');
         })
-        .catch(function (err) {
-          showSaveToast(err.message || 'Resend test failed.');
-        })
+        .catch(function (err) { showSaveToast(err.message || 'Resend test failed.', true); })
         .finally(function () {
           btnEl.disabled = false;
           btnEl.innerHTML = orig;
@@ -717,9 +650,288 @@
     if (resendSendTestBtn) resendSendTestBtn.addEventListener('click', function (e) { e.preventDefault(); runResendTest(this); });
     if (resendTestConnBtn) resendTestConnBtn.addEventListener('click', function (e) { e.preventDefault(); runResendTest(this); });
 
-    refreshSettingsFromApi();
+    refreshAllSettings();
+    return refreshAllSettings;
   }
 
-  initResendAndTurnstileSettings();
+  var reloadSettingsFn = initResendAndTurnstileAndHydrateAll();
 
+  // =============================================
+  // 7. GOOGLE AUTHENTICATOR (2FA) REAL D1 TOTP
+  // =============================================
+  var auth2faCard = document.getElementById('google2faCard');
+  if (auth2faCard) {
+    var auth2faToggle = document.getElementById('auth2faToggle');
+    var auth2faBadge = document.getElementById('auth2faBadge');
+    var secretDisplay = document.getElementById('authSecretKey');
+    var qrPlaceholder = document.getElementById('authQrCode');
+    var generateAuthBtn = document.getElementById('generateAuthSecret');
+    var verifyCodeInput = document.getElementById('authVerifyCodeInput');
+    var verifyAuthBtn = document.getElementById('authVerifyBtn');
+    var save2faBtn = document.getElementById('authSaveBtn');
+    var pendingTotpSecret = '';
+
+    function renderQr(otpauthUrl) {
+      if (!qrPlaceholder || !otpauthUrl) return;
+      var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(otpauthUrl);
+      qrPlaceholder.innerHTML =
+        '<img src="' + qrUrl + '" alt="2FA QR Code" style="width:180px;height:180px;border-radius:12px;border:1px solid #e5e5e5;background:#fff;padding:6px;" />' +
+        '<p style="font-size:12px;color:#71717a;margin-top:8px;">Scan with Google Authenticator</p>';
+    }
+
+    apiCall('/api/auth/2fa', { method: 'GET' })
+      .then(function (data) {
+        if (auth2faToggle) {
+          auth2faToggle.checked = Boolean(data.totpEnabled);
+          syncToggleDependent(auth2faToggle, false);
+        }
+        setStatusBadge(auth2faBadge, Boolean(data.totpEnabled), 'Active', 'Inactive');
+        if (data.hasSecret && secretDisplay) {
+          secretDisplay.textContent = 'Secret configured in D1 (Generate new to rotate)';
+        }
+      })
+      .catch(function () {});
+
+    if (generateAuthBtn) {
+      generateAuthBtn.addEventListener('click', function () {
+        apiCall('/api/auth/2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'generate' })
+        })
+          .then(function (res) {
+            pendingTotpSecret = res.secret || '';
+            if (secretDisplay) {
+              secretDisplay.textContent = pendingTotpSecret.replace(/(.{4})/g, '$1 ').trim();
+            }
+            renderQr(res.otpauthUrl);
+            showSaveToast('Authenticator secret generated! Scan QR & verify.');
+          })
+          .catch(function (err) { showSaveToast(err.message, true); });
+      });
+    }
+
+    if (verifyAuthBtn) {
+      verifyAuthBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var code = verifyCodeInput ? verifyCodeInput.value.trim() : '';
+        apiCall('/api/auth/2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify', secret: pendingTotpSecret, code: code })
+        })
+          .then(function () {
+            showSaveToast('2FA code verified! Click "Save 2FA Settings" to activate.');
+          })
+          .catch(function (err) { showSaveToast(err.message, true); });
+      });
+    }
+
+    if (save2faBtn) {
+      save2faBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var enable = Boolean(auth2faToggle && auth2faToggle.checked);
+        apiCall('/api/auth/2fa', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: enable, secret: pendingTotpSecret || undefined })
+        })
+          .then(function (res) {
+            setStatusBadge(auth2faBadge, Boolean(res.totpEnabled), 'Active', 'Inactive');
+            if (res.totpSecret && secretDisplay) {
+              secretDisplay.textContent = res.totpSecret.replace(/(.{4})/g, '$1 ').trim();
+            }
+            if (res.otpauthUrl) renderQr(res.otpauthUrl);
+            showSaveToast(res.totpEnabled ? 'Google Authenticator 2FA enabled!' : 'Google Authenticator 2FA disabled.');
+          })
+          .catch(function (err) { showSaveToast(err.message, true); });
+      });
+    }
+  }
+
+  // =============================================
+  // 8. USER MANAGEMENT (#sectionUsers -> D1 admin_users)
+  // =============================================
+  var teamTbody = document.getElementById('teamUsersTbody');
+  var createUserBtn = document.getElementById('createUserBtn');
+
+  function loadTeamUsers() {
+    if (!teamTbody) return;
+    apiCall('/api/team', { method: 'GET' })
+      .then(function (data) {
+        var items = Array.isArray(data.items) ? data.items : [];
+        var currentId = Number(data.currentAdminId || 0);
+        if (!items.length) {
+          teamTbody.innerHTML = '<tr><td colspan="6" class="text-secondary">No admin accounts found in D1.</td></tr>';
+          return;
+        }
+        teamTbody.innerHTML = items.map(function (u) {
+          var isSelf = Number(u.id) === currentId;
+          var active = u.status === 'Active';
+          return (
+            '<tr data-user-id="' + u.id + '">' +
+              '<td><strong>' + esc(u.name) + '</strong>' + (isSelf ? ' <span class="badge badge-muted">You</span>' : '') + '</td>' +
+              '<td>' + esc(u.email) + '</td>' +
+              '<td>' + esc(u.role) + (Number(u.totp_enabled) === 1 ? ' · 2FA' : '') + '</td>' +
+              '<td><span class="status-badge ' + (active ? 'connected' : 'disconnected') + '"><span class="status-dot"></span> ' + esc(u.status) + '</span></td>' +
+              '<td>' + esc(u.last_login || 'Never') + '</td>' +
+              '<td>' +
+                '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn-test btn-toolbar js-toggle-user" data-next-status="' + (active ? 'Inactive' : 'Active') + '" ' + (isSelf ? 'disabled' : '') + '>' + (active ? 'Disable' : 'Activate') + '</button>' +
+                  '<button type="button" class="btn-danger btn-toolbar js-delete-user" ' + (isSelf ? 'disabled' : '') + '><i class="fas fa-trash"></i></button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      })
+      .catch(function () {});
+  }
+
+  if (teamTbody) {
+    teamTbody.addEventListener('click', function (e) {
+      var toggleBtn = e.target.closest('.js-toggle-user');
+      var delBtn = e.target.closest('.js-delete-user');
+      var row = e.target.closest('tr[data-user-id]');
+      if (!row) return;
+      var id = Number(row.getAttribute('data-user-id'));
+
+      if (toggleBtn) {
+        apiCall('/api/team', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, status: toggleBtn.getAttribute('data-next-status') })
+        })
+          .then(function () { showSaveToast('Account status updated!'); loadTeamUsers(); })
+          .catch(function (err) { showSaveToast(err.message, true); });
+      } else if (delBtn) {
+        apiCall('/api/team?id=' + encodeURIComponent(id), { method: 'DELETE' })
+          .then(function () { showSaveToast('Account removed from D1.'); loadTeamUsers(); })
+          .catch(function (err) { showSaveToast(err.message, true); });
+      }
+    });
+    loadTeamUsers();
+  }
+
+  if (createUserBtn) {
+    createUserBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('newUserName');
+      var emailEl = document.getElementById('newUserEmail');
+      var roleEl = document.getElementById('newUserRole');
+      var name = nameEl ? nameEl.value.trim() : '';
+      var email = emailEl ? emailEl.value.trim() : '';
+      var role = roleEl ? roleEl.value : 'manager';
+
+      if (!name || !email) {
+        showSaveToast('Full Name and Email Address are required.', true);
+        return;
+      }
+
+      apiCall('/api/team', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, email: email, role: role })
+      })
+        .then(function () {
+          if (nameEl) nameEl.value = '';
+          if (emailEl) emailEl.value = '';
+          showSaveToast('Account created in Cloudflare D1!');
+          loadTeamUsers();
+        })
+        .catch(function (err) { showSaveToast(err.message, true); });
+    });
+  }
+
+  // =============================================
+  // 9. BACKUP, EXPORT CSV, CACHE CLEAR & D1 STATS
+  // =============================================
+  var dbStatsTbody = document.getElementById('dbStatsTbody');
+  var backupDownloadBtn = document.getElementById('backupDownloadBtn');
+  var backupRestoreBtn = document.getElementById('backupRestoreBtn');
+  var backupRestoreFile = document.getElementById('backupRestoreFile');
+  var backupExportCsvBtn = document.getElementById('backupExportCsvBtn');
+  var backupClearCacheBtn = document.getElementById('backupClearCacheBtn');
+
+  function loadDbStats() {
+    if (!dbStatsTbody) return;
+    apiCall('/api/settings/db-stats', { method: 'GET' })
+      .then(function (data) {
+        var rows = Array.isArray(data.tables) ? data.tables : [];
+        if (!rows.length) return;
+        var checked = data.checkedAt ? new Date(data.checkedAt).toLocaleString() : 'Live';
+        dbStatsTbody.innerHTML = rows.map(function (r) {
+          return (
+            '<tr>' +
+              '<td><code>' + esc(r.table) + '</code></td>' +
+              '<td><strong>' + Number(r.records || 0).toLocaleString() + '</strong></td>' +
+              '<td>Cloudflare D1</td>' +
+              '<td>' + esc(checked) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      })
+      .catch(function () {});
+  }
+
+  if (dbStatsTbody) loadDbStats();
+
+  if (backupDownloadBtn) {
+    backupDownloadBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.href = '/api/settings/export?format=json';
+      showSaveToast('Downloading D1 settings backup...');
+    });
+  }
+
+  if (backupExportCsvBtn) {
+    backupExportCsvBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.href = '/api/settings/export?format=csv';
+      showSaveToast('Exporting D1 providers CSV...');
+    });
+  }
+
+  if (backupRestoreBtn && backupRestoreFile) {
+    backupRestoreBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      backupRestoreFile.click();
+    });
+    backupRestoreFile.addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || '{}'));
+          var settingsObj = parsed.settings || parsed;
+          var entries = Object.keys(settingsObj);
+          if (!entries.length) throw new Error('Backup JSON contains no settings.');
+          Promise.all(entries.map(function (k) {
+            return apiCall('/api/settings', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ key: k, value: settingsObj[k] })
+            }).catch(function () { return null; });
+          })).then(function () {
+            showSaveToast('Backup settings restored to D1!');
+            reloadSettingsFn();
+            loadDbStats();
+          });
+        } catch (err) {
+          showSaveToast(err.message || 'Invalid backup JSON file.', true);
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  if (backupClearCacheBtn) {
+    backupClearCacheBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      apiCall('/api/settings/cache/clear', { method: 'POST' })
+        .then(function () { showSaveToast('Cloudflare KV cache cleared!'); })
+        .catch(function (err) { showSaveToast(err.message, true); });
+    });
+  }
 })();
