@@ -346,63 +346,61 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                     <h3>Resend Email API</h3>
                     <p>Configure Resend for transactional emails.</p>
                   </div>
-                  <span class="status-badge disconnected"><span class="status-dot"></span> Not Connected</span>
+                  <span class="status-badge connected" id="resendStatusBadge"><span class="status-dot"></span> Connected</span>
                 </div>
               </div>
               <div class="settings-card-body">
                 <div class="form-row">
                   <label class="form-label">Resend API Key
-                    <span class="form-description">Get your API key from <a href="https://resend.com" target="_blank"
+                    <span class="form-description">Stored securely in Cloudflare Worker Secret (<code>RESEND_API_KEY</code>) &bull; <a href="https://resend.com" target="_blank"
                         rel="noopener">resend.com/api-keys</a></span>
                   </label>
                   <div class="api-key-field">
-                    <input type="password" class="form-input" placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="">
+                    <input type="password" class="form-input" id="resendApiKeyInput" placeholder="Configured via Worker Secret (RESEND_API_KEY)" value="********************************" readonly>
                     <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
-                        <span>Copy</span></button>
+                      <button type="button" class="api-key-btn api-toggle-btn" title="Protected secret"><i class="fas fa-lock"></i></button>
                     </div>
                   </div>
                 </div>
                 <div class="form-grid">
                   <div class="form-row">
-                    <label class="form-label">From Email Address</label>
-                    <input type="email" class="form-input" value="noreply@archsaga.com"
+                    <label class="form-label" for="resendFromEmail">From Email Address</label>
+                    <input type="email" class="form-input" id="resendFromEmail" value="noreply@archsaga.com"
                       placeholder="noreply@yourdomain.com">
                   </div>
                   <div class="form-row">
-                    <label class="form-label">From Name</label>
-                    <input type="text" class="form-input" value="ArchSaga" placeholder="Your brand name">
+                    <label class="form-label" for="resendFromName">From Name</label>
+                    <input type="text" class="form-input" id="resendFromName" value="ArchSaga" placeholder="Your brand name">
                   </div>
                 </div>
                 <div class="form-row">
-                  <label class="form-label">Reply-To Email</label>
-                  <input type="email" class="form-input" value="support@archsaga.com"
+                  <label class="form-label" for="resendReplyTo">Reply-To Email</label>
+                  <input type="email" class="form-input" id="resendReplyTo" value="support@archsaga.com"
                     placeholder="support@yourdomain.com">
                 </div>
                 <hr class="section-divider">
                 <div class="form-row">
-                  <label class="form-label">Email Template</label>
-                  <select class="form-select">
+                  <label class="form-label" for="resendTemplate">Email Template</label>
+                  <select class="form-select" id="resendTemplate">
                     <option value="default">Default Template</option>
                     <option value="minimal">Minimal</option>
                     <option value="branded">Branded (with Logo)</option>
                   </select>
                 </div>
                 <div class="form-row">
-                  <label class="form-label">Test Email Address
+                  <label class="form-label" for="resendTestEmailInput">Test Email Address
                     <span class="form-description">Send a test email to verify your configuration.</span>
                   </label>
                   <div style="display:flex;gap:10px;">
-                    <input type="email" class="form-input" placeholder="test@example.com" style="flex:1;">
-                    <button class="btn-test"><i class="fas fa-paper-plane" style="margin-right:6px;"></i> Send
+                    <input type="email" class="form-input" id="resendTestEmailInput" placeholder="info@archsaga.com" style="flex:1;">
+                    <button type="button" class="btn-test" id="resendSendTestBtn" data-api-managed="true"><i class="fas fa-paper-plane" style="margin-right:6px;"></i> Send
                       Test</button>
                   </div>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-test">Test Connection</button>
-                <button class="btn-save">Save Email Settings</button>
+                <button type="button" class="btn-test" id="resendTestConnBtn" data-api-managed="true">Test Connection</button>
+                <button type="button" class="btn-save" id="resendSaveBtn" data-api-managed="true">Save Email Settings</button>
               </div>
             </div>
 
@@ -575,13 +573,13 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                     <h3>CloudFlare Turnstile Captcha</h3>
                     <p>Protect forms from spam and bots using CloudFlare Turnstile.</p>
                   </div>
-                  <span class="status-badge disconnected"><span class="status-dot"></span> Not Active</span>
+                  <span class="status-badge connected" id="turnstileStatusBadge"><span class="status-dot"></span> Active</span>
                 </div>
               </div>
               <div class="settings-card-body">
                 <div class="form-row">
                   <label class="toggle-switch">
-                    <input type="checkbox" class="toggle-input">
+                    <input type="checkbox" class="toggle-input" id="turnstileEnabledToggle" checked>
                     <span class="toggle-track"></span>
                     <div>
                       <span class="toggle-label">Enable Turnstile Captcha</span>
@@ -589,15 +587,15 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                     </div>
                   </label>
                 </div>
-                <div class="toggle-dependent" style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;">
+                <div class="toggle-dependent">
                   <hr class="section-divider">
                   <div class="form-row">
-                    <label class="form-label">Site Key
+                    <label class="form-label" for="turnstileSiteKeyInput">Site Key
                       <span class="form-description">Get from <a href="https://dash.cloudflare.com" target="_blank"
                           rel="noopener">CloudFlare Dashboard</a> → Turnstile.</span>
                     </label>
                     <div class="api-key-field">
-                      <input type="text" class="form-input" placeholder="0x4AAAAAAXXXXXXXXXXXXXXX">
+                      <input type="text" class="form-input" id="turnstileSiteKeyInput" value="0x4AAAAAAAcxywv95VLg_W8G" placeholder="0x4AAAAAAXXXXXXXXXXXXXXX">
                       <div class="api-key-actions">
                         <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
                           <span>Copy</span></button>
@@ -605,26 +603,28 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                     </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Secret Key</label>
+                    <label class="form-label" for="turnstileSecretInput">Secret Key
+                      <span class="form-description">Stored securely in Cloudflare Worker Secret (<code>TURNSTILE_SECRET</code>).</span>
+                    </label>
                     <div class="api-key-field">
-                      <input type="password" class="form-input" placeholder="0x4AAAAAAXXXXXXXXXXXXXXX">
+                      <input type="password" class="form-input" id="turnstileSecretInput" value="********************************" readonly>
                       <div class="api-key-actions">
-                        <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
+                        <button type="button" class="api-key-btn" title="Protected secret"><i class="fas fa-lock"></i></button>
                       </div>
                     </div>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Apply Captcha To</label>
-                    <div class="checkbox-group">
-                      <label class="checkbox-item"><input type="checkbox" checked> Admin Login</label>
-                      <label class="checkbox-item"><input type="checkbox" checked> Contact Form</label>
-                      <label class="checkbox-item"><input type="checkbox"> Property Inquiry</label>
-                      <label class="checkbox-item"><input type="checkbox"> Newsletter Signup</label>
+                    <div class="checkbox-group" id="turnstileTargetsGroup">
+                      <label class="checkbox-item"><input type="checkbox" value="admin_login" checked> Admin Login</label>
+                      <label class="checkbox-item"><input type="checkbox" value="contact_form" checked> Contact Form</label>
+                      <label class="checkbox-item"><input type="checkbox" value="property_inquiry"> Property Inquiry</label>
+                      <label class="checkbox-item"><input type="checkbox" value="newsletter"> Newsletter Signup</label>
                     </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Captcha Theme</label>
-                    <select class="form-select">
+                    <label class="form-label" for="turnstileThemeSelect">Captcha Theme</label>
+                    <select class="form-select" id="turnstileThemeSelect">
                       <option value="light" selected>Light</option>
                       <option value="dark">Dark</option>
                       <option value="auto">Auto (follow system)</option>
@@ -633,8 +633,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button class="btn-test">Verify Integration</button>
-                <button class="btn-save">Save Captcha</button>
+                <button type="button" class="btn-test" id="turnstileVerifyBtn" data-api-managed="true">Verify Integration</button>
+                <button type="button" class="btn-save" id="turnstileSaveBtn" data-api-managed="true">Save Captcha</button>
               </div>
             </div>
 

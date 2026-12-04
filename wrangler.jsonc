@@ -33,7 +33,9 @@
   ],
   "vars": {
     "ENVIRONMENT": "production",
-    "APP_NAME": "ArchSaga"
+    "APP_NAME": "ArchSaga",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAAcxywv95VLg_W8G",
+    "TURNSTILE_HOSTNAMES": "archsaga.com,www.archsaga.com,archsaga.info-f6c.workers.dev"
   },
   "workers_dev": true,
   "observability": {

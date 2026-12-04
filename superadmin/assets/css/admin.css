@@ -635,7 +635,18 @@ body.admin-auth-page {
 
 /* Custom Checkbox */
 .form-options {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
+}
+
+.turnstile-wrap {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+  min-height: 66px;
+}
+
+.turnstile-wrap.is-hidden {
+  display: none;
 }
 
 .custom-checkbox {

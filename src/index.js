@@ -248,28 +248,132 @@ function isPublicSuperadminPath(pathname) {
   return false;
 }
 
-async function sendEmailOtpIfConfigured(email, otp, env) {
+async function getPlatformSetting(env, key, fallback) {
+  try {
+    const row = await env.DB.prepare(
+      'SELECT value_json FROM platform_settings WHERE setting_key = ?'
+    ).bind(key).first();
+    if (row && row.value_json) {
+      return { ...fallback, ...JSON.parse(row.value_json) };
+    }
+  } catch {
+    // Fall back cleanly if table or JSON is unavailable
+  }
+  return fallback;
+}
+
+async function verifyTurnstileToken(token, request, env, expectedAction) {
+  const secret = env.TURNSTILE_SECRET;
+  const isLocal = (env.ENVIRONMENT || 'local') === 'local';
+  const defaultLocalHosts = isLocal ? 'localhost,127.0.0.1' : '';
+  const expectedHostnames = new Set(
+    String(env.TURNSTILE_HOSTNAMES || defaultLocalHosts)
+      .split(',')
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  if (!secret) {
+    if (isLocal) {
+      return { ok: true, bypassedLocal: true };
+    }
+    return { ok: false, error: 'Turnstile secret is not configured.' };
+  }
+
+  if (typeof token !== 'string' || token.length === 0 || token.length > 2048 || expectedHostnames.size === 0) {
+    return { ok: false, error: 'Security verification failed. Please complete the Cloudflare Turnstile check.' };
+  }
+
+  const clientIp = request.headers.get('CF-Connecting-IP') || '';
+  const form = new URLSearchParams({
+    secret,
+    response: token
+  });
+  if (clientIp) form.set('remoteip', clientIp);
+
+  let result;
+  try {
+    const resp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10000),
+      body: form
+    });
+    if (!resp.ok) {
+      return { ok: false, error: `Turnstile verification upstream error (${resp.status}).` };
+    }
+    result = await resp.json();
+  } catch {
+    return { ok: false, error: 'Could not verify Cloudflare Turnstile challenge.' };
+  }
+
+  const returnedHost = String(result?.hostname || '').trim().toLowerCase();
+  if (
+    !result ||
+    result.success !== true ||
+    result.action !== expectedAction ||
+    !expectedHostnames.has(returnedHost)
+  ) {
+    return { ok: false, error: 'Turnstile check rejected or expired. Please try again.' };
+  }
+
+  return { ok: true, hostname: returnedHost };
+}
+
+async function sendEmailViaResend({ to, subject, html }, env) {
   const apiKey = env.RESEND_API_KEY;
   if (!apiKey || apiKey === 're_local_placeholder') {
     return { sentViaResend: false };
   }
+
+  const emailCfg = await getPlatformSetting(env, 'email_config', {
+    enabled: true,
+    fromEmail: 'noreply@archsaga.com',
+    fromName: 'ArchSaga',
+    replyTo: 'support@archsaga.com'
+  });
+
+  if (emailCfg.enabled === false) {
+    throw new Error('Resend Email delivery is disabled in Superadmin Settings.');
+  }
+
+  const fromName = String(emailCfg.fromName || 'ArchSaga').trim();
+  const fromEmail = String(env.RESEND_FROM_EMAIL || emailCfg.fromEmail || 'noreply@archsaga.com').trim();
+  const body = {
+    from: `${fromName} <${fromEmail}>`,
+    to: [to],
+    subject,
+    html
+  };
+  if (emailCfg.replyTo) {
+    body.reply_to = String(emailCfg.replyTo).trim();
+  }
+
   const resp = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      from: env.RESEND_FROM_EMAIL || 'ArchSaga Admin <noreply@archsaga.com>',
-      to: [email],
-      subject: `ArchSaga Superadmin Verification OTP: ${otp}`,
-      html: `<p>Your 6-digit ArchSaga Superadmin login code is <strong>${otp}</strong>. It expires in 5 minutes.</p>`
-    })
+    body: JSON.stringify(body)
   });
+
+  const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
-    throw new Error('Failed to send OTP email.');
+    throw new Error(data?.message || data?.error || `Failed to send email via Resend (${resp.status}).`);
   }
-  return { sentViaResend: true };
+  return { sentViaResend: true, id: data?.id || '' };
+}
+
+async function sendEmailOtpIfConfigured(email, otp, env) {
+  return await sendEmailViaResend(
+    {
+      to: email,
+      subject: `ArchSaga Superadmin Verification OTP: ${otp}`,
+      html: `<div style="font-family:Inter,Arial,sans-serif;padding:24px;color:#111;"><h2 style="margin:0 0 12px;">ArchSaga Superadmin Verification</h2><p style="margin:0 0 16px;">Your 6-digit login OTP code is:</p><div style="font-size:28px;font-weight:800;letter-spacing:6px;padding:14px 20px;background:#f4f5f7;border-radius:10px;display:inline-block;">${otp}</div><p style="margin:16px 0 0;color:#666;font-size:13px;">This code expires in 5 minutes. Do not share it with anyone.</p></div>`
+    },
+    env
+  );
 }
 
 async function logAudit(env, actor, action, targetType, targetId, meta = {}) {
@@ -284,6 +388,25 @@ async function logAudit(env, actor, action, targetType, targetId, meta = {}) {
 
 async function handleAuth(request, url, env) {
   const path = url.pathname;
+
+  if (path === '/api/auth/config' && request.method === 'GET') {
+    const turnstileCfg = await getPlatformSetting(env, 'turnstile_config', {
+      enabled: true,
+      sitekey: env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G',
+      theme: 'light',
+      targets: ['admin_login', 'contact_form']
+    });
+    const emailCfg = await getPlatformSetting(env, 'email_config', { enabled: true });
+    const hasTurnstileSecret = Boolean(env.TURNSTILE_SECRET) || (env.ENVIRONMENT || 'local') === 'local';
+    const sitekey = String(turnstileCfg.sitekey || env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G').trim();
+    const targets = Array.isArray(turnstileCfg.targets) ? turnstileCfg.targets : ['admin_login'];
+    return jsonResponse({
+      turnstileEnabled: Boolean(turnstileCfg.enabled && hasTurnstileSecret && sitekey && targets.includes('admin_login')),
+      sitekey,
+      theme: turnstileCfg.theme || 'light',
+      resendConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_API_KEY !== 're_local_placeholder' && emailCfg.enabled !== false)
+    });
+  }
 
   if (path === '/api/auth/session' && request.method === 'GET') {
     const auth = await getAuthenticatedSession(request, env);
@@ -305,6 +428,18 @@ async function handleAuth(request, url, env) {
     const body = await readJsonBody(request);
     const email = String(body?.email || '').trim().toLowerCase();
     const rememberMe = Boolean(body?.rememberMe);
+
+    const turnstileCfg = await getPlatformSetting(env, 'turnstile_config', {
+      enabled: true,
+      targets: ['admin_login', 'contact_form']
+    });
+    const targets = Array.isArray(turnstileCfg.targets) ? turnstileCfg.targets : ['admin_login'];
+    if (turnstileCfg.enabled && targets.includes('admin_login')) {
+      const verification = await verifyTurnstileToken(body?.turnstileToken, request, env, 'admin_login');
+      if (!verification.ok) {
+        return jsonResponse({ error: verification.error }, 403);
+      }
+    }
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
@@ -1180,6 +1315,95 @@ async function handleMedia(request, url, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+async function handleSettings(request, url, env, auth) {
+  if (url.pathname === '/api/settings/test-email' && request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const to = String(body?.to || auth.session?.email || '').trim();
+    if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      return jsonResponse({ error: 'Valid recipient email address is required.' }, 400);
+    }
+    const res = await sendEmailViaResend(
+      {
+        to,
+        subject: 'ArchSaga Resend Connection Test',
+        html: '<p>Your <strong>Resend Email API</strong> integration on ArchSaga Cloudflare Workers is connected and working.</p>'
+      },
+      env
+    );
+    if (!res.sentViaResend) {
+      return jsonResponse({ error: 'RESEND_API_KEY secret is not set on this environment.' }, 400);
+    }
+    await logAudit(env, auth.session.email, 'TEST_RESEND_EMAIL', 'settings', to);
+    return jsonResponse({ ok: true, id: res.id, to });
+  }
+
+  if (request.method === 'GET') {
+    const [emailConfig, turnstileConfig, slaPolicy, notificationPrefs] = await Promise.all([
+      getPlatformSetting(env, 'email_config', {
+        enabled: true,
+        fromEmail: 'noreply@archsaga.com',
+        fromName: 'ArchSaga',
+        replyTo: 'support@archsaga.com',
+        template: 'default'
+      }),
+      getPlatformSetting(env, 'turnstile_config', {
+        enabled: true,
+        sitekey: env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G',
+        theme: 'light',
+        targets: ['admin_login', 'contact_form']
+      }),
+      getPlatformSetting(env, 'sla_policy', {}),
+      getPlatformSetting(env, 'notification_prefs', {})
+    ]);
+
+    return jsonResponse({
+      settings: {
+        email_config: emailConfig,
+        turnstile_config: turnstileConfig,
+        sla_policy: slaPolicy,
+        notification_prefs: notificationPrefs
+      },
+      secrets: {
+        resendConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_API_KEY !== 're_local_placeholder'),
+        turnstileSecretConfigured: Boolean(env.TURNSTILE_SECRET),
+        turnstileSitekey: String(turnstileConfig.sitekey || env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G')
+      }
+    });
+  }
+
+  if (request.method === 'PUT' || request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    const key = String(body?.key || '').trim();
+    const allowedKeys = ['email_config', 'turnstile_config', 'sla_policy', 'notification_prefs'];
+    if (!allowedKeys.includes(key) || !body?.value || typeof body.value !== 'object') {
+      return jsonResponse({ error: 'Valid setting key and object value are required.' }, 400);
+    }
+
+    const sanitizedValue = { ...body.value };
+    if (key === 'turnstile_config') {
+      delete sanitizedValue.secret;
+      delete sanitizedValue.secretKey;
+      sanitizedValue.sitekey = String(sanitizedValue.sitekey || env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G').trim();
+      sanitizedValue.enabled = Boolean(sanitizedValue.enabled);
+    }
+    if (key === 'email_config') {
+      delete sanitizedValue.apiKey;
+      sanitizedValue.enabled = sanitizedValue.enabled !== false;
+    }
+
+    await env.DB.prepare(
+      `INSERT INTO platform_settings (setting_key, value_json, updated_at)
+       VALUES (?, ?, datetime('now'))
+       ON CONFLICT(setting_key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
+    ).bind(key, JSON.stringify(sanitizedValue)).run();
+
+    await logAudit(env, auth.session.email, 'UPDATE_SETTING', 'platform_settings', key);
+    return jsonResponse({ ok: true, key, value: sanitizedValue });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
 async function handleKvState(request, url, env) {
   const key = url.searchParams.get('key');
   if (request.method === 'GET') {
@@ -1250,6 +1474,9 @@ export default {
         if (url.pathname === '/api/notifications') return await handleNotifications(request, env);
         if (url.pathname === '/api/media' || url.pathname.startsWith('/api/media/')) return await handleMedia(request, url, env);
         if (url.pathname === '/api/kv/state') return await handleKvState(request, url, env);
+        if (url.pathname === '/api/settings' || url.pathname === '/api/settings/test-email') {
+          return await handleSettings(request, url, env, auth);
+        }
 
         return jsonResponse({ error: 'API route not found.' }, 404);
       } catch (err) {

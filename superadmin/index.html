@@ -24,6 +24,9 @@
 
   <!-- Admin Stylesheet -->
   <link rel="stylesheet" href="assets/css/admin.css">
+
+  <!-- Cloudflare Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 
 <body class="admin-auth-page">
@@ -81,6 +84,8 @@
                 <span class="checkbox-label">Keep me signed in for 30 days</span>
               </label>
             </div>
+
+            <div id="loginTurnstileContainer" class="turnstile-wrap is-hidden"></div>
 
             <button type="submit" class="btn-primary-admin" id="loginBtn">
               <span class="btn-text">Continue</span>

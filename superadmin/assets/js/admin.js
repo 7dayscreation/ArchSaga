@@ -36,6 +36,54 @@
   var currentMethod = 'otp';
   var resendInterval = null;
   var toastContainer = null;
+  var turnstileContainer = document.getElementById('loginTurnstileContainer');
+  var turnstileEnabled = false;
+  var turnstileToken = '';
+  var turnstileWidgetId = null;
+
+  function resetTurnstileWidget() {
+    turnstileToken = '';
+    if (window.turnstile && turnstileWidgetId !== null) {
+      try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+    }
+  }
+
+  function initLoginTurnstile() {
+    if (!turnstileContainer) return;
+    fetch('/api/auth/config', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || !cfg.turnstileEnabled || !cfg.sitekey) {
+          turnstileEnabled = false;
+          turnstileContainer.classList.add('is-hidden');
+          return;
+        }
+        turnstileEnabled = true;
+        turnstileContainer.classList.remove('is-hidden');
+
+        var attempts = 0;
+        function tryRender() {
+          if (window.turnstile && typeof window.turnstile.render === 'function') {
+            if (turnstileWidgetId !== null) return;
+            turnstileWidgetId = window.turnstile.render('#loginTurnstileContainer', {
+              sitekey: cfg.sitekey,
+              action: 'admin_login',
+              theme: cfg.theme || 'light',
+              callback: function (tok) { turnstileToken = tok || ''; },
+              'expired-callback': function () { turnstileToken = ''; },
+              'error-callback': function () { turnstileToken = ''; }
+            });
+            return;
+          }
+          attempts += 1;
+          if (attempts < 40) setTimeout(tryRender, 150);
+        }
+        tryRender();
+      })
+      .catch(function () {});
+  }
+
+  initLoginTurnstile();
 
   function getPostLoginTarget() {
     var params = new URLSearchParams(window.location.search);
@@ -189,6 +237,11 @@
         return;
       }
 
+      if (turnstileEnabled && !turnstileToken) {
+        showToast('Please complete the Cloudflare Turnstile verification.', 'error');
+        return;
+      }
+
       loginBtn.classList.add('loading');
 
       try {
@@ -196,15 +249,22 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
-          body: JSON.stringify({ email: email, rememberMe: rememberMe })
+          body: JSON.stringify({
+            email: email,
+            rememberMe: rememberMe,
+            turnstileToken: turnstileToken
+          })
         });
         var data = await res.json();
 
         if (!res.ok) {
+          resetTurnstileWidget();
           setInputError(emailInput, data.error || 'Email is not authorized.');
           showToast(data.error || 'Email is not authorized.', 'error');
           return;
         }
+
+        resetTurnstileWidget();
 
         challengeToken = data.challengeToken;
         configureVerifyUI(data.method, data.maskedEmail || email);

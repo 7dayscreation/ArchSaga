@@ -298,6 +298,9 @@
 
   // Test Connection buttons
   document.querySelectorAll('.btn-test').forEach(function (btn) {
+    if (btn.hasAttribute('data-api-managed') || btn.closest('#sectionEmail, #sectionSecurity')) {
+      return;
+    }
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       var self = this;
@@ -514,5 +517,194 @@
       setTimeout(syncTriggerLabel, 50);
     });
   }
+
+  // =============================================
+  // RESEND EMAIL & CLOUDFLARE TURNSTILE API SETTINGS
+  // =============================================
+  function initResendAndTurnstileSettings() {
+    var resendBadge = document.getElementById('resendStatusBadge');
+    var turnstileBadge = document.getElementById('turnstileStatusBadge');
+    var turnstileToggle = document.getElementById('turnstileEnabledToggle');
+    var turnstileSiteKey = document.getElementById('turnstileSiteKeyInput');
+    var turnstileTheme = document.getElementById('turnstileThemeSelect');
+    var turnstileTargetsGroup = document.getElementById('turnstileTargetsGroup');
+    var turnstileSaveBtn = document.getElementById('turnstileSaveBtn');
+    var turnstileVerifyBtn = document.getElementById('turnstileVerifyBtn');
+
+    var resendFromEmail = document.getElementById('resendFromEmail');
+    var resendFromName = document.getElementById('resendFromName');
+    var resendReplyTo = document.getElementById('resendReplyTo');
+    var resendTemplate = document.getElementById('resendTemplate');
+    var resendTestEmail = document.getElementById('resendTestEmailInput');
+    var resendSendTestBtn = document.getElementById('resendSendTestBtn');
+    var resendTestConnBtn = document.getElementById('resendTestConnBtn');
+    var resendSaveBtn = document.getElementById('resendSaveBtn');
+
+    if (!resendBadge && !turnstileBadge) return;
+
+    function apiCall(url, opts) {
+      return fetch(url, Object.assign({ credentials: 'same-origin' }, opts || {}))
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ')'));
+            return d;
+          });
+        });
+    }
+
+    function setBadge(el, active, activeText, inactiveText) {
+      if (!el) return;
+      el.className = 'status-badge ' + (active ? 'connected' : 'disconnected');
+      el.innerHTML = '<span class="status-dot"></span> ' + (active ? activeText : inactiveText);
+    }
+
+    function collectTurnstilePayload() {
+      var targets = [];
+      if (turnstileTargetsGroup) {
+        turnstileTargetsGroup.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+          if (cb.checked && cb.value) targets.push(cb.value);
+        });
+      }
+      return {
+        enabled: Boolean(turnstileToggle && turnstileToggle.checked),
+        sitekey: turnstileSiteKey ? turnstileSiteKey.value.trim() : '0x4AAAAAAAcxywv95VLg_W8G',
+        theme: turnstileTheme ? turnstileTheme.value : 'light',
+        targets: targets
+      };
+    }
+
+    function collectEmailPayload() {
+      return {
+        enabled: true,
+        fromEmail: resendFromEmail ? resendFromEmail.value.trim() : 'noreply@archsaga.com',
+        fromName: resendFromName ? resendFromName.value.trim() : 'ArchSaga',
+        replyTo: resendReplyTo ? resendReplyTo.value.trim() : 'support@archsaga.com',
+        template: resendTemplate ? resendTemplate.value : 'default'
+      };
+    }
+
+    function refreshSettingsFromApi() {
+      return apiCall('/api/settings', { method: 'GET' })
+        .then(function (data) {
+          var s = data.settings || {};
+          var sec = data.secrets || {};
+          var emailCfg = s.email_config || {};
+          var tsCfg = s.turnstile_config || {};
+
+          if (resendFromEmail && emailCfg.fromEmail) resendFromEmail.value = emailCfg.fromEmail;
+          if (resendFromName && emailCfg.fromName) resendFromName.value = emailCfg.fromName;
+          if (resendReplyTo && emailCfg.replyTo) resendReplyTo.value = emailCfg.replyTo;
+          if (resendTemplate && emailCfg.template) resendTemplate.value = emailCfg.template;
+          setBadge(resendBadge, Boolean(sec.resendConfigured && emailCfg.enabled !== false), 'Connected', 'Not Connected');
+
+          if (turnstileSiteKey && (tsCfg.sitekey || sec.turnstileSitekey)) {
+            turnstileSiteKey.value = tsCfg.sitekey || sec.turnstileSitekey;
+          }
+          if (turnstileTheme && tsCfg.theme) turnstileTheme.value = tsCfg.theme;
+          if (turnstileToggle) turnstileToggle.checked = tsCfg.enabled !== false;
+          if (turnstileTargetsGroup && Array.isArray(tsCfg.targets)) {
+            turnstileTargetsGroup.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+              cb.checked = tsCfg.targets.indexOf(cb.value) !== -1;
+            });
+          }
+          var tsActive = Boolean((tsCfg.enabled !== false) && sec.turnstileSecretConfigured);
+          setBadge(turnstileBadge, tsActive, 'Active', tsCfg.enabled === false ? 'Disabled' : 'Missing Secret');
+          return data;
+        })
+        .catch(function () {});
+    }
+
+    if (turnstileToggle) {
+      turnstileToggle.addEventListener('change', function () {
+        var payload = collectTurnstilePayload();
+        apiCall('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'turnstile_config', value: payload })
+        })
+          .then(function () {
+            setBadge(turnstileBadge, payload.enabled, 'Active', 'Disabled');
+            showSaveToast(payload.enabled ? 'Cloudflare Turnstile Captcha turned ON!' : 'Cloudflare Turnstile Captcha turned OFF.');
+          })
+          .catch(function (err) { showSaveToast(err.message); });
+      });
+    }
+
+    if (turnstileSaveBtn) {
+      turnstileSaveBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var payload = collectTurnstilePayload();
+        apiCall('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'turnstile_config', value: payload })
+        })
+          .then(function () {
+            setBadge(turnstileBadge, payload.enabled, 'Active', 'Disabled');
+            showSaveToast('Turnstile settings saved to D1!');
+          })
+          .catch(function (err) { showSaveToast(err.message); });
+      });
+    }
+
+    if (turnstileVerifyBtn) {
+      turnstileVerifyBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        refreshSettingsFromApi().then(function (data) {
+          var sec = (data && data.secrets) || {};
+          if (sec.turnstileSecretConfigured) {
+            showSaveToast('Turnstile Secret & Site Key verified!');
+          } else {
+            showSaveToast('TURNSTILE_SECRET is missing on Worker.');
+          }
+        });
+      });
+    }
+
+    if (resendSaveBtn) {
+      resendSaveBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        apiCall('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'email_config', value: collectEmailPayload() })
+        })
+          .then(function () {
+            showSaveToast('Resend email settings saved to D1!');
+          })
+          .catch(function (err) { showSaveToast(err.message); });
+      });
+    }
+
+    function runResendTest(btnEl) {
+      var to = resendTestEmail && resendTestEmail.value.trim() ? resendTestEmail.value.trim() : 'info@archsaga.com';
+      var orig = btnEl.innerHTML;
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="margin-right:6px;"></i> Testing...';
+      apiCall('/api/settings/test-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: to })
+      })
+        .then(function () {
+          setBadge(resendBadge, true, 'Connected', 'Not Connected');
+          showSaveToast('Test email sent via Resend to ' + to + '!');
+        })
+        .catch(function (err) {
+          showSaveToast(err.message || 'Resend test failed.');
+        })
+        .finally(function () {
+          btnEl.disabled = false;
+          btnEl.innerHTML = orig;
+        });
+    }
+
+    if (resendSendTestBtn) resendSendTestBtn.addEventListener('click', function (e) { e.preventDefault(); runResendTest(this); });
+    if (resendTestConnBtn) resendTestConnBtn.addEventListener('click', function (e) { e.preventDefault(); runResendTest(this); });
+
+    refreshSettingsFromApi();
+  }
+
+  initResendAndTurnstileSettings();
 
 })();
