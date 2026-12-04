@@ -918,10 +918,58 @@ body.coming-soon-page {
 .coming-soon-brand {
   width: 100%;
   flex-shrink: 0;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  gap: 16px;
   margin-bottom: 50px;
+}
+
+.coming-soon-brand-spacer {
+  min-width: 0;
+}
+
+.coming-soon-brand-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.coming-soon-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid #09090B;
+  background: #09090B;
+  color: #FFFFFF;
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(9, 9, 11, 0.14);
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.coming-soon-submit-btn:hover {
+  background: #27272A;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(9, 9, 11, 0.18);
+}
+
+.coming-soon-submit-btn:focus-visible {
+  outline: 2px solid #0D9488;
+  outline-offset: 2px;
+}
+
+.submit-btn-plus {
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 700;
+  color: #2DD4BF;
 }
 
 .coming-soon-logo {
@@ -1138,5 +1186,567 @@ body.coming-soon-page {
   .footer-meta-links {
     justify-content: center;
     flex-wrap: wrap;
+  }
+
+  .coming-soon-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .coming-soon-brand-spacer {
+    display: none;
+  }
+
+  .coming-soon-logo {
+    width: 142px;
+  }
+
+  .coming-soon-submit-btn {
+    padding: 8px 13px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+}
+
+/* ==========================================================================
+   COMING SOON LEGAL LINKS, SUBMIT STUDIO MODAL & LEGAL PAGES (DPDP 2023)
+   ========================================================================== */
+.footer-legal-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.footer-legal-link:hover {
+  color: #09090B;
+  text-decoration: underline;
+}
+
+.btn-sm {
+  padding: 8px 15px;
+  font-size: 13px;
+}
+
+.studio-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(9, 9, 11, 0.52);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.studio-modal-backdrop.is-hidden {
+  display: none;
+}
+
+.studio-modal-card {
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 1px solid rgba(9, 9, 11, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 28px 64px rgba(9, 9, 11, 0.24);
+  padding: 26px 28px;
+  text-align: left;
+}
+
+.studio-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E4E4E7;
+  margin-bottom: 18px;
+}
+
+.studio-modal-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0D9488;
+  margin-bottom: 4px;
+}
+
+.studio-modal-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #09090B;
+}
+
+.studio-modal-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #52525B;
+}
+
+.studio-modal-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid #E4E4E7;
+  background: #FAFAFA;
+  color: #09090B;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.studio-modal-close:hover {
+  background: #F4F4F5;
+}
+
+.studio-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.studio-form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.studio-form-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.studio-form-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-field label,
+.studio-group-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #18181B;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.req-star {
+  color: #DC2626;
+}
+
+.studio-field-hint {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #71717A;
+}
+
+.studio-field input[type="text"],
+.studio-field input[type="email"],
+.studio-field input[type="tel"],
+.studio-field input[type="url"],
+.studio-field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #D4D4D8;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #09090B;
+  font-family: inherit;
+  font-size: 13.5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.studio-field input:focus,
+.studio-field select:focus {
+  outline: none;
+  border-color: #09090B;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+.studio-req-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(13, 148, 136, 0.12);
+  color: #0F766E;
+}
+
+.studio-req-badge.is-optional {
+  background: #F4F4F5;
+  color: #52525B;
+}
+
+.studio-help-text {
+  margin: 0;
+  font-size: 11.5px;
+  color: #71717A;
+}
+
+.studio-service-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.service-pill-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #D4D4D8;
+  background: #FAFAFA;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #27272A;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.service-pill-option input {
+  accent-color: #09090B;
+  margin: 0;
+}
+
+.service-pill-option:has(input:checked) {
+  border-color: #09090B;
+  background: #F4F4F5;
+  color: #09090B;
+  font-weight: 600;
+}
+
+.studio-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px dashed #D4D4D8;
+  border-radius: 10px;
+  background: #FAFAFA;
+}
+
+.studio-upload-box input[type="file"] {
+  font-size: 12px;
+  color: #27272A;
+  max-width: 100%;
+}
+
+.studio-upload-status {
+  font-size: 11.5px;
+  color: #71717A;
+}
+
+.studio-upload-status.is-uploading {
+  color: #0F766E;
+  font-weight: 600;
+}
+
+.studio-upload-status.is-uploaded {
+  color: #15803D;
+  font-weight: 600;
+}
+
+.studio-upload-status.is-error {
+  color: #B91C1C;
+  font-weight: 600;
+}
+
+.studio-turnstile-section {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+.studio-turnstile-section.is-hidden {
+  display: none;
+}
+
+.dpdp-consent-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #E4E4E7;
+  background: #FAFAFA;
+}
+
+.dpdp-consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #27272A;
+  cursor: pointer;
+}
+
+.dpdp-consent-label input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #09090B;
+}
+
+.dpdp-consent-label a {
+  color: #09090B;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.studio-form-alert {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.studio-form-alert.is-hidden {
+  display: none;
+}
+
+.studio-form-alert.is-error {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+}
+
+.studio-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.studio-submit-success {
+  text-align: center;
+  padding: 20px 10px 8px;
+}
+
+.studio-submit-success.is-hidden {
+  display: none;
+}
+
+.studio-success-badge {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.14);
+  color: #0F766E;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-submit-success h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #09090B;
+}
+
+.studio-success-ref {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  font-size: 12.5px;
+  color: #18181B;
+}
+
+.studio-success-note {
+  margin: 0 auto 20px;
+  max-width: 520px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #52525B;
+}
+
+.studio-submit-success .studio-modal-actions {
+  justify-content: center;
+}
+
+/* Legal Pages (Privacy Policy & Terms & Conditions) */
+.legal-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #FAFAFA;
+  color: #09090B;
+}
+
+.legal-header {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #E4E4E7;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.legal-header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.legal-brand-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.legal-logo {
+  width: 140px;
+  height: auto;
+  display: block;
+}
+
+.legal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.legal-main {
+  flex: 1 0 auto;
+  padding: 36px 20px 56px;
+}
+
+.legal-card {
+  max-width: 840px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1px solid #E4E4E7;
+  border-radius: 20px;
+  padding: 36px 40px;
+  box-shadow: 0 12px 34px rgba(9, 9, 11, 0.05);
+}
+
+.legal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  font-size: 12px;
+  font-weight: 600;
+  color: #27272A;
+  margin-bottom: 14px;
+}
+
+.eyebrow-dot {
+  color: #0D9488;
+  font-size: 10px;
+}
+
+.legal-title {
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #09090B;
+}
+
+.legal-meta {
+  margin: 0 0 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #E4E4E7;
+  font-size: 13px;
+  color: #71717A;
+}
+
+.legal-section {
+  margin-bottom: 24px;
+}
+
+.legal-section h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #09090B;
+}
+
+.legal-section p,
+.legal-section li {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3F3F46;
+}
+
+.legal-section ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-contact-box {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #FAFAFA;
+  border: 1px solid #E4E4E7;
+}
+
+.legal-contact-box p {
+  margin: 4px 0;
+}
+
+.legal-contact-box a {
+  color: #09090B;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .studio-modal-card {
+    padding: 20px 18px;
+  }
+
+  .studio-form-grid-2,
+  .studio-form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .legal-card {
+    padding: 24px 20px;
+  }
+
+  .legal-title {
+    font-size: 25px;
   }
 }

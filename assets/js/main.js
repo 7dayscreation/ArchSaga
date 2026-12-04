@@ -1040,6 +1040,422 @@
     }
   }
 
+  // 8. Public Submit Your Studio Modal (DPDP Act 2023 + Turnstile + R2)
+  function initSubmitStudioModal() {
+    var modal = document.getElementById('submitStudioModal');
+    var openBtn = document.getElementById('openSubmitStudioBtn');
+    var closeBtn = document.getElementById('closeSubmitStudioBtn');
+    var cancelBtn = document.getElementById('cancelSubmitStudioBtn');
+    var doneBtn = document.getElementById('doneSubmitStudioBtn');
+    var resetBtn = document.getElementById('resetSubmitStudioBtn');
+    var form = document.getElementById('submitStudioForm');
+    var successBox = document.getElementById('submitStudioSuccess');
+    var alertBox = document.getElementById('studioFormAlert');
+    var countrySelect = document.getElementById('studioCountrySelect');
+    var licenseLabel = document.getElementById('studioLicenseLabel');
+    var licenseReqBadge = document.getElementById('studioLicenseReqBadge');
+    var licenseInput = document.getElementById('studioLicenseInput');
+    var licenseHint = document.getElementById('studioLicenseHint');
+    var feeCurrencyHint = document.getElementById('studioFeeCurrencyHint');
+    var feeInput = document.getElementById('studioFeeInput');
+    var bannerFileInput = document.getElementById('studioBannerFile');
+    var bannerStatus = document.getElementById('studioBannerStatus');
+    var licenseFileInput = document.getElementById('studioLicenseFile');
+    var licenseFileStatus = document.getElementById('studioLicenseFileStatus');
+    var turnstileSection = document.getElementById('studioTurnstileSection');
+    var turnstileWrap = document.getElementById('studioTurnstileWrap');
+    var submitBtn = document.getElementById('submitStudioBtn');
+    var dpdpCheckbox = document.getElementById('dpdpConsentCheckbox');
+    var successRef = document.getElementById('studioSuccessRef');
+    var successVersion = document.getElementById('studioSuccessVersion');
+
+    if (!modal || !form) return;
+
+    var countryRulesMap = {};
+    var rulesLoaded = false;
+    var rulesLoadingPromise = null;
+    var turnstileConfig = { enabled: false, sitekey: '', theme: 'light' };
+    var turnstileWidgetId = null;
+    var turnstileToken = '';
+    var uploadedBannerKey = '';
+    var uploadedLicenseKey = '';
+    var uploadInFlight = false;
+
+    function showFormAlert(message) {
+      if (!alertBox) return;
+      if (!message) {
+        alertBox.textContent = '';
+        alertBox.className = 'studio-form-alert is-hidden';
+        return;
+      }
+      alertBox.textContent = message;
+      alertBox.className = 'studio-form-alert is-error';
+    }
+
+    function applyCountryRule(countryName) {
+      var rule = countryRulesMap[String(countryName || '').toLowerCase()] || null;
+      var required = rule ? Number(rule.is_required) === 1 : true;
+      var title = (rule && rule.license_title) ? rule.license_title : 'Statutory Registration / License No.';
+      var example = (rule && rule.example_code) ? rule.example_code : 'CA/2018/94821';
+      var currencySymbol = (rule && rule.currency_symbol) ? rule.currency_symbol : '';
+      var currencyCode = (rule && rule.currency_code) ? rule.currency_code : '';
+
+      if (licenseLabel) licenseLabel.textContent = title;
+      if (licenseReqBadge) {
+        licenseReqBadge.textContent = required ? 'Required' : 'Optional';
+        licenseReqBadge.classList.toggle('is-optional', !required);
+      }
+      if (licenseInput) {
+        licenseInput.required = required;
+        licenseInput.placeholder = 'e.g. ' + example;
+      }
+      if (licenseHint) {
+        licenseHint.textContent = required
+          ? ('Mandatory for ' + (rule ? rule.country_name : countryName) + ' directory verification.')
+          : 'Optional for this country, recommended for verified badge priority.';
+      }
+      if (feeCurrencyHint) {
+        feeCurrencyHint.textContent = currencySymbol
+          ? '(per sq.ft in ' + currencySymbol + (currencyCode ? ' ' + currencyCode : '') + ')'
+          : '(per sq.ft)';
+      }
+      if (feeInput && currencySymbol) {
+        feeInput.placeholder = 'e.g. ' + currencySymbol + '150/sq.ft';
+      }
+    }
+
+    function renderTurnstileWidget(attempt) {
+      if (!turnstileConfig.enabled || !turnstileConfig.sitekey || !turnstileSection || !turnstileWrap) return;
+      turnstileSection.classList.remove('is-hidden');
+
+      if (window.turnstile && typeof window.turnstile.render === 'function') {
+        if (turnstileWidgetId !== null) {
+          try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+          return;
+        }
+        turnstileWrap.innerHTML = '';
+        turnstileWidgetId = window.turnstile.render(turnstileWrap, {
+          sitekey: turnstileConfig.sitekey,
+          theme: turnstileConfig.theme || 'light',
+          action: 'studio_submit',
+          callback: function (token) {
+            turnstileToken = token || '';
+            showFormAlert('');
+          },
+          'expired-callback': function () {
+            turnstileToken = '';
+          },
+          'error-callback': function () {
+            turnstileToken = '';
+          }
+        });
+        return;
+      }
+
+      if ((attempt || 0) < 25) {
+        setTimeout(function () {
+          renderTurnstileWidget((attempt || 0) + 1);
+        }, 200);
+      }
+    }
+
+    function loadRulesAndSecurity() {
+      if (rulesLoaded) {
+        renderTurnstileWidget(0);
+        return Promise.resolve();
+      }
+      if (rulesLoadingPromise) return rulesLoadingPromise;
+
+      rulesLoadingPromise = fetch('/api/public/country-rules')
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          rulesLoaded = true;
+          if (!data) return;
+
+          var countries = Array.isArray(data.countries) ? data.countries : [];
+          if (countries.length && countrySelect) {
+            var currentVal = countrySelect.value || 'India';
+            countrySelect.innerHTML = '';
+            countries.forEach(function (c) {
+              countryRulesMap[String(c.country_name || '').toLowerCase()] = c;
+              var opt = document.createElement('option');
+              opt.value = c.country_name;
+              opt.textContent = c.country_name;
+              countrySelect.appendChild(opt);
+            });
+            if (countryRulesMap[currentVal.toLowerCase()]) {
+              countrySelect.value = countryRulesMap[currentVal.toLowerCase()].country_name;
+            } else if (countryRulesMap['india']) {
+              countrySelect.value = 'India';
+            }
+            applyCountryRule(countrySelect.value);
+          }
+
+          if (data.turnstile && data.turnstile.enabled && data.turnstile.sitekey) {
+            turnstileConfig = data.turnstile;
+            renderTurnstileWidget(0);
+          }
+        })
+        .catch(function () {
+          rulesLoadingPromise = null;
+        });
+
+      return rulesLoadingPromise;
+    }
+
+    function uploadStudioFile(file, kind, statusEl, assignKey) {
+      if (!file) {
+        assignKey('');
+        if (statusEl) {
+          statusEl.textContent = kind === 'license' ? 'PNG, JPG, WEBP or PDF (Admin-only)' : 'PNG, JPG or WEBP';
+          statusEl.className = 'studio-upload-status';
+        }
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        assignKey('');
+        if (statusEl) {
+          statusEl.textContent = 'File exceeds 5 MB limit.';
+          statusEl.className = 'studio-upload-status is-error';
+        }
+        return;
+      }
+
+      uploadInFlight = true;
+      if (statusEl) {
+        statusEl.textContent = 'Uploading to secure storage...';
+        statusEl.className = 'studio-upload-status is-uploading';
+      }
+
+      fetch('/api/public/upload?kind=' + encodeURIComponent(kind), {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+      })
+        .then(function (res) {
+          return res.json().then(function (payload) {
+            return { ok: res.ok, payload: payload };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.payload || !result.payload.key) {
+            throw new Error((result.payload && result.payload.error) || 'Upload failed.');
+          }
+          assignKey(result.payload.key);
+          if (statusEl) {
+            statusEl.textContent = 'Uploaded: ' + file.name;
+            statusEl.className = 'studio-upload-status is-uploaded';
+          }
+        })
+        .catch(function (err) {
+          assignKey('');
+          if (statusEl) {
+            statusEl.textContent = err && err.message ? err.message : 'Upload failed.';
+            statusEl.className = 'studio-upload-status is-error';
+          }
+        })
+        .finally(function () {
+          uploadInFlight = false;
+        });
+    }
+
+    function resetModalToForm() {
+      form.reset();
+      if (dpdpCheckbox) dpdpCheckbox.checked = false;
+      uploadedBannerKey = '';
+      uploadedLicenseKey = '';
+      turnstileToken = '';
+      if (bannerStatus) {
+        bannerStatus.textContent = 'PNG, JPG or WEBP';
+        bannerStatus.className = 'studio-upload-status';
+      }
+      if (licenseFileStatus) {
+        licenseFileStatus.textContent = 'PNG, JPG, WEBP or PDF (Admin-only)';
+        licenseFileStatus.className = 'studio-upload-status';
+      }
+      showFormAlert('');
+      form.classList.remove('is-hidden');
+      if (successBox) successBox.classList.add('is-hidden');
+      if (countrySelect) applyCountryRule(countrySelect.value || 'India');
+      if (turnstileWidgetId !== null && window.turnstile) {
+        try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+      }
+    }
+
+    function openModal() {
+      modal.classList.remove('is-hidden');
+      document.body.style.overflow = 'hidden';
+      showFormAlert('');
+      loadRulesAndSecurity();
+    }
+
+    function closeModal() {
+      modal.classList.add('is-hidden');
+      document.body.style.overflow = '';
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    if (doneBtn) {
+      doneBtn.addEventListener('click', function () {
+        resetModalToForm();
+        closeModal();
+      });
+    }
+    if (resetBtn) resetBtn.addEventListener('click', resetModalToForm);
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.classList.contains('is-hidden')) {
+        closeModal();
+      }
+    });
+
+    if (countrySelect) {
+      countrySelect.addEventListener('change', function () {
+        applyCountryRule(countrySelect.value);
+      });
+    }
+
+    if (bannerFileInput) {
+      bannerFileInput.addEventListener('change', function () {
+        var file = bannerFileInput.files && bannerFileInput.files[0];
+        uploadStudioFile(file, 'banner', bannerStatus, function (key) {
+          uploadedBannerKey = key;
+        });
+      });
+    }
+
+    if (licenseFileInput) {
+      licenseFileInput.addEventListener('change', function () {
+        var file = licenseFileInput.files && licenseFileInput.files[0];
+        uploadStudioFile(file, 'license', licenseFileStatus, function (key) {
+          uploadedLicenseKey = key;
+        });
+      });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      showFormAlert('');
+
+      if (uploadInFlight) {
+        showFormAlert('Please wait for your file upload to finish before submitting.');
+        return;
+      }
+
+      var roleVal = (document.getElementById('studioRoleSelect') || {}).value || 'Architect';
+      var nameVal = ((document.getElementById('studioNameInput') || {}).value || '').trim();
+      var ownerVal = ((document.getElementById('studioOwnerInput') || {}).value || '').trim();
+      var emailVal = ((document.getElementById('studioEmailInput') || {}).value || '').trim();
+      var phoneVal = ((document.getElementById('studioPhoneInput') || {}).value || '').trim();
+      var websiteVal = ((document.getElementById('studioWebsiteInput') || {}).value || '').trim();
+      var countryVal = (countrySelect ? countrySelect.value : 'India').trim();
+      var stateVal = ((document.getElementById('studioStateInput') || {}).value || '').trim();
+      var cityVal = ((document.getElementById('studioCityInput') || {}).value || '').trim();
+      var specialtyVal = ((document.getElementById('studioSpecialtyInput') || {}).value || '').trim();
+      var feeVal = ((document.getElementById('studioFeeInput') || {}).value || '').trim();
+      var licenseVal = (licenseInput ? licenseInput.value : '').trim();
+
+      if (!nameVal || !ownerVal || !countryVal || !cityVal) {
+        showFormAlert('Studio Name, Principal Name, Country, and City are required.');
+        return;
+      }
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        showFormAlert('Please enter a valid official email address.');
+        return;
+      }
+      if (websiteVal && !/^https?:\/\//i.test(websiteVal)) {
+        showFormAlert('Website URL must start with https:// or http://.');
+        return;
+      }
+      if (licenseInput && licenseInput.required && !licenseVal) {
+        showFormAlert((licenseLabel ? licenseLabel.textContent : 'Statutory License No.') + ' is required for ' + countryVal + '.');
+        return;
+      }
+      if (turnstileConfig.enabled && !turnstileToken) {
+        showFormAlert('Please complete the human verification check.');
+        return;
+      }
+      if (!dpdpCheckbox || !dpdpCheckbox.checked) {
+        showFormAlert('Please check the DPDP Act 2023 consent box before submitting.');
+        return;
+      }
+
+      var selectedServices = Array.prototype.slice.call(
+        form.querySelectorAll('input[name="services"]:checked')
+      ).map(function (cb) { return cb.value; });
+
+      var originalText = submitBtn ? submitBtn.textContent : 'Submit Studio for Review';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+      }
+
+      fetch('/api/public/submit-studio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          role: roleVal,
+          name: nameVal,
+          owner_name: ownerVal,
+          email: emailVal,
+          phone: phoneVal,
+          website: websiteVal,
+          country: countryVal,
+          state: stateVal,
+          city: cityVal,
+          specialty: specialtyVal,
+          fee_display: feeVal,
+          license_number: licenseVal,
+          services: selectedServices,
+          banner_r2_key: uploadedBannerKey,
+          license_r2_key: uploadedLicenseKey,
+          dpdpConsent: true,
+          turnstileToken: turnstileToken
+        })
+      })
+        .then(function (res) {
+          return res.json().then(function (payload) {
+            return { ok: res.ok, payload: payload };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.payload || !result.payload.ok) {
+            throw new Error((result.payload && result.payload.error) || 'Submission failed. Please check your details.');
+          }
+          if (successRef) successRef.textContent = result.payload.referenceId || 'SUB-PENDING';
+          if (successVersion) successVersion.textContent = result.payload.dpdpConsentVersion || '2026-v1';
+          form.classList.add('is-hidden');
+          if (successBox) successBox.classList.remove('is-hidden');
+          if (turnstileWidgetId !== null && window.turnstile) {
+            try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+          }
+          turnstileToken = '';
+        })
+        .catch(function (err) {
+          showFormAlert(err && err.message ? err.message : 'Unable to submit right now. Please try again.');
+          if (turnstileWidgetId !== null && window.turnstile) {
+            try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+          }
+          turnstileToken = '';
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        });
+    });
+
+    if (window.location.hash === '#submit-studio') {
+      openModal();
+    }
+  }
+
   if (typeof window.renderFrontendShell === 'function') {
     window.renderFrontendShell('explore');
   }
@@ -1050,6 +1466,7 @@
   initInteractiveGlobe();
   initHeroGeolocation();
   loadGlobeCountriesFromBackend();
+  initSubmitStudioModal();
   initMap();
   updateDirectory();
   renderLandingNews();

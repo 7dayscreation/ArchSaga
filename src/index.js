@@ -765,6 +765,237 @@ async function handlePublicGlobeCountries(request, env) {
   });
 }
 
+async function handlePublicCountryRules(env) {
+  const [licensesRes, turnstileCfg] = await Promise.all([
+    env.DB.prepare(
+      'SELECT code, country_name, currency_code, currency_symbol, license_title, example_code, is_required FROM country_licenses ORDER BY country_name ASC'
+    ).all(),
+    getPlatformSetting(env, 'turnstile_config', {
+      enabled: true,
+      theme: 'light',
+      targets: ['admin_login', 'contact_form']
+    })
+  ]);
+
+  const targets = Array.isArray(turnstileCfg.targets) ? turnstileCfg.targets : ['admin_login', 'contact_form'];
+  const hasSecret = Boolean(env.TURNSTILE_SECRET) || (env.ENVIRONMENT || 'local') === 'local';
+  const sitekey = String(env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G').trim();
+  const turnstileActive = Boolean(
+    turnstileCfg.enabled &&
+    hasSecret &&
+    sitekey &&
+    (targets.includes('contact_form') || targets.includes('studio_submit'))
+  );
+
+  return jsonResponse({
+    countries: licensesRes?.results || [],
+    turnstile: {
+      enabled: turnstileActive,
+      sitekey,
+      theme: turnstileCfg.theme || 'light'
+    }
+  });
+}
+
+async function handlePublicUpload(request, url, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const rlKey = `ratelimit:upload:${ip}`;
+  const currentCount = Number((await env.KV.get(rlKey)) || 0);
+  if (currentCount >= 20) {
+    return jsonResponse({ error: 'Upload rate limit exceeded. Please try again later.' }, 429);
+  }
+
+  const kind = url.searchParams.get('kind') === 'license' ? 'licenses' : 'banner';
+  const contentType = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const allowedImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
+  const allowedLicenseTypes = [...allowedImageTypes, 'application/pdf'];
+  const allowed = kind === 'licenses' ? allowedLicenseTypes : allowedImageTypes;
+
+  if (!allowed.includes(contentType)) {
+    return jsonResponse({
+      error: kind === 'licenses'
+        ? 'Only PNG, JPG, WEBP, or PDF files are allowed for license proof.'
+        : 'Only PNG, JPG, or WEBP images are allowed for studio banner.'
+    }, 400);
+  }
+
+  const data = await request.arrayBuffer();
+  if (!data || data.byteLength === 0) {
+    return jsonResponse({ error: 'Uploaded file is empty.' }, 400);
+  }
+  if (data.byteLength > 5 * 1024 * 1024) {
+    return jsonResponse({ error: 'Maximum file size is 5 MB.' }, 400);
+  }
+
+  const extMap = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'application/pdf': 'pdf'
+  };
+  const ext = extMap[contentType] || 'bin';
+  const key = `providers/pending/${kind}/${Date.now()}-${generateRandomToken(6)}.${ext}`;
+
+  const uploaded = await env.R2.put(key, data, {
+    httpMetadata: { contentType }
+  });
+  await env.KV.put(rlKey, String(currentCount + 1), { expirationTtl: 3600 }).catch(() => {});
+
+  return jsonResponse({ ok: true, key: uploaded.key, size: uploaded.size }, 201);
+}
+
+async function handlePublicSubmitStudio(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const rlKey = `ratelimit:submit:${ip}`;
+  const attempts = Number((await env.KV.get(rlKey)) || 0);
+  if (attempts >= 8) {
+    return jsonResponse({ error: 'Too many studio submissions. Please try again later.' }, 429);
+  }
+
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== 'object') {
+    return jsonResponse({ error: 'Invalid submission payload.' }, 400);
+  }
+
+  const turnstileCfg = await getPlatformSetting(env, 'turnstile_config', {
+    enabled: true,
+    targets: ['admin_login', 'contact_form']
+  });
+  const targets = Array.isArray(turnstileCfg.targets) ? turnstileCfg.targets : ['admin_login', 'contact_form'];
+  if (turnstileCfg.enabled && (targets.includes('contact_form') || targets.includes('studio_submit'))) {
+    const verification = await verifyTurnstileToken(body.turnstileToken, request, env, 'studio_submit');
+    if (!verification.ok) {
+      return jsonResponse({ error: verification.error }, 403);
+    }
+  }
+
+  if (body.dpdpConsent !== true) {
+    return jsonResponse({
+      error: 'Explicit DPDP Act 2023 consent tickmark is required before submitting your studio.'
+    }, 400);
+  }
+
+  const validRoles = ['Architect', 'Interior', 'Supplier'];
+  const role = validRoles.includes(body.role) ? body.role : 'Architect';
+  const name = String(body.name || '').trim();
+  const ownerName = String(body.owner_name || '').trim();
+  const email = String(body.email || '').trim().toLowerCase();
+  const phone = String(body.phone || '').trim();
+  const website = String(body.website || '').trim();
+  const countryRaw = String(body.country || '').trim();
+  const country = normalizeGlobeCountryName(countryRaw);
+  const state = String(body.state || '').trim();
+  const city = String(body.city || '').trim();
+  const specialty = String(body.specialty || role).trim();
+  const feeDisplay = String(body.fee_display || '').trim();
+  const licenseNumber = String(body.license_number || '').trim();
+  const services = Array.isArray(body.services)
+    ? body.services.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 8)
+    : [];
+
+  if (!name || !ownerName || !country || !city) {
+    return jsonResponse({ error: 'Firm Name, Principal Name, Country, and City are required.' }, 400);
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'Please enter a valid contact email address.' }, 400);
+  }
+  if (website && !/^https?:\/\//i.test(website)) {
+    return jsonResponse({ error: 'Website URL must start with http:// or https://.' }, 400);
+  }
+
+  const countryRule = await env.DB.prepare(
+    'SELECT license_title, is_required FROM country_licenses WHERE lower(country_name) = lower(?) OR lower(code) = lower(?) LIMIT 1'
+  ).bind(countryRaw, countryRaw).first();
+
+  if (countryRule && Number(countryRule.is_required) === 1 && !licenseNumber) {
+    return jsonResponse({
+      error: `${countryRule.license_title || 'Statutory License Number'} is required for ${country}.`
+    }, 400);
+  }
+
+  const bannerKey = String(body.banner_r2_key || '').startsWith('providers/pending/banner/')
+    ? String(body.banner_r2_key)
+    : '';
+  const licenseKey = String(body.license_r2_key || '').startsWith('providers/pending/licenses/')
+    ? String(body.license_r2_key)
+    : '';
+
+  const consentVersion = '2026-v1';
+  const consentNotice = 'DPDP Act 2023 Section 6 explicit consent for studio verification, directory publication upon approval, and inquiry routing.';
+
+  const insertRes = await env.DB.prepare(
+    `INSERT INTO providers (
+      role, name, owner_name, email, phone, website, specialty, fee_display, license_number,
+      country, state, city, status, rating, projects_count, services_json,
+      banner_r2_key, license_r2_key,
+      dpdp_consent, dpdp_consent_version, dpdp_consent_at, dpdp_consent_notice, submission_source
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 0, 0, ?, ?, ?, 1, ?, datetime('now'), ?, 'public_form')`
+  ).bind(
+    role,
+    name,
+    ownerName,
+    email,
+    phone,
+    website,
+    specialty,
+    feeDisplay,
+    licenseNumber,
+    country,
+    state,
+    city,
+    JSON.stringify(services),
+    bannerKey,
+    licenseKey,
+    consentVersion,
+    consentNotice
+  ).run();
+
+  const newId = insertRes.meta.last_row_id;
+  await env.KV.put(rlKey, String(attempts + 1), { expirationTtl: 3600 }).catch(() => {});
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO notifications (title, module, country, location, ref_code, target_link, detail, status)
+       VALUES (?, 'Directory', ?, ?, ?, 'studios.html#sectionApprovals', ?, 'Unread')`
+    ).bind(
+      `New Studio Submission: ${name}`,
+      country,
+      [city, state, country].filter(Boolean).join(', '),
+      `SUB-${newId}`,
+      `${role} submitted via public Coming Soon form (DPDP Consent ${consentVersion}).`
+    ).run();
+  } catch {
+    // Non-blocking admin notification
+  }
+
+  await logAudit(env, email, 'PUBLIC_STUDIO_SUBMIT', 'provider', newId, {
+    country,
+    city,
+    dpdpConsentVersion: consentVersion
+  });
+
+  try {
+    await sendEmailViaResend(
+      {
+        to: email,
+        subject: `ArchSaga Studio Submission Received — ${name}`,
+        html: `<div style="font-family:Inter,Arial,sans-serif;padding:24px;color:#111;"><h2 style="margin:0 0 12px;">Thank you for submitting ${name}</h2><p style="margin:0 0 12px;">We have received your ${role} submission for <strong>${city}, ${country}</strong> (Reference: <strong>SUB-${newId}</strong>).</p><p style="margin:0 0 12px;">Our verification team will review your registration details and notify you before going live on ArchSaga.</p><p style="margin:16px 0 0;color:#666;font-size:12.5px;">Recorded DPDP Act 2023 Consent Version: ${consentVersion}. To update or withdraw consent anytime, email <a href="mailto:privacy@archsaga.com">privacy@archsaga.com</a>.</p></div>`
+      },
+      env
+    );
+  } catch {
+    // Do not fail submission if transactional email fails
+  }
+
+  return jsonResponse({
+    ok: true,
+    referenceId: `SUB-${newId}`,
+    status: 'Pending',
+    country,
+    dpdpConsentVersion: consentVersion
+  }, 201);
+}
+
 async function handleHealth(env) {
   const checks = { d1: false, kv: false, r2: false };
   const details = {};
@@ -1642,6 +1873,15 @@ export default {
         if (url.pathname === '/api/health') return await handleHealth(env);
         if (url.pathname === '/api/public/globe-countries' && request.method === 'GET') {
           return await handlePublicGlobeCountries(request, env);
+        }
+        if (url.pathname === '/api/public/country-rules' && request.method === 'GET') {
+          return await handlePublicCountryRules(env);
+        }
+        if (url.pathname === '/api/public/upload' && request.method === 'POST') {
+          return await handlePublicUpload(request, url, env);
+        }
+        if (url.pathname === '/api/public/submit-studio' && request.method === 'POST') {
+          return await handlePublicSubmitStudio(request, env);
         }
         if (url.pathname.startsWith('/api/auth/')) return await handleAuth(request, url, env);
 

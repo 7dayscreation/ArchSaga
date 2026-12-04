@@ -148,6 +148,11 @@
     card.setAttribute('data-status', status);
     card.setAttribute('data-website', item.website || '');
     card.setAttribute('data-email', item.email || '');
+    card.setAttribute('data-source', item.submission_source || 'admin');
+    card.setAttribute('data-dpdp-consent', Number(item.dpdp_consent) === 1
+      ? ('Agreed (' + (item.dpdp_consent_version || '2026-v1') + ')')
+      : '—');
+    card.setAttribute('data-dpdp-at', item.dpdp_consent_at || '');
 
     var iconCls = item.role === 'Supplier'
       ? 'fa-boxes-stacked'
@@ -252,6 +257,9 @@
     var status = card.getAttribute('data-status') || '';
     var website = card.getAttribute('data-website') || '';
     var email = card.getAttribute('data-email') || '';
+    var source = card.getAttribute('data-source') || 'admin';
+    var dpdpConsent = card.getAttribute('data-dpdp-consent') || '—';
+    var dpdpAt = card.getAttribute('data-dpdp-at') || '';
 
     if (inspectTitle) inspectTitle.textContent = name;
     if (inspectSub) inspectSub.textContent = (owner ? owner + ' · ' : '') + [city, state, country].filter(Boolean).join(', ');
@@ -263,6 +271,8 @@
         '<div class="inspect-detail-item"><span>License / Registration</span><strong>' + esc(license || '—') + '</strong></div>' +
         '<div class="inspect-detail-item"><span>Location</span><strong>' + esc([city, state, country].filter(Boolean).join(', ')) + '</strong></div>' +
         '<div class="inspect-detail-item"><span>Current Status</span><strong>' + esc(status) + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>Submission Source</span><strong>' + esc(source === 'public_form' ? 'Public Studio Form' : 'Superadmin') + '</strong></div>' +
+        '<div class="inspect-detail-item"><span>DPDP Act 2023 Consent</span><strong>' + esc(dpdpConsent + (dpdpAt ? ' · ' + dpdpAt : '')) + '</strong></div>' +
         (email ? '<div class="inspect-detail-item"><span>Email</span><strong>' + esc(email) + '</strong></div>' : '') +
         (website ? '<div class="inspect-detail-item"><span>Website</span><strong>' + esc(website) + '</strong></div>' : '');
     }

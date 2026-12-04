@@ -16,6 +16,7 @@
   <!-- ArchSaga Core & Page CSS -->
   <link rel="stylesheet" href="assets/css/design-system.css" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body class="coming-soon-page">
 
@@ -28,7 +29,14 @@
       <div class="hero-globe-stage">
         <div class="hero-foreground">
           <div class="coming-soon-brand">
+            <div class="coming-soon-brand-spacer" aria-hidden="true"></div>
             <img src="assets/images/archsaga.svg" alt="ArchSaga" class="coming-soon-logo" />
+            <div class="coming-soon-brand-actions">
+              <button type="button" class="coming-soon-submit-btn" id="openSubmitStudioBtn">
+                <span class="submit-btn-plus" aria-hidden="true">+</span>
+                <span>Submit Your Studio</span>
+              </button>
+            </div>
           </div>
 
           <div class="hero-eyebrow" id="heroLocationBadge">
@@ -82,10 +90,174 @@
       <div class="footer-meta-links">
         <span id="footerGeoHint">Worldwide Network</span>
         <span aria-hidden="true">&bull;</span>
+        <a href="privacy-policy.html" class="footer-legal-link">Privacy Policy</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="terms-and-conditions.html" class="footer-legal-link">Terms &amp; Conditions</a>
+        <span aria-hidden="true">&bull;</span>
         <span>&copy; <span id="footerYear">2026</span> ArchSaga</span>
       </div>
     </div>
   </footer>
+
+  <!-- ======================================================================
+       SUBMIT YOUR STUDIO MODAL (DPDP ACT 2023 + TURNSTILE + R2)
+       ====================================================================== -->
+  <div class="studio-modal-backdrop is-hidden" id="submitStudioModal" role="dialog" aria-modal="true" aria-labelledby="submitStudioTitle">
+    <div class="studio-modal-card">
+      <div class="studio-modal-header">
+        <div>
+          <span class="studio-modal-eyebrow">Early Access Onboarding</span>
+          <h2 class="studio-modal-title" id="submitStudioTitle">Submit Your Studio</h2>
+          <p class="studio-modal-sub">Register your practice ahead of our global directory launch. Verified before publishing.</p>
+        </div>
+        <button type="button" class="studio-modal-close" id="closeSubmitStudioBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="submitStudioForm" class="studio-modal-form" novalidate>
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioRoleSelect">Category <span class="req-star">*</span></label>
+            <select id="studioRoleSelect" name="role" required>
+              <option value="Architect">Architecture Studio</option>
+              <option value="Interior">Interior Design Practice</option>
+              <option value="Supplier">Material &amp; Design Supplier</option>
+            </select>
+          </div>
+          <div class="studio-field">
+            <label for="studioNameInput">Studio / Firm Name <span class="req-star">*</span></label>
+            <input type="text" id="studioNameInput" name="name" placeholder="e.g. Studio Vastu Atelier" required maxlength="120" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioOwnerInput">Principal Architect / Contact <span class="req-star">*</span></label>
+            <input type="text" id="studioOwnerInput" name="owner_name" placeholder="Full Name" required maxlength="100" />
+          </div>
+          <div class="studio-field">
+            <label for="studioEmailInput">Official Business Email <span class="req-star">*</span></label>
+            <input type="email" id="studioEmailInput" name="email" placeholder="studio@yourdomain.com" required maxlength="140" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioPhoneInput">Phone / WhatsApp</label>
+            <input type="tel" id="studioPhoneInput" name="phone" placeholder="+91 98765 43210" maxlength="40" />
+          </div>
+          <div class="studio-field">
+            <label for="studioWebsiteInput">Website or Portfolio URL</label>
+            <input type="url" id="studioWebsiteInput" name="website" placeholder="https://yourstudio.com" maxlength="200" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-3">
+          <div class="studio-field">
+            <label for="studioCountrySelect">Country <span class="req-star">*</span></label>
+            <select id="studioCountrySelect" name="country" required>
+              <option value="India">India</option>
+            </select>
+          </div>
+          <div class="studio-field">
+            <label for="studioStateInput">State / Region</label>
+            <input type="text" id="studioStateInput" name="state" placeholder="e.g. Gujarat" maxlength="80" />
+          </div>
+          <div class="studio-field">
+            <label for="studioCityInput">City <span class="req-star">*</span></label>
+            <input type="text" id="studioCityInput" name="city" placeholder="e.g. Ahmedabad" required maxlength="80" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioSpecialtyInput">Primary Specialty</label>
+            <input type="text" id="studioSpecialtyInput" name="specialty" placeholder="e.g. Sustainable Residential, Civic" maxlength="120" />
+          </div>
+          <div class="studio-field">
+            <label for="studioFeeInput">
+              Base Fee / Rate <span class="studio-field-hint" id="studioFeeCurrencyHint">(per sq.ft)</span>
+            </label>
+            <input type="text" id="studioFeeInput" name="fee_display" placeholder="e.g. ₹150/sq.ft or $18/sq.ft" maxlength="60" />
+          </div>
+        </div>
+
+        <div class="studio-field">
+          <label for="studioLicenseInput">
+            <span id="studioLicenseLabel">Statutory Registration / License No.</span>
+            <span class="studio-req-badge" id="studioLicenseReqBadge">Required</span>
+          </label>
+          <input type="text" id="studioLicenseInput" name="license_number" placeholder="e.g. CA/2018/94821" maxlength="80" />
+          <p class="studio-help-text" id="studioLicenseHint">Enter your recognized national or municipal registration identifier.</p>
+        </div>
+
+        <div class="studio-field">
+          <span class="studio-group-label">Core Services Offered</span>
+          <div class="studio-service-pills" id="studioServicePills">
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Architecture" checked /><span>Architecture</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Design" /><span>Interior Design</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Masterplanning" /><span>Masterplanning</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Landscape" /><span>Landscape</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Sustainable Design" /><span>Sustainable</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Turnkey / PMC" /><span>Turnkey / PMC</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Materials / Supply" /><span>Materials</span></label>
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioBannerFile">Studio Banner Image <span class="studio-field-hint">(Optional, max 5 MB)</span></label>
+            <div class="studio-upload-box">
+              <input type="file" id="studioBannerFile" accept="image/png,image/jpeg,image/webp" />
+              <span class="studio-upload-status" id="studioBannerStatus">PNG, JPG or WEBP</span>
+            </div>
+          </div>
+          <div class="studio-field">
+            <label for="studioLicenseFile">Registration Certificate <span class="studio-field-hint">(Optional, max 5 MB)</span></label>
+            <div class="studio-upload-box">
+              <input type="file" id="studioLicenseFile" accept="image/png,image/jpeg,image/webp,application/pdf" />
+              <span class="studio-upload-status" id="studioLicenseFileStatus">PNG, JPG, WEBP or PDF (Admin-only)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-turnstile-section is-hidden" id="studioTurnstileSection">
+          <div id="studioTurnstileWrap"></div>
+        </div>
+
+        <div class="dpdp-consent-box">
+          <label class="dpdp-consent-label" for="dpdpConsentCheckbox">
+            <input type="checkbox" id="dpdpConsentCheckbox" name="dpdpConsent" required />
+            <span>
+              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details, licensing credentials, and uploaded files for directory listing approval and prospective client inquiries, and I agree to the
+              <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and
+              <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.
+            </span>
+          </label>
+        </div>
+
+        <div class="studio-form-alert is-hidden" id="studioFormAlert" role="alert"></div>
+
+        <div class="studio-modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelSubmitStudioBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitStudioBtn">Submit Studio for Review</button>
+        </div>
+      </form>
+
+      <div class="studio-submit-success is-hidden" id="submitStudioSuccess">
+        <div class="studio-success-badge" aria-hidden="true">&#10003;</div>
+        <h3>Studio Submitted for Verification</h3>
+        <p class="studio-success-ref">Reference ID: <strong id="studioSuccessRef">SUB-0</strong></p>
+        <p class="studio-success-note">
+          Thank you for submitting your practice. Your profile is marked <strong>Pending</strong> under DPDP Consent
+          <span id="studioSuccessVersion">2026-v1</span> and will appear on the global ArchSaga directory after our verification team completes review. A confirmation email has been dispatched if configured.
+        </p>
+        <div class="studio-modal-actions">
+          <button type="button" class="btn btn-secondary" id="resetSubmitStudioBtn">Submit Another</button>
+          <button type="button" class="btn btn-primary" id="doneSubmitStudioBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ======================================================================
        SCRIPTS (VENDOR + CORE + PAGE CONTROLLER)
