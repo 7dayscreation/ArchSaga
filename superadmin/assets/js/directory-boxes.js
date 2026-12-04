@@ -242,6 +242,33 @@
     editModal.classList.add('open');
   }
 
+  function getEmailTrustLabel(email, website) {
+    var cleanEmail = String(email || '').trim().toLowerCase();
+    var atIdx = cleanEmail.indexOf('@');
+    if (atIdx < 1) return '—';
+    var emailDomain = cleanEmail.slice(atIdx + 1);
+    var freeDomains = {
+      'gmail.com': true, 'googlemail.com': true, 'yahoo.com': true, 'yahoo.co.in': true,
+      'yahoo.in': true, 'hotmail.com': true, 'outlook.com': true, 'live.com': true,
+      'msn.com': true, 'icloud.com': true, 'me.com': true, 'proton.me': true,
+      'protonmail.com': true, 'aol.com': true, 'rediffmail.com': true, 'zoho.com': true
+    };
+    if (freeDomains[emailDomain]) {
+      return 'Free Email Provider (Verify COA / Website)';
+    }
+    var rawSite = String(website || '').trim().toLowerCase();
+    if (rawSite) {
+      try {
+        var host = new URL(/^https?:\/\//.test(rawSite) ? rawSite : ('https://' + rawSite)).hostname.replace(/^www\./, '');
+        if (host && (emailDomain === host || host.endsWith('.' + emailDomain) || emailDomain.endsWith('.' + host))) {
+          return 'Domain Matched (High Trust)';
+        }
+        return 'Different Custom Domain (Cross-check Website)';
+      } catch (_) {}
+    }
+    return 'Custom Domain Email';
+  }
+
   function openInspectModal(card) {
     if (!inspectModal || !card) return;
     activeCard = card;
@@ -260,6 +287,7 @@
     var source = card.getAttribute('data-source') || 'admin';
     var dpdpConsent = card.getAttribute('data-dpdp-consent') || '—';
     var dpdpAt = card.getAttribute('data-dpdp-at') || '';
+    var emailTrust = getEmailTrustLabel(email, website);
 
     if (inspectTitle) inspectTitle.textContent = name;
     if (inspectSub) inspectSub.textContent = (owner ? owner + ' · ' : '') + [city, state, country].filter(Boolean).join(', ');
@@ -274,6 +302,7 @@
         '<div class="inspect-detail-item"><span>Submission Source</span><strong>' + esc(source === 'public_form' ? 'Public Studio Form' : 'Superadmin') + '</strong></div>' +
         '<div class="inspect-detail-item"><span>DPDP Act 2023 Consent</span><strong>' + esc(dpdpConsent + (dpdpAt ? ' · ' + dpdpAt : '')) + '</strong></div>' +
         (email ? '<div class="inspect-detail-item"><span>Email</span><strong>' + esc(email) + '</strong></div>' : '') +
+        (email ? '<div class="inspect-detail-item"><span>Email Trust Check</span><strong>' + esc(emailTrust) + '</strong></div>' : '') +
         (website ? '<div class="inspect-detail-item"><span>Website</span><strong>' + esc(website) + '</strong></div>' : '');
     }
 

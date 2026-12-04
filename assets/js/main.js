@@ -1062,6 +1062,13 @@
     var turnstileWrap = document.getElementById('studioTurnstileWrap');
     var submitBtn = document.getElementById('submitStudioBtn');
     var dpdpCheckbox = document.getElementById('dpdpConsentCheckbox');
+    var emailInput = document.getElementById('studioEmailInput');
+    var sendOtpBtn = document.getElementById('studioSendOtpBtn');
+    var otpRow = document.getElementById('studioOtpRow');
+    var otpInput = document.getElementById('studioOtpInput');
+    var verifyOtpBtn = document.getElementById('studioVerifyOtpBtn');
+    var otpStatus = document.getElementById('studioOtpStatus');
+    var emailVerifiedBadge = document.getElementById('studioEmailVerifiedBadge');
     var successRef = document.getElementById('studioSuccessRef');
     var successVersion = document.getElementById('studioSuccessVersion');
 
@@ -1073,6 +1080,45 @@
     var turnstileConfig = { enabled: false, sitekey: '', theme: 'light' };
     var turnstileWidgetId = null;
     var turnstileToken = '';
+    var verifiedEmail = '';
+    var emailVerificationToken = '';
+    var otpCooldownTimer = null;
+
+    function setOtpStatus(msg, tone) {
+      if (!otpStatus) return;
+      if (!msg) {
+        otpStatus.textContent = '';
+        otpStatus.className = 'studio-otp-status is-hidden';
+        return;
+      }
+      otpStatus.textContent = msg;
+      otpStatus.className = 'studio-otp-status' + (tone ? (' is-' + tone) : '');
+    }
+
+    function clearEmailVerificationState() {
+      verifiedEmail = '';
+      emailVerificationToken = '';
+      if (emailVerifiedBadge) emailVerifiedBadge.classList.add('is-hidden');
+    }
+
+    function startOtpCooldown(seconds) {
+      if (!sendOtpBtn) return;
+      if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+      var remaining = Number(seconds || 60);
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = 'Resend (' + remaining + 's)';
+      otpCooldownTimer = setInterval(function () {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(otpCooldownTimer);
+          otpCooldownTimer = null;
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = emailVerificationToken ? 'Verified' : 'Resend OTP';
+          return;
+        }
+        sendOtpBtn.textContent = 'Resend (' + remaining + 's)';
+      }, 1000);
+    }
 
     function showFormAlert(message) {
       if (!alertBox) return;
@@ -1221,6 +1267,18 @@
       form.reset();
       if (dpdpCheckbox) dpdpCheckbox.checked = false;
       turnstileToken = '';
+      clearEmailVerificationState();
+      if (otpCooldownTimer) {
+        clearInterval(otpCooldownTimer);
+        otpCooldownTimer = null;
+      }
+      if (sendOtpBtn) {
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = 'Send OTP';
+      }
+      if (otpInput) otpInput.value = '';
+      if (otpRow) otpRow.classList.add('is-hidden');
+      setOtpStatus('', '');
       showFormAlert('');
       form.classList.remove('is-hidden');
       if (successBox) successBox.classList.add('is-hidden');
@@ -1268,6 +1326,118 @@
       });
     }
 
+    if (emailInput) {
+      emailInput.addEventListener('input', function () {
+        var current = emailInput.value.trim().toLowerCase();
+        if (verifiedEmail && current !== verifiedEmail) {
+          clearEmailVerificationState();
+          if (sendOtpBtn && !otpCooldownTimer) sendOtpBtn.textContent = 'Send OTP';
+          setOtpStatus('Email changed — please verify the new email via OTP.', '');
+        }
+      });
+    }
+
+    if (sendOtpBtn) {
+      sendOtpBtn.addEventListener('click', function () {
+        showFormAlert('');
+        var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
+        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          setOtpStatus('Enter a valid Contact Email first.', 'error');
+          if (emailInput) emailInput.focus();
+          return;
+        }
+
+        clearEmailVerificationState();
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.textContent = 'Sending...';
+        setOtpStatus('Sending 6-digit verification code...', '');
+
+        fetch('/api/public/send-studio-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailVal })
+        })
+          .then(function (res) {
+            return res.json().then(function (payload) {
+              return { ok: res.ok, payload: payload };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.payload || !result.payload.ok) {
+              throw new Error((result.payload && result.payload.error) || 'Failed to send OTP.');
+            }
+            if (otpRow) otpRow.classList.remove('is-hidden');
+            if (otpInput) {
+              otpInput.value = result.payload.devOtp ? result.payload.devOtp : '';
+              otpInput.focus();
+            }
+            var infoMsg = 'OTP sent to ' + (result.payload.maskedEmail || emailVal) + '. Valid for 10 minutes.';
+            if (result.payload.devOtp) {
+              infoMsg += ' (Local OTP: ' + result.payload.devOtp + ')';
+            }
+            setOtpStatus(infoMsg, '');
+            startOtpCooldown(60);
+          })
+          .catch(function (err) {
+            sendOtpBtn.disabled = false;
+            sendOtpBtn.textContent = 'Send OTP';
+            setOtpStatus(err && err.message ? err.message : 'Unable to send OTP.', 'error');
+          });
+      });
+    }
+
+    if (verifyOtpBtn) {
+      verifyOtpBtn.addEventListener('click', function () {
+        showFormAlert('');
+        var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
+        var otpVal = (otpInput ? otpInput.value : '').trim();
+        if (!/^\d{6}$/.test(otpVal)) {
+          setOtpStatus('Enter the 6-digit OTP code from your email.', 'error');
+          if (otpInput) otpInput.focus();
+          return;
+        }
+
+        verifyOtpBtn.disabled = true;
+        verifyOtpBtn.textContent = 'Verifying...';
+
+        fetch('/api/public/verify-studio-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailVal, otp: otpVal })
+        })
+          .then(function (res) {
+            return res.json().then(function (payload) {
+              return { ok: res.ok, payload: payload };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.payload || !result.payload.emailVerificationToken) {
+              throw new Error((result.payload && result.payload.error) || 'OTP verification failed.');
+            }
+            verifiedEmail = result.payload.email || emailVal;
+            emailVerificationToken = result.payload.emailVerificationToken;
+            if (otpCooldownTimer) {
+              clearInterval(otpCooldownTimer);
+              otpCooldownTimer = null;
+            }
+            if (sendOtpBtn) {
+              sendOtpBtn.disabled = true;
+              sendOtpBtn.textContent = 'Verified';
+            }
+            if (otpRow) otpRow.classList.add('is-hidden');
+            if (emailVerifiedBadge) emailVerifiedBadge.classList.remove('is-hidden');
+            setOtpStatus('Email verified! Complete the remaining details and submit.', 'success');
+          })
+          .catch(function (err) {
+            setOtpStatus(err && err.message ? err.message : 'Invalid OTP code.', 'error');
+          })
+          .finally(function () {
+            verifyOtpBtn.disabled = false;
+            verifyOtpBtn.textContent = 'Verify OTP';
+          });
+      });
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       showFormAlert('');
@@ -1281,7 +1451,7 @@
       var stateVal = ((document.getElementById('studioStateInput') || {}).value || '').trim();
       var cityVal = ((document.getElementById('studioCityInput') || {}).value || '').trim();
       var websiteVal = ((document.getElementById('studioWebsiteInput') || {}).value || '').trim();
-      var emailVal = ((document.getElementById('studioEmailInput') || {}).value || '').trim();
+      var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
 
       if (!nameVal || !countryVal || !cityVal) {
         showFormAlert('Studio / Firm Name, Country, and City are required.');
@@ -1291,8 +1461,12 @@
         showFormAlert('Official Website URL must start with https:// or http://.');
         return;
       }
-      if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
         showFormAlert('Please enter a valid Contact Email address.');
+        return;
+      }
+      if (!emailVerificationToken || verifiedEmail !== emailVal) {
+        showFormAlert('Please click Send OTP and verify your Contact Email before submitting.');
         return;
       }
       if (licenseInput && licenseInput.required && !licenseVal) {
@@ -1328,6 +1502,7 @@
           name: nameVal,
           owner_name: ownerVal,
           email: emailVal,
+          emailVerificationToken: emailVerificationToken,
           website: websiteVal,
           fee_display: feeDisplayVal,
           license_number: licenseVal,

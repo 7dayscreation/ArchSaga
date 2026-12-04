@@ -797,6 +797,227 @@ async function handlePublicCountryRules(env) {
   });
 }
 
+function escapeEmailHtml(val) {
+  return String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderBrandedWhiteEmail({ heading, bodyHtml }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body style="margin:0;padding:0;background-color:#FFFFFF;color:#09090B;font-family:'Plus Jakarta Sans',Inter,Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;width:100%;">
+    <tr>
+      <td align="center" style="padding:40px 20px;background-color:#FFFFFF;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background-color:#FFFFFF;">
+          <tr>
+            <td align="center" style="padding:0 0 28px 0;text-align:center;">
+              <a href="https://archsaga.com" target="_blank" style="text-decoration:none;">
+                <img src="https://archsaga.com/assets/images/archsaga.png" alt="ArchSaga" width="148" style="display:block;margin:0 auto;width:148px;height:auto;border:0;" />
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 0 14px 0;text-align:center;">
+              <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:800;color:#09090B;letter-spacing:-0.02em;">${escapeEmailHtml(heading)}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="text-align:center;font-size:15px;line-height:1.65;color:#3F3F46;">
+              ${bodyHtml}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:32px 0 20px 0;">
+              <div style="height:1px;width:100%;background-color:#E4E4E7;"></div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="text-align:center;font-size:12.5px;line-height:1.7;color:#71717A;">
+              <p style="margin:0 0 6px 0;font-weight:700;color:#18181B;">ArchSaga Worldwide &middot; <a href="https://archsaga.com" style="color:#18181B;text-decoration:none;">archsaga.com</a></p>
+              <p style="margin:0 0 8px 0;">
+                <a href="https://archsaga.com/privacy-policy.html" style="color:#52525B;text-decoration:underline;">Privacy Policy</a>
+                &nbsp;&bull;&nbsp;
+                <a href="https://archsaga.com/terms-and-conditions.html" style="color:#52525B;text-decoration:underline;">Terms &amp; Conditions</a>
+              </p>
+              <p style="margin:0;font-size:12px;color:#71717A;">Managed by <strong>7 Days Creation</strong></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function buildStudioOtpEmailHtml(otp) {
+  return renderBrandedWhiteEmail({
+    heading: 'Verify Your Studio Email Address',
+    bodyHtml: `
+      <p style="margin:0 0 22px 0;color:#52525B;">
+        Use the 6-digit verification code below to confirm your contact email for your ArchSaga studio submission:
+      </p>
+      <div style="margin:0 auto 22px auto;display:inline-block;padding:16px 32px;border:1px solid #E4E4E7;border-radius:12px;background-color:#FFFFFF;">
+        <span style="font-size:32px;line-height:1;font-weight:800;letter-spacing:8px;color:#09090B;">${escapeEmailHtml(otp)}</span>
+      </div>
+      <p style="margin:0 0 10px 0;font-size:13.5px;color:#52525B;">
+        This code is valid for <strong>10 minutes</strong>. For your security, please do not share this code with anyone.
+      </p>
+      <p style="margin:0;font-size:12.5px;color:#71717A;">
+        If you did not initiate this studio registration on ArchSaga, you may safely ignore this email.
+      </p>
+    `
+  });
+}
+
+function buildStudioWelcomeEmailHtml({ name, role, city, country, referenceId, consentVersion }) {
+  const safeName = escapeEmailHtml(name);
+  const safeRole = escapeEmailHtml(role);
+  const safeLocation = escapeEmailHtml([city, country].filter(Boolean).join(', '));
+  const safeRef = escapeEmailHtml(referenceId);
+  const safeVer = escapeEmailHtml(consentVersion);
+
+  return renderBrandedWhiteEmail({
+    heading: 'Welcome to ArchSaga Worldwide',
+    bodyHtml: `
+      <p style="margin:0 0 20px 0;color:#52525B;">
+        Thank you for registering <strong style="color:#09090B;">${safeName}</strong>. Your studio profile has been received and queued for pre-launch verification.
+      </p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:420px;margin:0 auto 22px auto;border:1px solid #E4E4E7;border-radius:12px;background-color:#FFFFFF;">
+        <tr>
+          <td align="center" style="padding:18px 20px;text-align:center;font-size:13.5px;line-height:1.8;color:#3F3F46;">
+            <div><strong>Reference ID:</strong> ${safeRef}</div>
+            <div><strong>Category:</strong> ${safeRole}</div>
+            <div><strong>Location:</strong> ${safeLocation}</div>
+            <div><strong>Status:</strong> Pending Verification</div>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0 0 12px 0;font-size:14px;color:#52525B;">
+        Our verification team will review your statutory license credentials before publishing your profile on the upcoming global ArchSaga directory.
+      </p>
+      <p style="margin:0;font-size:12.5px;color:#71717A;">
+        DPDP Act 2023 Consent Version: ${safeVer} &middot; To update or withdraw consent anytime, email <a href="mailto:privacy@archsaga.com" style="color:#09090B;text-decoration:underline;">privacy@archsaga.com</a>.
+      </p>
+    `
+  });
+}
+
+async function handlePublicSendStudioOtp(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const ipRlKey = `ratelimit:pubotp:ip:${ip}`;
+  const ipAttempts = Number((await env.KV.get(ipRlKey)) || 0);
+  if (ipAttempts >= 12) {
+    return jsonResponse({ error: 'Too many OTP requests. Please wait and try again later.' }, 429);
+  }
+
+  const body = await readJsonBody(request);
+  const email = String(body?.email || '').trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'Please enter a valid Contact Email address.' }, 400);
+  }
+
+  const cooldownKey = `pubotp:cooldown:${email}`;
+  const inCooldown = await env.KV.get(cooldownKey);
+  if (inCooldown) {
+    return jsonResponse({ error: 'OTP already sent. Please wait 60 seconds before requesting another.' }, 429);
+  }
+
+  const otp = generateSixDigitOtp();
+  await env.KV.put(`pubotp:challenge:${email}`, JSON.stringify({ otp, attempts: 0 }), { expirationTtl: 600 });
+  await env.KV.put(cooldownKey, '1', { expirationTtl: 60 });
+  await env.KV.put(ipRlKey, String(ipAttempts + 1), { expirationTtl: 3600 }).catch(() => {});
+
+  let delivery = { sentViaResend: false };
+  try {
+    delivery = await sendEmailViaResend(
+      {
+        to: email,
+        subject: `Your ArchSaga Verification Code: ${otp}`,
+        html: buildStudioOtpEmailHtml(otp)
+      },
+      env
+    );
+  } catch (err) {
+    await env.KV.delete(`pubotp:challenge:${email}`).catch(() => {});
+    await env.KV.delete(cooldownKey).catch(() => {});
+    return jsonResponse({ error: err.message || 'Unable to deliver verification OTP email right now.' }, 502);
+  }
+
+  const payload = {
+    ok: true,
+    email,
+    maskedEmail: maskEmailAddress(email),
+    expiresInSeconds: 600
+  };
+  if (!delivery.sentViaResend && (env.ENVIRONMENT || 'local') === 'local') {
+    payload.devOtp = otp;
+  }
+  return jsonResponse(payload);
+}
+
+async function handlePublicVerifyStudioOtp(request, env) {
+  const body = await readJsonBody(request);
+  const email = String(body?.email || '').trim().toLowerCase();
+  const code = String(body?.otp || '').trim();
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'Please enter a valid Contact Email address.' }, 400);
+  }
+  if (!/^\d{6}$/.test(code)) {
+    return jsonResponse({ error: 'Please enter the 6-digit OTP sent to your email.' }, 400);
+  }
+
+  const challengeKey = `pubotp:challenge:${email}`;
+  const raw = await env.KV.get(challengeKey);
+  if (!raw) {
+    return jsonResponse({ error: 'OTP expired or not found. Please request a new code.' }, 400);
+  }
+
+  let record;
+  try {
+    record = JSON.parse(raw);
+  } catch {
+    record = null;
+  }
+  if (!record || !record.otp) {
+    return jsonResponse({ error: 'OTP expired. Please request a new code.' }, 400);
+  }
+
+  if (record.otp !== code) {
+    const nextAttempts = Number(record.attempts || 0) + 1;
+    if (nextAttempts >= 5) {
+      await env.KV.delete(challengeKey);
+      return jsonResponse({ error: 'Too many invalid OTP attempts. Please request a new code.' }, 429);
+    }
+    await env.KV.put(challengeKey, JSON.stringify({ otp: record.otp, attempts: nextAttempts }), { expirationTtl: 600 });
+    return jsonResponse({ error: 'Invalid 6-digit OTP code. Please check and try again.' }, 401);
+  }
+
+  await env.KV.delete(challengeKey);
+  const emailVerificationToken = generateRandomToken(20);
+  await env.KV.put(
+    `pubotp:verified:${emailVerificationToken}`,
+    JSON.stringify({ email }),
+    { expirationTtl: 1800 }
+  );
+
+  return jsonResponse({
+    ok: true,
+    email,
+    emailVerificationToken
+  });
+}
+
 async function handlePublicSubmitStudio(request, env) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const rlKey = `ratelimit:submit:${ip}`;
@@ -834,6 +1055,7 @@ async function handlePublicSubmitStudio(request, env) {
   const name = String(body.name || '').trim();
   const ownerName = String(body.owner_name || '').trim();
   const email = String(body.email || '').trim().toLowerCase();
+  const emailVerificationToken = String(body.emailVerificationToken || '').trim();
   const website = String(body.website || '').trim();
   const countryRaw = String(body.country || '').trim();
   const country = normalizeGlobeCountryName(countryRaw);
@@ -851,8 +1073,24 @@ async function handlePublicSubmitStudio(request, env) {
   if (website && !/^https?:\/\//i.test(website)) {
     return jsonResponse({ error: 'Official Website URL must start with http:// or https://.' }, 400);
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return jsonResponse({ error: 'Please enter a valid Contact Email address.' }, 400);
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'Contact Email is required and must be valid.' }, 400);
+  }
+
+  const verifiedKey = emailVerificationToken ? `pubotp:verified:${emailVerificationToken}` : '';
+  const verifiedRaw = verifiedKey ? await env.KV.get(verifiedKey) : null;
+  let verifiedRecord = null;
+  if (verifiedRaw) {
+    try {
+      verifiedRecord = JSON.parse(verifiedRaw);
+    } catch {
+      verifiedRecord = null;
+    }
+  }
+  if (!verifiedRecord || verifiedRecord.email !== email) {
+    return jsonResponse({
+      error: 'Please verify your Contact Email with the 6-digit OTP before submitting.'
+    }, 403);
   }
 
   const countryRule = await env.DB.prepare(
@@ -907,6 +1145,7 @@ async function handlePublicSubmitStudio(request, env) {
   ).run();
 
   const newId = insertRes.meta.last_row_id;
+  await env.KV.delete(verifiedKey).catch(() => {});
   await env.KV.put(rlKey, String(attempts + 1), { expirationTtl: 3600 }).catch(() => {});
 
   try {
@@ -918,31 +1157,37 @@ async function handlePublicSubmitStudio(request, env) {
       country,
       [city, state, country].filter(Boolean).join(', '),
       `SUB-${newId}`,
-      `${role} submitted via public Coming Soon form (DPDP Consent ${consentVersion}).`
+      `${role} submitted via public Coming Soon form (Email OTP Verified · DPDP Consent ${consentVersion}).`
     ).run();
   } catch {
     // Non-blocking admin notification
   }
 
-  await logAudit(env, email || name, 'PUBLIC_STUDIO_SUBMIT', 'provider', newId, {
+  await logAudit(env, email, 'PUBLIC_STUDIO_SUBMIT', 'provider', newId, {
     country,
     city,
+    emailVerified: true,
     dpdpConsentVersion: consentVersion
   });
 
-  if (email) {
-    try {
-      await sendEmailViaResend(
-        {
-          to: email,
-          subject: `ArchSaga Studio Submission Received — ${name}`,
-          html: `<div style="font-family:Inter,Arial,sans-serif;padding:24px;color:#111;"><h2 style="margin:0 0 12px;">Thank you for submitting ${name}</h2><p style="margin:0 0 12px;">We have received your ${role} submission for <strong>${city}, ${country}</strong> (Reference: <strong>SUB-${newId}</strong>).</p><p style="margin:0 0 12px;">Our verification team will review your registration details and notify you before going live on ArchSaga.</p><p style="margin:16px 0 0;color:#666;font-size:12.5px;">Recorded DPDP Act 2023 Consent Version: ${consentVersion}. To update or withdraw consent anytime, email <a href="mailto:privacy@archsaga.com">privacy@archsaga.com</a>.</p></div>`
-        },
-        env
-      );
-    } catch {
-      // Do not fail submission if transactional email fails
-    }
+  try {
+    await sendEmailViaResend(
+      {
+        to: email,
+        subject: `Welcome to ArchSaga — Studio Submission Received (SUB-${newId})`,
+        html: buildStudioWelcomeEmailHtml({
+          name,
+          role,
+          city,
+          country,
+          referenceId: `SUB-${newId}`,
+          consentVersion
+        })
+      },
+      env
+    );
+  } catch {
+    // Do not fail submission if transactional email fails
   }
 
   return jsonResponse({
@@ -1834,6 +2079,12 @@ export default {
         }
         if (url.pathname === '/api/public/country-rules' && request.method === 'GET') {
           return await handlePublicCountryRules(env);
+        }
+        if (url.pathname === '/api/public/send-studio-otp' && request.method === 'POST') {
+          return await handlePublicSendStudioOtp(request, env);
+        }
+        if (url.pathname === '/api/public/verify-studio-otp' && request.method === 'POST') {
+          return await handlePublicVerifyStudioOtp(request, env);
         }
         if (url.pathname === '/api/public/submit-studio' && request.method === 'POST') {
           return await handlePublicSubmitStudio(request, env);
