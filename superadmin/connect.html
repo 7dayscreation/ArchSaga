@@ -240,20 +240,20 @@
               </div>
               <div class="settings-card-body">
                 <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Webhook Dispatch</span>
+                      <span class="toggle-description">Webhook signing secret is managed exclusively in Cloudflare Worker Variables/Secrets.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
                   <label class="form-label">Lead Dispatch Webhook URL</label>
                   <div class="api-key-field">
                     <input type="text" class="form-input" value="https://api.archsaga.com/v1/webhooks/lead-dispatch">
                     <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="form-row">
-                  <label class="form-label">Signing Secret</label>
-                  <div class="api-key-field">
-                    <input type="password" class="form-input" value="whsec_archsaga_connect_99812">
-                    <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
                       <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i><span>Copy</span></button>
                     </div>
                   </div>

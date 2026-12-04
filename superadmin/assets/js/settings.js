@@ -523,9 +523,9 @@
   // =============================================
   function initResendAndTurnstileSettings() {
     var resendBadge = document.getElementById('resendStatusBadge');
+    var resendToggle = document.getElementById('resendEnabledToggle');
     var turnstileBadge = document.getElementById('turnstileStatusBadge');
     var turnstileToggle = document.getElementById('turnstileEnabledToggle');
-    var turnstileSiteKey = document.getElementById('turnstileSiteKeyInput');
     var turnstileTheme = document.getElementById('turnstileThemeSelect');
     var turnstileTargetsGroup = document.getElementById('turnstileTargetsGroup');
     var turnstileSaveBtn = document.getElementById('turnstileSaveBtn');
@@ -567,7 +567,6 @@
       }
       return {
         enabled: Boolean(turnstileToggle && turnstileToggle.checked),
-        sitekey: turnstileSiteKey ? turnstileSiteKey.value.trim() : '0x4AAAAAAAcxywv95VLg_W8G',
         theme: turnstileTheme ? turnstileTheme.value : 'light',
         targets: targets
       };
@@ -575,7 +574,7 @@
 
     function collectEmailPayload() {
       return {
-        enabled: true,
+        enabled: resendToggle ? Boolean(resendToggle.checked) : true,
         fromEmail: resendFromEmail ? resendFromEmail.value.trim() : 'noreply@archsaga.com',
         fromName: resendFromName ? resendFromName.value.trim() : 'ArchSaga',
         replyTo: resendReplyTo ? resendReplyTo.value.trim() : 'support@archsaga.com',
@@ -591,15 +590,13 @@
           var emailCfg = s.email_config || {};
           var tsCfg = s.turnstile_config || {};
 
+          if (resendToggle) resendToggle.checked = emailCfg.enabled !== false;
           if (resendFromEmail && emailCfg.fromEmail) resendFromEmail.value = emailCfg.fromEmail;
           if (resendFromName && emailCfg.fromName) resendFromName.value = emailCfg.fromName;
           if (resendReplyTo && emailCfg.replyTo) resendReplyTo.value = emailCfg.replyTo;
           if (resendTemplate && emailCfg.template) resendTemplate.value = emailCfg.template;
-          setBadge(resendBadge, Boolean(sec.resendConfigured && emailCfg.enabled !== false), 'Connected', 'Not Connected');
+          setBadge(resendBadge, Boolean(sec.resendConfigured && emailCfg.enabled !== false), 'Connected', emailCfg.enabled === false ? 'Disabled' : 'Missing Secret');
 
-          if (turnstileSiteKey && (tsCfg.sitekey || sec.turnstileSitekey)) {
-            turnstileSiteKey.value = tsCfg.sitekey || sec.turnstileSitekey;
-          }
           if (turnstileTheme && tsCfg.theme) turnstileTheme.value = tsCfg.theme;
           if (turnstileToggle) turnstileToggle.checked = tsCfg.enabled !== false;
           if (turnstileTargetsGroup && Array.isArray(tsCfg.targets)) {
@@ -607,11 +604,27 @@
               cb.checked = tsCfg.targets.indexOf(cb.value) !== -1;
             });
           }
-          var tsActive = Boolean((tsCfg.enabled !== false) && sec.turnstileSecretConfigured);
-          setBadge(turnstileBadge, tsActive, 'Active', tsCfg.enabled === false ? 'Disabled' : 'Missing Secret');
+          var tsActive = Boolean((tsCfg.enabled !== false) && sec.turnstileSecretConfigured && sec.turnstileSitekeyConfigured);
+          setBadge(turnstileBadge, tsActive, 'Active', tsCfg.enabled === false ? 'Disabled' : 'Missing Worker Var');
           return data;
         })
         .catch(function () {});
+    }
+
+    if (resendToggle) {
+      resendToggle.addEventListener('change', function () {
+        var payload = collectEmailPayload();
+        apiCall('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'email_config', value: payload })
+        })
+          .then(function () {
+            setBadge(resendBadge, payload.enabled, 'Connected', 'Disabled');
+            showSaveToast(payload.enabled ? 'Resend Email API turned ON!' : 'Resend Email API turned OFF.');
+          })
+          .catch(function (err) { showSaveToast(err.message); });
+      });
     }
 
     if (turnstileToggle) {
@@ -652,10 +665,10 @@
         e.preventDefault();
         refreshSettingsFromApi().then(function (data) {
           var sec = (data && data.secrets) || {};
-          if (sec.turnstileSecretConfigured) {
-            showSaveToast('Turnstile Secret & Site Key verified!');
+          if (sec.turnstileSecretConfigured && sec.turnstileSitekeyConfigured) {
+            showSaveToast('Cloudflare Turnstile Worker Variables verified!');
           } else {
-            showSaveToast('TURNSTILE_SECRET is missing on Worker.');
+            showSaveToast('Turnstile Worker Variable/Secret is missing.');
           }
         });
       });
@@ -664,12 +677,14 @@
     if (resendSaveBtn) {
       resendSaveBtn.addEventListener('click', function (e) {
         e.preventDefault();
+        var payload = collectEmailPayload();
         apiCall('/api/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ key: 'email_config', value: collectEmailPayload() })
+          body: JSON.stringify({ key: 'email_config', value: payload })
         })
           .then(function () {
+            setBadge(resendBadge, payload.enabled, 'Connected', 'Disabled');
             showSaveToast('Resend email settings saved to D1!');
           })
           .catch(function (err) { showSaveToast(err.message); });

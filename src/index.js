@@ -392,13 +392,12 @@ async function handleAuth(request, url, env) {
   if (path === '/api/auth/config' && request.method === 'GET') {
     const turnstileCfg = await getPlatformSetting(env, 'turnstile_config', {
       enabled: true,
-      sitekey: env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G',
       theme: 'light',
       targets: ['admin_login', 'contact_form']
     });
     const emailCfg = await getPlatformSetting(env, 'email_config', { enabled: true });
     const hasTurnstileSecret = Boolean(env.TURNSTILE_SECRET) || (env.ENVIRONMENT || 'local') === 'local';
-    const sitekey = String(turnstileCfg.sitekey || env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G').trim();
+    const sitekey = String(env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G').trim();
     const targets = Array.isArray(turnstileCfg.targets) ? turnstileCfg.targets : ['admin_login'];
     return jsonResponse({
       turnstileEnabled: Boolean(turnstileCfg.enabled && hasTurnstileSecret && sitekey && targets.includes('admin_login')),
@@ -1348,7 +1347,6 @@ async function handleSettings(request, url, env, auth) {
       }),
       getPlatformSetting(env, 'turnstile_config', {
         enabled: true,
-        sitekey: env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G',
         theme: 'light',
         targets: ['admin_login', 'contact_form']
       }),
@@ -1359,14 +1357,18 @@ async function handleSettings(request, url, env, auth) {
     return jsonResponse({
       settings: {
         email_config: emailConfig,
-        turnstile_config: turnstileConfig,
+        turnstile_config: {
+          enabled: turnstileConfig.enabled !== false,
+          theme: turnstileConfig.theme || 'light',
+          targets: Array.isArray(turnstileConfig.targets) ? turnstileConfig.targets : ['admin_login', 'contact_form']
+        },
         sla_policy: slaPolicy,
         notification_prefs: notificationPrefs
       },
       secrets: {
         resendConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_API_KEY !== 're_local_placeholder'),
         turnstileSecretConfigured: Boolean(env.TURNSTILE_SECRET),
-        turnstileSitekey: String(turnstileConfig.sitekey || env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G')
+        turnstileSitekeyConfigured: Boolean(env.TURNSTILE_SITEKEY)
       }
     });
   }
@@ -1383,7 +1385,8 @@ async function handleSettings(request, url, env, auth) {
     if (key === 'turnstile_config') {
       delete sanitizedValue.secret;
       delete sanitizedValue.secretKey;
-      sanitizedValue.sitekey = String(sanitizedValue.sitekey || env.TURNSTILE_SITEKEY || '0x4AAAAAAAcxywv95VLg_W8G').trim();
+      delete sanitizedValue.sitekey;
+      delete sanitizedValue.siteKey;
       sanitizedValue.enabled = Boolean(sanitizedValue.enabled);
     }
     if (key === 'email_config') {

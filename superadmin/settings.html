@@ -344,24 +344,23 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 <div class="flex-between" style="width:100%;">
                   <div>
                     <h3>Resend Email API</h3>
-                    <p>Configure Resend for transactional emails.</p>
+                    <p>Enable or test transactional emails powered by Cloudflare Worker Variables.</p>
                   </div>
                   <span class="status-badge connected" id="resendStatusBadge"><span class="status-dot"></span> Connected</span>
                 </div>
               </div>
               <div class="settings-card-body">
                 <div class="form-row">
-                  <label class="form-label">Resend API Key
-                    <span class="form-description">Stored securely in Cloudflare Worker Secret (<code>RESEND_API_KEY</code>) &bull; <a href="https://resend.com" target="_blank"
-                        rel="noopener">resend.com/api-keys</a></span>
-                  </label>
-                  <div class="api-key-field">
-                    <input type="password" class="form-input" id="resendApiKeyInput" placeholder="Configured via Worker Secret (RESEND_API_KEY)" value="********************************" readonly>
-                    <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-toggle-btn" title="Protected secret"><i class="fas fa-lock"></i></button>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" id="resendEnabledToggle" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Resend Email API</span>
+                      <span class="toggle-description">API credentials are stored exclusively in Cloudflare Worker Variables/Secrets (not in Superadmin).</span>
                     </div>
-                  </div>
+                  </label>
                 </div>
+                <hr class="section-divider">
                 <div class="form-grid">
                   <div class="form-row">
                     <label class="form-label" for="resendFromEmail">From Email Address</label>
@@ -389,7 +388,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
                 <div class="form-row">
                   <label class="form-label" for="resendTestEmailInput">Test Email Address
-                    <span class="form-description">Send a test email to verify your configuration.</span>
+                    <span class="form-description">Send a test email to verify your Cloudflare Worker Resend secret.</span>
                   </label>
                   <div style="display:flex;gap:10px;">
                     <input type="email" class="form-input" id="resendTestEmailInput" placeholder="info@archsaga.com" style="flex:1;">
@@ -438,23 +437,15 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                       <input type="text" class="form-input" placeholder="your-email@gmail.com">
                     </div>
                     <div class="form-row">
-                      <label class="form-label">SMTP Password</label>
-                      <div class="api-key-field">
-                        <input type="password" class="form-input" placeholder="App password">
-                        <div class="api-key-actions">
-                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                        </div>
-                      </div>
+                      <label class="form-label">Encryption</label>
+                      <select class="form-select">
+                        <option value="tls">TLS</option>
+                        <option value="ssl">SSL</option>
+                        <option value="none">None</option>
+                      </select>
                     </div>
                   </div>
-                  <div class="form-row">
-                    <label class="form-label">Encryption</label>
-                    <select class="form-select">
-                      <option value="tls">TLS</option>
-                      <option value="ssl">SSL</option>
-                      <option value="none">None</option>
-                    </select>
-                  </div>
+                  <p class="form-description">SMTP credentials are managed in Cloudflare Worker Variables/Secrets.</p>
                 </div>
               </div>
               <div class="settings-card-footer">
@@ -479,6 +470,16 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
               <div class="settings-card-body">
                 <div class="form-row">
                   <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input">
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Razorpay Gateway</span>
+                      <span class="toggle-description">Razorpay Key ID, Key Secret, and Webhook Secret are stored exclusively in Cloudflare Worker Variables/Secrets.</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="toggle-switch">
                     <input type="checkbox" class="toggle-input" checked>
                     <span class="toggle-track"></span>
                     <div>
@@ -486,40 +487,6 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                       <span class="toggle-description">Use test credentials. Disable for production payments.</span>
                     </div>
                   </label>
-                </div>
-                <hr class="section-divider">
-                <div class="form-row">
-                  <label class="form-label">Razorpay Key ID
-                    <span class="form-description">Found in Razorpay Dashboard → Settings → API Keys.</span>
-                  </label>
-                  <div class="api-key-field">
-                    <input type="password" class="form-input" placeholder="rzp_test_xxxxxxxxxxxx">
-                    <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                      <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
-                        <span>Copy</span></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="form-row">
-                  <label class="form-label">Razorpay Key Secret</label>
-                  <div class="api-key-field">
-                    <input type="password" class="form-input" placeholder="xxxxxxxxxxxxxxxxxxxxxxxx">
-                    <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="form-row">
-                  <label class="form-label">Webhook Secret
-                    <span class="form-description">For verifying Razorpay webhook signatures.</span>
-                  </label>
-                  <div class="api-key-field">
-                    <input type="password" class="form-input" placeholder="whsec_xxxxxxxxxxxxxxx">
-                    <div class="api-key-actions">
-                      <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                    </div>
-                  </div>
                 </div>
                 <hr class="section-divider">
                 <div class="form-grid">
@@ -571,7 +538,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 <div class="flex-between" style="width:100%;">
                   <div>
                     <h3>CloudFlare Turnstile Captcha</h3>
-                    <p>Protect forms from spam and bots using CloudFlare Turnstile.</p>
+                    <p>Manage Turnstile protection rules. Site Key &amp; Secret Key live exclusively in Cloudflare Worker Variables/Secrets.</p>
                   </div>
                   <span class="status-badge connected" id="turnstileStatusBadge"><span class="status-dot"></span> Active</span>
                 </div>
@@ -589,30 +556,6 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
                 <div class="toggle-dependent">
                   <hr class="section-divider">
-                  <div class="form-row">
-                    <label class="form-label" for="turnstileSiteKeyInput">Site Key
-                      <span class="form-description">Get from <a href="https://dash.cloudflare.com" target="_blank"
-                          rel="noopener">CloudFlare Dashboard</a> → Turnstile.</span>
-                    </label>
-                    <div class="api-key-field">
-                      <input type="text" class="form-input" id="turnstileSiteKeyInput" value="0x4AAAAAAAcxywv95VLg_W8G" placeholder="0x4AAAAAAXXXXXXXXXXXXXXX">
-                      <div class="api-key-actions">
-                        <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
-                          <span>Copy</span></button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <label class="form-label" for="turnstileSecretInput">Secret Key
-                      <span class="form-description">Stored securely in Cloudflare Worker Secret (<code>TURNSTILE_SECRET</code>).</span>
-                    </label>
-                    <div class="api-key-field">
-                      <input type="password" class="form-input" id="turnstileSecretInput" value="********************************" readonly>
-                      <div class="api-key-actions">
-                        <button type="button" class="api-key-btn" title="Protected secret"><i class="fas fa-lock"></i></button>
-                      </div>
-                    </div>
-                  </div>
                   <div class="form-row">
                     <label class="form-label">Apply Captcha To</label>
                     <div class="checkbox-group" id="turnstileTargetsGroup">
@@ -633,7 +576,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button type="button" class="btn-test" id="turnstileVerifyBtn" data-api-managed="true">Verify Integration</button>
+                <button type="button" class="btn-test" id="turnstileVerifyBtn" data-api-managed="true">Test Turnstile</button>
                 <button type="button" class="btn-save" id="turnstileSaveBtn" data-api-managed="true">Save Captcha</button>
               </div>
             </div>
@@ -1030,18 +973,6 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   </div>
                   <div class="toggle-dependent"
                     style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;margin-top:16px;">
-                    <div class="form-row">
-                      <label class="form-label">OpenAI API Key</label>
-                      <div class="api-key-field">
-                        <input type="password" class="form-input"
-                          placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
-                        <div class="api-key-actions">
-                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                          <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
-                            <span>Copy</span></button>
-                        </div>
-                      </div>
-                    </div>
                     <div class="form-grid">
                       <div class="form-row">
                         <label class="form-label">Model</label>
@@ -1057,6 +988,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                         <input type="number" class="form-input" value="4096" min="100" max="16000">
                       </div>
                     </div>
+                    <p class="form-description">API key is managed in Cloudflare Worker Variables/Secrets.</p>
                   </div>
                 </div>
 
@@ -1082,17 +1014,6 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="toggle-dependent"
                     style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;margin-top:16px;">
                     <div class="form-row">
-                      <label class="form-label">Gemini API Key</label>
-                      <div class="api-key-field">
-                        <input type="password" class="form-input" placeholder="AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX">
-                        <div class="api-key-actions">
-                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                          <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
-                            <span>Copy</span></button>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="form-row">
                       <label class="form-label">Model</label>
                       <select class="form-select">
                         <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro</option>
@@ -1100,6 +1021,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                         <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
                       </select>
                     </div>
+                    <p class="form-description">API key is managed in Cloudflare Worker Variables/Secrets.</p>
                   </div>
                 </div>
 
@@ -1125,18 +1047,6 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="toggle-dependent"
                     style="max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;margin-top:16px;">
                     <div class="form-row">
-                      <label class="form-label">Anthropic API Key</label>
-                      <div class="api-key-field">
-                        <input type="password" class="form-input"
-                          placeholder="sk-ant-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
-                        <div class="api-key-actions">
-                          <button type="button" class="api-key-btn api-toggle-btn"><i class="fas fa-eye"></i></button>
-                          <button type="button" class="api-key-btn api-copy-btn"><i class="fas fa-copy"></i>
-                            <span>Copy</span></button>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="form-row">
                       <label class="form-label">Model</label>
                       <select class="form-select">
                         <option value="claude-sonnet-4" selected>Claude Sonnet 4</option>
@@ -1144,6 +1054,7 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                         <option value="claude-3-opus">Claude 3 Opus</option>
                       </select>
                     </div>
+                    <p class="form-description">API key is managed in Cloudflare Worker Variables/Secrets.</p>
                   </div>
                 </div>
 
