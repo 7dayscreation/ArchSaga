@@ -46,10 +46,9 @@
         <h2>2. Personal Data We Collect</h2>
         <p>When an architect, interior designer, material supplier, or visitor submits details on ArchSaga, we collect only specific, itemized information needed for verification and directory listing:</p>
         <ul>
-          <li><strong>Studio &amp; Principal Identity:</strong> Firm name, principal architect or contact person name, and professional category.</li>
-          <li><strong>Contact Details:</strong> Business email address, optional phone or WhatsApp number, and official studio website URL.</li>
-          <li><strong>Statutory &amp; Location Details:</strong> Country, state, city, base rate per sq.ft, offered services, and statutory licensing or registration number (such as COA India, RERA/Municipality, AIA, RIBA, or BOA credentials).</li>
-          <li><strong>Optional Uploaded Records:</strong> Studio banner images and registration proof documents uploaded voluntarily during verification.</li>
+          <li><strong>Studio &amp; Principal Identity:</strong> Studio/Firm name, principal architect or contact person name, and category.</li>
+          <li><strong>Contact Details:</strong> Contact email address and official website URL (when provided).</li>
+          <li><strong>Statutory &amp; Location Details:</strong> Country, state/region, city, price per sq.ft, offered services, and statutory registration/license number (such as COA India, RERA/Municipality, AIA, or RIBA credentials).</li>
           <li><strong>Technical &amp; Security Metadata:</strong> Edge geolocation (country/city via Cloudflare), Cloudflare Turnstile bot-verification signals, and recorded DPDP consent timestamp &amp; version.</li>
         </ul>
       </section>
@@ -67,7 +66,7 @@
       <section class="legal-section">
         <h2>4. Explicit Consent &amp; Storage Infrastructure</h2>
         <p>
-          Every public studio submission requires an explicit, un-prechecked affirmative consent tickmark under <strong>Section 6 of the DPDP Act, 2023</strong>. Unapproved (<code>Pending</code>) submissions are not displayed publicly. All records are stored on Cloudflare Workers infrastructure: structured studio and consent metadata in <strong>Cloudflare D1</strong>, rate-limit and cache states in <strong>Cloudflare KV</strong>, and uploaded media/license documents in <strong>Cloudflare R2</strong> (with license verification files restricted behind authenticated Superadmin access). Transactional notices are delivered using <strong>Resend</strong>.
+          Every public studio submission requires an explicit, un-prechecked affirmative consent tickmark under <strong>Section 6 of the DPDP Act, 2023</strong>. Unapproved (<code>Pending</code>) submissions are not displayed publicly. All records are stored on Cloudflare Workers infrastructure: structured studio and consent metadata in <strong>Cloudflare D1</strong> and rate-limit/cache states in <strong>Cloudflare KV</strong>. Transactional confirmation emails (when a contact email is provided) are delivered using <strong>Resend</strong>.
         </p>
       </section>
 

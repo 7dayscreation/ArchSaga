@@ -797,53 +797,6 @@ async function handlePublicCountryRules(env) {
   });
 }
 
-async function handlePublicUpload(request, url, env) {
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
-  const rlKey = `ratelimit:upload:${ip}`;
-  const currentCount = Number((await env.KV.get(rlKey)) || 0);
-  if (currentCount >= 20) {
-    return jsonResponse({ error: 'Upload rate limit exceeded. Please try again later.' }, 429);
-  }
-
-  const kind = url.searchParams.get('kind') === 'license' ? 'licenses' : 'banner';
-  const contentType = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-  const allowedImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
-  const allowedLicenseTypes = [...allowedImageTypes, 'application/pdf'];
-  const allowed = kind === 'licenses' ? allowedLicenseTypes : allowedImageTypes;
-
-  if (!allowed.includes(contentType)) {
-    return jsonResponse({
-      error: kind === 'licenses'
-        ? 'Only PNG, JPG, WEBP, or PDF files are allowed for license proof.'
-        : 'Only PNG, JPG, or WEBP images are allowed for studio banner.'
-    }, 400);
-  }
-
-  const data = await request.arrayBuffer();
-  if (!data || data.byteLength === 0) {
-    return jsonResponse({ error: 'Uploaded file is empty.' }, 400);
-  }
-  if (data.byteLength > 5 * 1024 * 1024) {
-    return jsonResponse({ error: 'Maximum file size is 5 MB.' }, 400);
-  }
-
-  const extMap = {
-    'image/png': 'png',
-    'image/jpeg': 'jpg',
-    'image/webp': 'webp',
-    'application/pdf': 'pdf'
-  };
-  const ext = extMap[contentType] || 'bin';
-  const key = `providers/pending/${kind}/${Date.now()}-${generateRandomToken(6)}.${ext}`;
-
-  const uploaded = await env.R2.put(key, data, {
-    httpMetadata: { contentType }
-  });
-  await env.KV.put(rlKey, String(currentCount + 1), { expirationTtl: 3600 }).catch(() => {});
-
-  return jsonResponse({ ok: true, key: uploaded.key, size: uploaded.size }, 201);
-}
-
 async function handlePublicSubmitStudio(request, env) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const rlKey = `ratelimit:submit:${ip}`;
@@ -877,48 +830,54 @@ async function handlePublicSubmitStudio(request, env) {
 
   const validRoles = ['Architect', 'Interior', 'Supplier'];
   const role = validRoles.includes(body.role) ? body.role : 'Architect';
+  const specialty = role === 'Interior' ? 'Interior Designer' : role;
   const name = String(body.name || '').trim();
   const ownerName = String(body.owner_name || '').trim();
   const email = String(body.email || '').trim().toLowerCase();
-  const phone = String(body.phone || '').trim();
   const website = String(body.website || '').trim();
   const countryRaw = String(body.country || '').trim();
   const country = normalizeGlobeCountryName(countryRaw);
   const state = String(body.state || '').trim();
   const city = String(body.city || '').trim();
-  const specialty = String(body.specialty || role).trim();
-  const feeDisplay = String(body.fee_display || '').trim();
+  const rawFee = String(body.fee_display || '').trim();
   const licenseNumber = String(body.license_number || '').trim();
   const services = Array.isArray(body.services)
     ? body.services.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 8)
     : [];
 
-  if (!name || !ownerName || !country || !city) {
-    return jsonResponse({ error: 'Firm Name, Principal Name, Country, and City are required.' }, 400);
-  }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return jsonResponse({ error: 'Please enter a valid contact email address.' }, 400);
+  if (!name || !country || !city) {
+    return jsonResponse({ error: 'Studio / Firm Name, Country, and City are required.' }, 400);
   }
   if (website && !/^https?:\/\//i.test(website)) {
-    return jsonResponse({ error: 'Website URL must start with http:// or https://.' }, 400);
+    return jsonResponse({ error: 'Official Website URL must start with http:// or https://.' }, 400);
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'Please enter a valid Contact Email address.' }, 400);
   }
 
   const countryRule = await env.DB.prepare(
-    'SELECT license_title, is_required FROM country_licenses WHERE lower(country_name) = lower(?) OR lower(code) = lower(?) LIMIT 1'
+    'SELECT license_title, currency_symbol, is_required FROM country_licenses WHERE lower(country_name) = lower(?) OR lower(code) = lower(?) LIMIT 1'
   ).bind(countryRaw, countryRaw).first();
 
   if (countryRule && Number(countryRule.is_required) === 1 && !licenseNumber) {
     return jsonResponse({
-      error: `${countryRule.license_title || 'Statutory License Number'} is required for ${country}.`
+      error: `${countryRule.license_title || 'Registered License Number'} is required for ${country}.`
     }, 400);
   }
 
-  const bannerKey = String(body.banner_r2_key || '').startsWith('providers/pending/banner/')
-    ? String(body.banner_r2_key)
-    : '';
-  const licenseKey = String(body.license_r2_key || '').startsWith('providers/pending/licenses/')
-    ? String(body.license_r2_key)
-    : '';
+  let feeDisplay = '—';
+  if (rawFee) {
+    if (/^\d+(\.\d+)?$/.test(rawFee)) {
+      const rawSym = (countryRule && countryRule.currency_symbol)
+        ? String(countryRule.currency_symbol).replace(/\s*\/\s*sq\.?ft\b/gi, '').trim()
+        : '';
+      const sym = rawSym || (country === 'India' ? '₹' : country === 'UAE' ? 'AED' : country === 'UK' ? '£' : '$');
+      const sep = /^[A-Za-z]+$/.test(sym) ? ' ' : '';
+      feeDisplay = `${sym}${sep}${rawFee} / sq.ft`;
+    } else {
+      feeDisplay = rawFee;
+    }
+  }
 
   const consentVersion = '2026-v1';
   const consentNotice = 'DPDP Act 2023 Section 6 explicit consent for studio verification, directory publication upon approval, and inquiry routing.';
@@ -929,13 +888,12 @@ async function handlePublicSubmitStudio(request, env) {
       country, state, city, status, rating, projects_count, services_json,
       banner_r2_key, license_r2_key,
       dpdp_consent, dpdp_consent_version, dpdp_consent_at, dpdp_consent_notice, submission_source
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 0, 0, ?, ?, ?, 1, ?, datetime('now'), ?, 'public_form')`
+    ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, 'Pending', 0, 0, ?, '', '', 1, ?, datetime('now'), ?, 'public_form')`
   ).bind(
     role,
     name,
     ownerName,
     email,
-    phone,
     website,
     specialty,
     feeDisplay,
@@ -944,8 +902,6 @@ async function handlePublicSubmitStudio(request, env) {
     state,
     city,
     JSON.stringify(services),
-    bannerKey,
-    licenseKey,
     consentVersion,
     consentNotice
   ).run();
@@ -968,23 +924,25 @@ async function handlePublicSubmitStudio(request, env) {
     // Non-blocking admin notification
   }
 
-  await logAudit(env, email, 'PUBLIC_STUDIO_SUBMIT', 'provider', newId, {
+  await logAudit(env, email || name, 'PUBLIC_STUDIO_SUBMIT', 'provider', newId, {
     country,
     city,
     dpdpConsentVersion: consentVersion
   });
 
-  try {
-    await sendEmailViaResend(
-      {
-        to: email,
-        subject: `ArchSaga Studio Submission Received — ${name}`,
-        html: `<div style="font-family:Inter,Arial,sans-serif;padding:24px;color:#111;"><h2 style="margin:0 0 12px;">Thank you for submitting ${name}</h2><p style="margin:0 0 12px;">We have received your ${role} submission for <strong>${city}, ${country}</strong> (Reference: <strong>SUB-${newId}</strong>).</p><p style="margin:0 0 12px;">Our verification team will review your registration details and notify you before going live on ArchSaga.</p><p style="margin:16px 0 0;color:#666;font-size:12.5px;">Recorded DPDP Act 2023 Consent Version: ${consentVersion}. To update or withdraw consent anytime, email <a href="mailto:privacy@archsaga.com">privacy@archsaga.com</a>.</p></div>`
-      },
-      env
-    );
-  } catch {
-    // Do not fail submission if transactional email fails
+  if (email) {
+    try {
+      await sendEmailViaResend(
+        {
+          to: email,
+          subject: `ArchSaga Studio Submission Received — ${name}`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;padding:24px;color:#111;"><h2 style="margin:0 0 12px;">Thank you for submitting ${name}</h2><p style="margin:0 0 12px;">We have received your ${role} submission for <strong>${city}, ${country}</strong> (Reference: <strong>SUB-${newId}</strong>).</p><p style="margin:0 0 12px;">Our verification team will review your registration details and notify you before going live on ArchSaga.</p><p style="margin:16px 0 0;color:#666;font-size:12.5px;">Recorded DPDP Act 2023 Consent Version: ${consentVersion}. To update or withdraw consent anytime, email <a href="mailto:privacy@archsaga.com">privacy@archsaga.com</a>.</p></div>`
+        },
+        env
+      );
+    } catch {
+      // Do not fail submission if transactional email fails
+    }
   }
 
   return jsonResponse({
@@ -1876,9 +1834,6 @@ export default {
         }
         if (url.pathname === '/api/public/country-rules' && request.method === 'GET') {
           return await handlePublicCountryRules(env);
-        }
-        if (url.pathname === '/api/public/upload' && request.method === 'POST') {
-          return await handlePublicUpload(request, url, env);
         }
         if (url.pathname === '/api/public/submit-studio' && request.method === 'POST') {
           return await handlePublicSubmitStudio(request, env);

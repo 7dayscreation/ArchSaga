@@ -1363,6 +1363,7 @@ body.coming-soon-page {
 }
 
 .studio-field input[type="text"],
+.studio-field input[type="number"],
 .studio-field input[type="email"],
 .studio-field input[type="tel"],
 .studio-field input[type="url"],

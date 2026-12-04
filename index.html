@@ -116,38 +116,37 @@
       <form id="submitStudioForm" class="studio-modal-form" novalidate>
         <div class="studio-form-grid studio-form-grid-2">
           <div class="studio-field">
-            <label for="studioRoleSelect">Category <span class="req-star">*</span></label>
-            <select id="studioRoleSelect" name="role" required>
-              <option value="Architect">Architecture Studio</option>
-              <option value="Interior">Interior Design Practice</option>
-              <option value="Supplier">Material &amp; Design Supplier</option>
+            <label for="studioNameInput">Studio / Firm Name <span class="req-star">*</span></label>
+            <input type="text" id="studioNameInput" name="name" placeholder="e.g. Atelier Horizon Architects" required maxlength="120" />
+          </div>
+          <div class="studio-field">
+            <label for="studioOwnerInput">Principal Architect / Contact Name</label>
+            <input type="text" id="studioOwnerInput" name="owner_name" placeholder="e.g. Ar. Vikramaditya Rao" maxlength="100" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-3">
+          <div class="studio-field">
+            <label for="studioRoleSelect">Category</label>
+            <select id="studioRoleSelect" name="role">
+              <option value="Architect" selected>Architect</option>
+              <option value="Interior">Interior Designer</option>
+              <option value="Supplier">Supplier</option>
             </select>
           </div>
           <div class="studio-field">
-            <label for="studioNameInput">Studio / Firm Name <span class="req-star">*</span></label>
-            <input type="text" id="studioNameInput" name="name" placeholder="e.g. Studio Vastu Atelier" required maxlength="120" />
-          </div>
-        </div>
-
-        <div class="studio-form-grid studio-form-grid-2">
-          <div class="studio-field">
-            <label for="studioOwnerInput">Principal Architect / Contact <span class="req-star">*</span></label>
-            <input type="text" id="studioOwnerInput" name="owner_name" placeholder="Full Name" required maxlength="100" />
+            <label for="studioFeeInput">
+              Price per Sq.ft <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
+            </label>
+            <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
           </div>
           <div class="studio-field">
-            <label for="studioEmailInput">Official Business Email <span class="req-star">*</span></label>
-            <input type="email" id="studioEmailInput" name="email" placeholder="studio@yourdomain.com" required maxlength="140" />
-          </div>
-        </div>
-
-        <div class="studio-form-grid studio-form-grid-2">
-          <div class="studio-field">
-            <label for="studioPhoneInput">Phone / WhatsApp</label>
-            <input type="tel" id="studioPhoneInput" name="phone" placeholder="+91 98765 43210" maxlength="40" />
-          </div>
-          <div class="studio-field">
-            <label for="studioWebsiteInput">Website or Portfolio URL</label>
-            <input type="url" id="studioWebsiteInput" name="website" placeholder="https://yourstudio.com" maxlength="200" />
+            <label for="studioLicenseInput">
+              <span id="studioLicenseLabel">Registered License Number</span>
+              <span class="studio-req-badge" id="studioLicenseReqBadge">Required</span>
+            </label>
+            <input type="text" id="studioLicenseInput" name="license_number" placeholder="COA/2020/XXXXX" maxlength="80" />
+            <p class="studio-help-text" id="studioLicenseHint">Country-wise registration identifier.</p>
           </div>
         </div>
 
@@ -155,68 +154,39 @@
           <div class="studio-field">
             <label for="studioCountrySelect">Country <span class="req-star">*</span></label>
             <select id="studioCountrySelect" name="country" required>
-              <option value="India">India</option>
+              <option value="India" selected>India (INR &#8377;)</option>
             </select>
           </div>
           <div class="studio-field">
             <label for="studioStateInput">State / Region</label>
-            <input type="text" id="studioStateInput" name="state" placeholder="e.g. Gujarat" maxlength="80" />
+            <input type="text" id="studioStateInput" name="state" placeholder="Gujarat" maxlength="80" />
           </div>
           <div class="studio-field">
             <label for="studioCityInput">City <span class="req-star">*</span></label>
-            <input type="text" id="studioCityInput" name="city" placeholder="e.g. Ahmedabad" required maxlength="80" />
+            <input type="text" id="studioCityInput" name="city" placeholder="Ahmedabad" required maxlength="80" />
           </div>
         </div>
 
         <div class="studio-form-grid studio-form-grid-2">
           <div class="studio-field">
-            <label for="studioSpecialtyInput">Primary Specialty</label>
-            <input type="text" id="studioSpecialtyInput" name="specialty" placeholder="e.g. Sustainable Residential, Civic" maxlength="120" />
+            <label for="studioWebsiteInput">Official Website</label>
+            <input type="url" id="studioWebsiteInput" name="website" placeholder="https://studiohorizon.in" maxlength="200" />
           </div>
           <div class="studio-field">
-            <label for="studioFeeInput">
-              Base Fee / Rate <span class="studio-field-hint" id="studioFeeCurrencyHint">(per sq.ft)</span>
-            </label>
-            <input type="text" id="studioFeeInput" name="fee_display" placeholder="e.g. ₹150/sq.ft or $18/sq.ft" maxlength="60" />
+            <label for="studioEmailInput">Contact Email</label>
+            <input type="email" id="studioEmailInput" name="email" placeholder="contact@studiohorizon.in" maxlength="140" />
           </div>
         </div>
 
         <div class="studio-field">
-          <label for="studioLicenseInput">
-            <span id="studioLicenseLabel">Statutory Registration / License No.</span>
-            <span class="studio-req-badge" id="studioLicenseReqBadge">Required</span>
-          </label>
-          <input type="text" id="studioLicenseInput" name="license_number" placeholder="e.g. CA/2018/94821" maxlength="80" />
-          <p class="studio-help-text" id="studioLicenseHint">Enter your recognized national or municipal registration identifier.</p>
-        </div>
-
-        <div class="studio-field">
-          <span class="studio-group-label">Core Services Offered</span>
+          <span class="studio-group-label">Services Offered</span>
           <div class="studio-service-pills" id="studioServicePills">
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Architecture" checked /><span>Architecture</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Design" /><span>Interior Design</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Masterplanning" /><span>Masterplanning</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Landscape" /><span>Landscape</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Sustainable Design" /><span>Sustainable</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Turnkey / PMC" /><span>Turnkey / PMC</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Materials / Supply" /><span>Materials</span></label>
-          </div>
-        </div>
-
-        <div class="studio-form-grid studio-form-grid-2">
-          <div class="studio-field">
-            <label for="studioBannerFile">Studio Banner Image <span class="studio-field-hint">(Optional, max 5 MB)</span></label>
-            <div class="studio-upload-box">
-              <input type="file" id="studioBannerFile" accept="image/png,image/jpeg,image/webp" />
-              <span class="studio-upload-status" id="studioBannerStatus">PNG, JPG or WEBP</span>
-            </div>
-          </div>
-          <div class="studio-field">
-            <label for="studioLicenseFile">Registration Certificate <span class="studio-field-hint">(Optional, max 5 MB)</span></label>
-            <div class="studio-upload-box">
-              <input type="file" id="studioLicenseFile" accept="image/png,image/jpeg,image/webp,application/pdf" />
-              <span class="studio-upload-status" id="studioLicenseFileStatus">PNG, JPG, WEBP or PDF (Admin-only)</span>
-            </div>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Architectural Design" checked /><span>Architectural Design</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Architecture" checked /><span>Interior Architecture</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Urban Planning" /><span>Urban Planning</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Turnkey Execution" /><span>Turnkey Execution</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Landscape Design" /><span>Landscape Design</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="3D BIM Modeling" /><span>3D BIM Modeling</span></label>
           </div>
         </div>
 
@@ -228,7 +198,7 @@
           <label class="dpdp-consent-label" for="dpdpConsentCheckbox">
             <input type="checkbox" id="dpdpConsentCheckbox" name="dpdpConsent" required />
             <span>
-              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details, licensing credentials, and uploaded files for directory listing approval and prospective client inquiries, and I agree to the
+              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details and statutory registration number for directory listing approval, and I agree to the
               <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and
               <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.
             </span>

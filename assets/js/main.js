@@ -1040,7 +1040,7 @@
     }
   }
 
-  // 8. Public Submit Your Studio Modal (DPDP Act 2023 + Turnstile + R2)
+  // 8. Public Submit Your Studio Modal (Aligned 1:1 with Superadmin #sectionAddStudio + DPDP Act 2023 + Turnstile)
   function initSubmitStudioModal() {
     var modal = document.getElementById('submitStudioModal');
     var openBtn = document.getElementById('openSubmitStudioBtn');
@@ -1058,10 +1058,6 @@
     var licenseHint = document.getElementById('studioLicenseHint');
     var feeCurrencyHint = document.getElementById('studioFeeCurrencyHint');
     var feeInput = document.getElementById('studioFeeInput');
-    var bannerFileInput = document.getElementById('studioBannerFile');
-    var bannerStatus = document.getElementById('studioBannerStatus');
-    var licenseFileInput = document.getElementById('studioLicenseFile');
-    var licenseFileStatus = document.getElementById('studioLicenseFileStatus');
     var turnstileSection = document.getElementById('studioTurnstileSection');
     var turnstileWrap = document.getElementById('studioTurnstileWrap');
     var submitBtn = document.getElementById('submitStudioBtn');
@@ -1077,9 +1073,6 @@
     var turnstileConfig = { enabled: false, sitekey: '', theme: 'light' };
     var turnstileWidgetId = null;
     var turnstileToken = '';
-    var uploadedBannerKey = '';
-    var uploadedLicenseKey = '';
-    var uploadInFlight = false;
 
     function showFormAlert(message) {
       if (!alertBox) return;
@@ -1092,12 +1085,31 @@
       alertBox.className = 'studio-form-alert is-error';
     }
 
+    function cleanCurrencySymbol(rawSym, countryName) {
+      var unit = String(rawSym || '').replace(/\s*\/\s*sq\.?ft\b/gi, '').trim();
+      if (unit) return unit;
+      return countryName === 'India' ? '₹' : countryName === 'UAE' ? 'AED' : countryName === 'UK' ? '£' : '$';
+    }
+
+    function formatStudioFeeDisplay(rawFee, countryName) {
+      var s = String(rawFee || '').trim();
+      if (!s) return '—';
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        var rule = countryRulesMap[String(countryName || '').toLowerCase()] || null;
+        var symbol = cleanCurrencySymbol(rule && rule.currency_symbol, countryName);
+        var sep = /^[A-Za-z]+$/.test(symbol) ? ' ' : '';
+        return symbol + sep + s + ' / sq.ft';
+      }
+      return s;
+    }
+
     function applyCountryRule(countryName) {
       var rule = countryRulesMap[String(countryName || '').toLowerCase()] || null;
       var required = rule ? Number(rule.is_required) === 1 : true;
-      var title = (rule && rule.license_title) ? rule.license_title : 'Statutory Registration / License No.';
-      var example = (rule && rule.example_code) ? rule.example_code : 'CA/2018/94821';
-      var currencySymbol = (rule && rule.currency_symbol) ? rule.currency_symbol : '';
+      var title = (rule && rule.license_title) ? rule.license_title : 'Registered License Number';
+      var example = (rule && rule.example_code) ? rule.example_code : 'COA/2020/XXXXX';
+      var rawCurrencySymbol = (rule && rule.currency_symbol) ? rule.currency_symbol : '';
+      var currencySymbol = rawCurrencySymbol ? cleanCurrencySymbol(rawCurrencySymbol, countryName) : '';
       var currencyCode = (rule && rule.currency_code) ? rule.currency_code : '';
 
       if (licenseLabel) licenseLabel.textContent = title;
@@ -1107,20 +1119,20 @@
       }
       if (licenseInput) {
         licenseInput.required = required;
-        licenseInput.placeholder = 'e.g. ' + example;
+        licenseInput.placeholder = example;
       }
       if (licenseHint) {
         licenseHint.textContent = required
           ? ('Mandatory for ' + (rule ? rule.country_name : countryName) + ' directory verification.')
-          : 'Optional for this country, recommended for verified badge priority.';
+          : 'Optional for this country.';
       }
       if (feeCurrencyHint) {
-        feeCurrencyHint.textContent = currencySymbol
-          ? '(per sq.ft in ' + currencySymbol + (currencyCode ? ' ' + currencyCode : '') + ')'
-          : '(per sq.ft)';
+        feeCurrencyHint.textContent = (currencyCode || currencySymbol)
+          ? '(' + [currencyCode, currencySymbol].filter(Boolean).join(' ') + ')'
+          : '';
       }
-      if (feeInput && currencySymbol) {
-        feeInput.placeholder = 'e.g. ' + currencySymbol + '150/sq.ft';
+      if (feeInput) {
+        feeInput.placeholder = '150';
       }
     }
 
@@ -1180,7 +1192,9 @@
               countryRulesMap[String(c.country_name || '').toLowerCase()] = c;
               var opt = document.createElement('option');
               opt.value = c.country_name;
-              opt.textContent = c.country_name;
+              var currSym = cleanCurrencySymbol(c.currency_symbol, c.country_name);
+              var currLabel = [c.currency_code, currSym].filter(Boolean).join(' ');
+              opt.textContent = currLabel ? (c.country_name + ' (' + currLabel + ')') : c.country_name;
               countrySelect.appendChild(opt);
             });
             if (countryRulesMap[currentVal.toLowerCase()]) {
@@ -1203,76 +1217,10 @@
       return rulesLoadingPromise;
     }
 
-    function uploadStudioFile(file, kind, statusEl, assignKey) {
-      if (!file) {
-        assignKey('');
-        if (statusEl) {
-          statusEl.textContent = kind === 'license' ? 'PNG, JPG, WEBP or PDF (Admin-only)' : 'PNG, JPG or WEBP';
-          statusEl.className = 'studio-upload-status';
-        }
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        assignKey('');
-        if (statusEl) {
-          statusEl.textContent = 'File exceeds 5 MB limit.';
-          statusEl.className = 'studio-upload-status is-error';
-        }
-        return;
-      }
-
-      uploadInFlight = true;
-      if (statusEl) {
-        statusEl.textContent = 'Uploading to secure storage...';
-        statusEl.className = 'studio-upload-status is-uploading';
-      }
-
-      fetch('/api/public/upload?kind=' + encodeURIComponent(kind), {
-        method: 'POST',
-        headers: { 'Content-Type': file.type || 'application/octet-stream' },
-        body: file
-      })
-        .then(function (res) {
-          return res.json().then(function (payload) {
-            return { ok: res.ok, payload: payload };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || !result.payload || !result.payload.key) {
-            throw new Error((result.payload && result.payload.error) || 'Upload failed.');
-          }
-          assignKey(result.payload.key);
-          if (statusEl) {
-            statusEl.textContent = 'Uploaded: ' + file.name;
-            statusEl.className = 'studio-upload-status is-uploaded';
-          }
-        })
-        .catch(function (err) {
-          assignKey('');
-          if (statusEl) {
-            statusEl.textContent = err && err.message ? err.message : 'Upload failed.';
-            statusEl.className = 'studio-upload-status is-error';
-          }
-        })
-        .finally(function () {
-          uploadInFlight = false;
-        });
-    }
-
     function resetModalToForm() {
       form.reset();
       if (dpdpCheckbox) dpdpCheckbox.checked = false;
-      uploadedBannerKey = '';
-      uploadedLicenseKey = '';
       turnstileToken = '';
-      if (bannerStatus) {
-        bannerStatus.textContent = 'PNG, JPG or WEBP';
-        bannerStatus.className = 'studio-upload-status';
-      }
-      if (licenseFileStatus) {
-        licenseFileStatus.textContent = 'PNG, JPG, WEBP or PDF (Admin-only)';
-        licenseFileStatus.className = 'studio-upload-status';
-      }
       showFormAlert('');
       form.classList.remove('is-hidden');
       if (successBox) successBox.classList.add('is-hidden');
@@ -1320,60 +1268,35 @@
       });
     }
 
-    if (bannerFileInput) {
-      bannerFileInput.addEventListener('change', function () {
-        var file = bannerFileInput.files && bannerFileInput.files[0];
-        uploadStudioFile(file, 'banner', bannerStatus, function (key) {
-          uploadedBannerKey = key;
-        });
-      });
-    }
-
-    if (licenseFileInput) {
-      licenseFileInput.addEventListener('change', function () {
-        var file = licenseFileInput.files && licenseFileInput.files[0];
-        uploadStudioFile(file, 'license', licenseFileStatus, function (key) {
-          uploadedLicenseKey = key;
-        });
-      });
-    }
-
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       showFormAlert('');
 
-      if (uploadInFlight) {
-        showFormAlert('Please wait for your file upload to finish before submitting.');
-        return;
-      }
-
       var roleVal = (document.getElementById('studioRoleSelect') || {}).value || 'Architect';
       var nameVal = ((document.getElementById('studioNameInput') || {}).value || '').trim();
       var ownerVal = ((document.getElementById('studioOwnerInput') || {}).value || '').trim();
-      var emailVal = ((document.getElementById('studioEmailInput') || {}).value || '').trim();
-      var phoneVal = ((document.getElementById('studioPhoneInput') || {}).value || '').trim();
-      var websiteVal = ((document.getElementById('studioWebsiteInput') || {}).value || '').trim();
+      var rawFeeVal = ((feeInput || {}).value || '').trim();
+      var licenseVal = (licenseInput ? licenseInput.value : '').trim();
       var countryVal = (countrySelect ? countrySelect.value : 'India').trim();
       var stateVal = ((document.getElementById('studioStateInput') || {}).value || '').trim();
       var cityVal = ((document.getElementById('studioCityInput') || {}).value || '').trim();
-      var specialtyVal = ((document.getElementById('studioSpecialtyInput') || {}).value || '').trim();
-      var feeVal = ((document.getElementById('studioFeeInput') || {}).value || '').trim();
-      var licenseVal = (licenseInput ? licenseInput.value : '').trim();
+      var websiteVal = ((document.getElementById('studioWebsiteInput') || {}).value || '').trim();
+      var emailVal = ((document.getElementById('studioEmailInput') || {}).value || '').trim();
 
-      if (!nameVal || !ownerVal || !countryVal || !cityVal) {
-        showFormAlert('Studio Name, Principal Name, Country, and City are required.');
-        return;
-      }
-      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        showFormAlert('Please enter a valid official email address.');
+      if (!nameVal || !countryVal || !cityVal) {
+        showFormAlert('Studio / Firm Name, Country, and City are required.');
         return;
       }
       if (websiteVal && !/^https?:\/\//i.test(websiteVal)) {
-        showFormAlert('Website URL must start with https:// or http://.');
+        showFormAlert('Official Website URL must start with https:// or http://.');
+        return;
+      }
+      if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        showFormAlert('Please enter a valid Contact Email address.');
         return;
       }
       if (licenseInput && licenseInput.required && !licenseVal) {
-        showFormAlert((licenseLabel ? licenseLabel.textContent : 'Statutory License No.') + ' is required for ' + countryVal + '.');
+        showFormAlert((licenseLabel ? licenseLabel.textContent : 'Registered License Number') + ' is required for ' + countryVal + '.');
         return;
       }
       if (turnstileConfig.enabled && !turnstileToken) {
@@ -1389,6 +1312,8 @@
         form.querySelectorAll('input[name="services"]:checked')
       ).map(function (cb) { return cb.value; });
 
+      var feeDisplayVal = formatStudioFeeDisplay(rawFeeVal, countryVal);
+
       var originalText = submitBtn ? submitBtn.textContent : 'Submit Studio for Review';
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -1403,17 +1328,13 @@
           name: nameVal,
           owner_name: ownerVal,
           email: emailVal,
-          phone: phoneVal,
           website: websiteVal,
+          fee_display: feeDisplayVal,
+          license_number: licenseVal,
           country: countryVal,
           state: stateVal,
           city: cityVal,
-          specialty: specialtyVal,
-          fee_display: feeVal,
-          license_number: licenseVal,
           services: selectedServices,
-          banner_r2_key: uploadedBannerKey,
-          license_r2_key: uploadedLicenseKey,
           dpdpConsent: true,
           turnstileToken: turnstileToken
         })
