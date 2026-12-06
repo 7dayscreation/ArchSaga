@@ -18,4 +18,5 @@ package-lock.json
 wrangler.jsonc
 wrangler.toml
 worker-configuration.d.ts
+archsaga_minimal_landing_index.html
 *.md

@@ -30,6 +30,65 @@
   var globeHubs = [];
   var globeTotalArchitects = 0;
   var globeDataLoaded = false;
+  var spotlightCycleIndex = 0;
+
+  var SPOTLIGHT_COHORT_HUBS = [
+    {
+      country: 'India',
+      coords: [78.96, 20.59],
+      city: 'Ahmedabad & Mumbai',
+      badge: 'Launch Cohort',
+      title: 'India Founding Studios',
+      specText: 'COA Verified Licensing • ₹ / sq.ft',
+      footValue: 'Onboarding',
+      footUnit: 'Founding Cohort',
+      cover: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80'
+    },
+    {
+      country: 'United Arab Emirates',
+      coords: [53.84, 23.42],
+      city: 'Dubai & Abu Dhabi',
+      badge: 'MENA Hub',
+      title: 'UAE Design Practices',
+      specText: 'Dubai Municipality / RERA • AED / sq.ft',
+      footValue: 'Next Wave',
+      footUnit: 'Global Expansion',
+      cover: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80'
+    },
+    {
+      country: 'United Kingdom',
+      coords: [-3.43, 55.37],
+      city: 'London & Manchester',
+      badge: 'Europe Hub',
+      title: 'UK Chartered Practices',
+      specText: 'RIBA / ARB Registered • £ / sq.ft',
+      footValue: 'Launching Soon',
+      footUnit: 'Global Expansion',
+      cover: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80'
+    },
+    {
+      country: 'United States',
+      coords: [-95.71, 37.09],
+      city: 'New York & Austin',
+      badge: 'Americas Hub',
+      title: 'US Licensed Firms',
+      specText: 'AIA / State Board • $ / sq.ft',
+      footValue: 'Launching Soon',
+      footUnit: 'Global Expansion',
+      cover: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80'
+    },
+    {
+      country: 'Singapore',
+      coords: [103.81, 1.35],
+      city: 'Singapore',
+      badge: 'APAC Hub',
+      title: 'Singapore Urban Studios',
+      specText: 'BOA Practicing Cert • S$ / sq.ft',
+      footValue: 'Launching Soon',
+      footUnit: 'Global Expansion',
+      cover: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?auto=format&fit=crop&w=1000&q=80'
+    }
+  ];
 
   var COUNTRY_COORDS_FALLBACK = {
     India: [78.96, 20.59],
@@ -305,107 +364,144 @@
     renderHeroSpotlight(hub || activeGlobeCountry);
   }
 
-  // 3. Spotlight Country Dock (Backend Data Only)
+  // 3. Spotlight Country Dock (Live D1 Data + Next-Click Cohort Cycling)
+  function getSpotlightSlides() {
+    var defaultCover = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80';
+    var slides = globeHubs.map(function (hub, idx) {
+      var studio = hub.topStudio;
+      var countDisplay = Number(hub.countNum || hub.count || 0).toLocaleString();
+      var projectsVal = studio && studio.projectsCount ? Number(studio.projectsCount) : 0;
+      var ratingVal = studio && studio.rating ? Number(studio.rating).toFixed(1) : '';
+      var cohortMatch = SPOTLIGHT_COHORT_HUBS[idx % SPOTLIGHT_COHORT_HUBS.length];
+      var feeText = studio && studio.feeDisplay ? studio.feeDisplay : (countDisplay + ' Active');
+
+      return {
+        country: hub.country,
+        coords: hub.coords || COUNTRY_COORDS_FALLBACK[hub.country] || [78.96, 20.59],
+        isLive: true,
+        badge: hub.country,
+        title: studio && studio.name ? studio.name : (hub.country + ' Architects'),
+        city: studio && studio.city ? (studio.city + ', ' + hub.country) : (hub.country + ' • All Cities Combined'),
+        specText: countDisplay + ' Architects' +
+          (projectsVal > 0 ? (' • ' + projectsVal + ' Built') : '') +
+          (ratingVal && Number(ratingVal) > 0 ? (' • ★ ' + ratingVal) : ''),
+        footValue: feeText,
+        footUnit: 'Verified Directory',
+        cover: (cohortMatch && cohortMatch.cover) || defaultCover
+      };
+    });
+
+    if (slides.length < 2) {
+      SPOTLIGHT_COHORT_HUBS.forEach(function (cohort) {
+        var exists = slides.some(function (s) {
+          return s.country.toLowerCase() === cohort.country.toLowerCase();
+        });
+        if (!exists) {
+          slides.push({
+            country: cohort.country,
+            coords: cohort.coords,
+            isLive: false,
+            badge: cohort.badge,
+            title: cohort.title,
+            city: cohort.city,
+            specText: cohort.specText,
+            footValue: cohort.footValue,
+            footUnit: cohort.footUnit,
+            cover: cohort.cover
+          });
+        }
+      });
+    }
+
+    return slides;
+  }
+
   function renderHeroSpotlight(countryOrHub) {
     var card = document.getElementById('heroSpotlightCard');
     if (!card) return;
-
-    var hub = null;
-    if (countryOrHub && typeof countryOrHub === 'object') {
-      hub = countryOrHub;
-    } else if (countryOrHub) {
-      hub = globeHubs.find(function (h) {
-        return h.country.toLowerCase() === String(countryOrHub).toLowerCase();
-      }) || null;
-    }
-    if (!hub && globeHubs.length > 0) {
-      hub = globeHubs.find(function (h) { return h.country === activeGlobeCountry; }) || globeHubs[0];
-    }
 
     var defaultCover = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80';
 
     if (!globeDataLoaded) {
       card.innerHTML =
         '<div class="hero-spotlight-media">' +
-          '<img src="' + defaultCover + '" alt="ArchSaga Global Network" />' +
+          '<img src="' + defaultCover + '" alt="ArchSaga Architects Directory" />' +
           '<span class="spotlight-new-badge">Live Sync</span>' +
         '</div>' +
         '<div class="spotlight-card-title">Global Architect Index</div>' +
         '<div class="spotlight-card-loc">' +
           '<i data-lucide="globe" class="lucide-xs"></i>' +
-          '<span>Loading country counts...</span>' +
+          '<span>Syncing verified hubs...</span>' +
         '</div>' +
         '<div class="spotlight-specs">' +
-          '<span>Syncing D1 Directory</span>' +
+          '<span>Loading D1 Directory</span>' +
         '</div>' +
         '<div class="spotlight-card-foot">' +
           '<div>' +
             '<strong class="spotlight-fee">—</strong>' +
             '<span class="spotlight-fee-unit"> Architects</span>' +
           '</div>' +
-          '<span class="spotlight-fee-unit">Country View</span>' +
+          '<button type="button" class="spotlight-next-btn js-spotlight-next">Next &#8635;</button>' +
         '</div>';
       if (window.lucide) lucide.createIcons();
       return;
     }
 
-    if (!hub) {
-      card.innerHTML =
-        '<div class="hero-spotlight-media">' +
-          '<img src="' + defaultCover + '" alt="ArchSaga Worldwide" />' +
-          '<span class="spotlight-new-badge">Worldwide</span>' +
-        '</div>' +
-        '<div class="spotlight-card-title">Country Directory</div>' +
-        '<div class="spotlight-card-loc">' +
-          '<i data-lucide="map-pin" class="lucide-xs"></i>' +
-          '<span>Country-wide verified studios</span>' +
-        '</div>' +
-        '<div class="spotlight-specs">' +
-          '<span><strong>0</strong> Verified Architects Listed</span>' +
-        '</div>' +
-        '<div class="spotlight-card-foot">' +
-          '<div>' +
-            '<strong class="spotlight-fee">Live</strong>' +
-            '<span class="spotlight-fee-unit"> • Cloudflare D1</span>' +
-          '</div>' +
-          '<span class="spotlight-fee-unit">Coming Soon</span>' +
-        '</div>';
-      if (window.lucide) lucide.createIcons();
-      return;
+    var slides = getSpotlightSlides();
+    var targetCountry = '';
+    if (countryOrHub && typeof countryOrHub === 'object' && countryOrHub.country) {
+      targetCountry = countryOrHub.country;
+    } else if (typeof countryOrHub === 'string' && countryOrHub) {
+      targetCountry = countryOrHub;
     }
 
-    var studio = hub.topStudio;
-    var countrySafe = escapeHtmlText(hub.country);
-    var countDisplay = Number(hub.countNum || hub.count || 0).toLocaleString();
-    var titleText = studio && studio.name ? escapeHtmlText(studio.name) : (countrySafe + ' Architects');
-    var projectsVal = studio && studio.projectsCount ? Number(studio.projectsCount) : 0;
-    var ratingVal = studio && studio.rating ? Number(studio.rating).toFixed(1) : '';
-    var feeText = studio && studio.feeDisplay ? escapeHtmlText(studio.feeDisplay) : (countDisplay + ' Active');
+    if (targetCountry) {
+      var foundIdx = slides.findIndex(function (s) {
+        return s.country.toLowerCase() === targetCountry.toLowerCase();
+      });
+      if (foundIdx >= 0) spotlightCycleIndex = foundIdx;
+    }
+
+    if (spotlightCycleIndex >= slides.length) spotlightCycleIndex = 0;
+    var slide = slides[spotlightCycleIndex];
+    var totalSlides = slides.length;
+    var indexLabel = String(spotlightCycleIndex + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
 
     card.innerHTML =
       '<div class="hero-spotlight-media">' +
-        '<img src="' + defaultCover + '" alt="' + countrySafe + ' Architecture" />' +
-        '<span class="spotlight-new-badge">' + countrySafe + '</span>' +
+        '<img src="' + escapeHtmlText(slide.cover) + '" alt="' + escapeHtmlText(slide.country) + ' Architecture" />' +
+        '<span class="spotlight-index-pill">' + indexLabel + '</span>' +
+        '<span class="spotlight-new-badge">' + escapeHtmlText(slide.badge) + '</span>' +
       '</div>' +
-      '<div class="spotlight-card-title">' + titleText + '</div>' +
+      '<div class="spotlight-card-title">' + escapeHtmlText(slide.title) + '</div>' +
       '<div class="spotlight-card-loc">' +
         '<i data-lucide="map-pin" class="lucide-xs"></i>' +
-        '<span>' + countrySafe + ' • All Cities Combined</span>' +
+        '<span>' + escapeHtmlText(slide.city) + '</span>' +
       '</div>' +
       '<div class="spotlight-specs">' +
-        '<span><strong>' + countDisplay + '</strong> Architects</span>' +
-        (projectsVal > 0 ? '<span>•</span><span><strong>' + projectsVal + '</strong> Built</span>' : '') +
-        (ratingVal && Number(ratingVal) > 0 ? '<span>•</span><span>★ ' + ratingVal + '</span>' : '') +
+        '<span>' + escapeHtmlText(slide.specText) + '</span>' +
       '</div>' +
       '<div class="spotlight-card-foot">' +
         '<div>' +
-          '<strong class="spotlight-fee">' + countDisplay + '</strong>' +
-          '<span class="spotlight-fee-unit"> Verified Studios</span>' +
+          '<strong class="spotlight-fee">' + escapeHtmlText(slide.footValue) + '</strong>' +
+          '<div class="spotlight-fee-unit">' + escapeHtmlText(slide.footUnit) + '</div>' +
         '</div>' +
-        '<span class="spotlight-fee-unit">' + feeText + '</span>' +
+        '<button type="button" class="spotlight-next-btn js-spotlight-next">Next &#8635;</button>' +
       '</div>';
 
     if (window.lucide) lucide.createIcons();
+  }
+
+  function cycleHeroSpotlight() {
+    var slides = getSpotlightSlides();
+    if (!slides.length) return;
+    spotlightCycleIndex = (spotlightCycleIndex + 1) % slides.length;
+    var slide = slides[spotlightCycleIndex];
+    activeGlobeCountry = slide.country;
+    if (Array.isArray(slide.coords) && slide.coords.length === 2) {
+      targetRotation = [-slide.coords[0], -slide.coords[1] + 10, 0];
+    }
+    renderHeroSpotlight(slide);
   }
 
   function loadGlobeCountriesFromBackend() {
@@ -955,6 +1051,18 @@
     if (heroType) heroType.addEventListener('change', onHeroFilterChange);
     if (heroBudget) heroBudget.addEventListener('change', onHeroFilterChange);
     if (heroSearchBtn) heroSearchBtn.addEventListener('click', jumpToFullExplorer);
+    var cycleSpotlightBtn = document.getElementById('cycleSpotlightBtn');
+    if (cycleSpotlightBtn) {
+      cycleSpotlightBtn.addEventListener('click', cycleHeroSpotlight);
+    }
+    var spotlightCard = document.getElementById('heroSpotlightCard');
+    if (spotlightCard) {
+      spotlightCard.addEventListener('click', function (e) {
+        if (e.target.closest('.js-spotlight-next')) {
+          cycleHeroSpotlight();
+        }
+      });
+    }
     if (compareShortlistBtn) {
       compareShortlistBtn.addEventListener('click', function () {
         if (typeof window.openShortlistModal === 'function') window.openShortlistModal();
