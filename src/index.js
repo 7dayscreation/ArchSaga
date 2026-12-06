@@ -1062,7 +1062,15 @@ async function handlePublicSubmitStudio(request, env) {
 
   const validRoles = ['Architect', 'Interior', 'Supplier'];
   const role = validRoles.includes(body.role) ? body.role : 'Architect';
-  const specialty = role === 'Interior' ? 'Interior Designer' : role;
+  const rawSpecialty = String(body.specialty || '').trim();
+  const interiorSpecialties = ['Residential', 'Commercial', 'Hospitality', 'Turnkey', 'Interior Designer'];
+  const supplierSpecialties = ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware', 'Supplier'];
+  const specialty = role === 'Interior'
+    ? (interiorSpecialties.includes(rawSpecialty) ? rawSpecialty : 'Interior Designer')
+    : role === 'Supplier'
+      ? (supplierSpecialties.includes(rawSpecialty) ? rawSpecialty : 'Stone & Marble')
+      : 'Architect';
+
   const name = String(body.name || '').trim();
   const ownerName = String(body.owner_name || '').trim();
   const email = String(body.email || '').trim().toLowerCase();
@@ -1072,6 +1080,7 @@ async function handlePublicSubmitStudio(request, env) {
   const country = normalizeGlobeCountryName(countryRaw);
   const state = String(body.state || '').trim();
   const city = String(body.city || '').trim();
+  const feeMode = body.fee_mode === 'ask' ? 'ask' : 'open';
   const rawFee = String(body.fee_display || '').trim();
   const licenseNumber = String(body.license_number || '').trim();
   const services = Array.isArray(body.services)
@@ -1108,14 +1117,9 @@ async function handlePublicSubmitStudio(request, env) {
     'SELECT license_title, currency_symbol, is_required FROM country_licenses WHERE lower(country_name) = lower(?) OR lower(code) = lower(?) LIMIT 1'
   ).bind(countryRaw, countryRaw).first();
 
-  if (countryRule && Number(countryRule.is_required) === 1 && !licenseNumber) {
-    return jsonResponse({
-      error: `${countryRule.license_title || 'Registered License Number'} is required for ${country}.`
-    }, 400);
-  }
-
-  let feeDisplay = '—';
-  if (rawFee) {
+  // Certificate / Statutory License / Gov Tax ID is optional for all categories
+  let feeDisplay = 'Ask for Price';
+  if (feeMode !== 'ask' && rawFee && rawFee.toLowerCase() !== 'ask for price') {
     if (/^\d+(\.\d+)?$/.test(rawFee)) {
       const rawSym = (countryRule && countryRule.currency_symbol)
         ? String(countryRule.currency_symbol).replace(/\s*\/\s*sq\.?ft\b/gi, '').trim()

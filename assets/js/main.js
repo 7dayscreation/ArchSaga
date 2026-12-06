@@ -1153,6 +1153,21 @@
     var form = document.getElementById('submitStudioForm');
     var successBox = document.getElementById('submitStudioSuccess');
     var alertBox = document.getElementById('studioFormAlert');
+    var roleInput = document.getElementById('studioRoleInput');
+    var roleTabs = form ? form.querySelectorAll('.studio-role-tab') : [];
+    var nameLabel = document.getElementById('studioNameLabel');
+    var nameInput = document.getElementById('studioNameInput');
+    var ownerLabel = document.getElementById('studioOwnerLabel');
+    var ownerInput = document.getElementById('studioOwnerInput');
+    var metaGrid = document.getElementById('studioMetaGrid');
+    var specialtyWrap = document.getElementById('studioSpecialtyWrap');
+    var specialtyLabel = document.getElementById('studioSpecialtyLabel');
+    var specialtySelect = document.getElementById('studioSpecialtySelect');
+    var feeModeSelect = document.getElementById('studioFeeModeSelect');
+    var feeRow = form ? form.querySelector('.studio-fee-row') : null;
+    var askPriceNote = document.getElementById('studioAskPriceNote');
+    var servicesLabel = document.getElementById('studioServicesLabel');
+    var servicePillsWrap = document.getElementById('studioServicePills');
     var countrySelect = document.getElementById('studioCountrySelect');
     var licenseLabel = document.getElementById('studioLicenseLabel');
     var licenseReqBadge = document.getElementById('studioLicenseReqBadge');
@@ -1251,28 +1266,155 @@
       return s;
     }
 
+    var ROLE_CONFIGS = {
+      Architect: {
+        nameLabel: 'Studio / Firm Name',
+        namePlaceholder: 'e.g. Atelier Horizon Architects',
+        ownerLabel: 'Principal Architect / Contact Name',
+        ownerPlaceholder: 'e.g. Ar. Vikramaditya Rao',
+        specialtyLabel: '',
+        specialties: [],
+        servicesLabel: 'Services Offered',
+        services: [
+          { label: 'Architectural Design', checked: true },
+          { label: 'Interior Architecture', checked: true },
+          { label: 'Urban Planning', checked: false },
+          { label: 'Turnkey Execution', checked: false },
+          { label: 'Landscape Design', checked: false },
+          { label: '3D BIM Modeling', checked: false }
+        ]
+      },
+      Interior: {
+        nameLabel: 'Studio / Firm Name',
+        namePlaceholder: 'e.g. Atelier Lumina Interiors',
+        ownerLabel: 'Principal Designer',
+        ownerPlaceholder: 'e.g. Ananya Verma',
+        specialtyLabel: 'Specialty',
+        specialties: ['Residential', 'Commercial', 'Hospitality', 'Turnkey'],
+        credLabel: 'IIID / Reg. ID or Portfolio URL',
+        credPlaceholder: 'IIID-GJ-XXXX or https://portfolio.com',
+        credHint: 'Optional — enter IIID ID, GSTIN, or portfolio website link.',
+        servicesLabel: 'Services Offered',
+        services: [
+          { label: 'Space Planning', checked: true },
+          { label: '3D Visualization', checked: true },
+          { label: 'Turnkey Execution', checked: false },
+          { label: 'Custom Furniture', checked: false }
+        ]
+      },
+      Supplier: {
+        nameLabel: 'Supplier / Brand Name',
+        namePlaceholder: 'e.g. Monarch Stone & Tiles',
+        ownerLabel: 'Primary Contact Person',
+        ownerPlaceholder: 'e.g. Rajesh Agarwal',
+        specialtyLabel: 'Material Category',
+        specialties: ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
+        credLabel: 'Gov. Tax ID (GST / VAT / EIN)',
+        credPlaceholder: 'GSTIN / VAT / TRN / EIN (Optional)',
+        credHint: 'Optional — global tax or trade registration identifier.',
+        servicesLabel: 'Supply Scope',
+        services: [
+          { label: 'Bulk B2B Supply', checked: true },
+          { label: 'Architect Spec Samples', checked: true },
+          { label: 'Pan-Country Delivery', checked: false },
+          { label: 'Custom Fabrication', checked: false }
+        ]
+      }
+    };
+
+    function getActiveRole() {
+      return (roleInput && ROLE_CONFIGS[roleInput.value]) ? roleInput.value : 'Architect';
+    }
+
+    function applyFeeModeState() {
+      var isAsk = feeModeSelect && feeModeSelect.value === 'ask';
+      if (feeRow) feeRow.classList.toggle('is-ask-only', isAsk);
+      if (feeInput) {
+        feeInput.classList.toggle('is-hidden', isAsk);
+        feeInput.disabled = isAsk;
+        if (isAsk) feeInput.value = '';
+      }
+      if (askPriceNote) {
+        askPriceNote.classList.toggle('is-hidden', !isAsk);
+      }
+    }
+
+    function applyRoleConfig(roleName) {
+      var role = ROLE_CONFIGS[roleName] ? roleName : 'Architect';
+      var cfg = ROLE_CONFIGS[role];
+      if (roleInput) roleInput.value = role;
+
+      Array.prototype.forEach.call(roleTabs, function (tab) {
+        var active = tab.getAttribute('data-role') === role;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (nameLabel) nameLabel.textContent = cfg.nameLabel;
+      if (nameInput) nameInput.placeholder = cfg.namePlaceholder;
+      if (ownerLabel) ownerLabel.textContent = cfg.ownerLabel;
+      if (ownerInput) ownerInput.placeholder = cfg.ownerPlaceholder;
+
+      var hasSpecialty = cfg.specialties.length > 0;
+      if (metaGrid) {
+        metaGrid.classList.toggle('studio-form-grid-3', hasSpecialty);
+        metaGrid.classList.toggle('studio-form-grid-2', !hasSpecialty);
+      }
+      if (specialtyWrap) specialtyWrap.classList.toggle('is-hidden', !hasSpecialty);
+      if (specialtyLabel && cfg.specialtyLabel) specialtyLabel.textContent = cfg.specialtyLabel;
+      if (specialtySelect) {
+        specialtySelect.innerHTML = '';
+        cfg.specialties.forEach(function (sp) {
+          var opt = document.createElement('option');
+          opt.value = sp;
+          opt.textContent = sp;
+          specialtySelect.appendChild(opt);
+        });
+      }
+
+      if (servicesLabel) servicesLabel.textContent = cfg.servicesLabel;
+      if (servicePillsWrap) {
+        servicePillsWrap.innerHTML = cfg.services.map(function (svc) {
+          return '<label class="service-pill-option"><input type="checkbox" name="services" value="' +
+            escapeHtmlText(svc.label) + '"' + (svc.checked ? ' checked' : '') + ' /><span>' +
+            escapeHtmlText(svc.label) + '</span></label>';
+        }).join('');
+      }
+
+      applyCountryRule(countrySelect ? countrySelect.value : 'India');
+    }
+
     function applyCountryRule(countryName) {
+      var role = getActiveRole();
       var rule = countryRulesMap[String(countryName || '').toLowerCase()] || null;
-      var required = rule ? Number(rule.is_required) === 1 : true;
-      var title = (rule && rule.license_title) ? rule.license_title : 'Registered License Number';
-      var example = (rule && rule.example_code) ? rule.example_code : 'COA/2020/XXXXX';
       var rawCurrencySymbol = (rule && rule.currency_symbol) ? rule.currency_symbol : '';
       var currencySymbol = rawCurrencySymbol ? cleanCurrencySymbol(rawCurrencySymbol, countryName) : '';
       var currencyCode = (rule && rule.currency_code) ? rule.currency_code : '';
 
-      if (licenseLabel) licenseLabel.textContent = title;
+      if (role === 'Architect') {
+        var title = (rule && rule.license_title) ? rule.license_title : 'Statutory License No. (COA / AIA / RIBA)';
+        var example = (rule && rule.example_code) ? rule.example_code : 'COA/2020/XXXXX';
+        if (licenseLabel) licenseLabel.textContent = title;
+        if (licenseInput) {
+          licenseInput.required = false;
+          licenseInput.placeholder = example;
+        }
+        if (licenseHint) {
+          licenseHint.textContent = 'Optional — enter ' + (rule ? rule.country_name : countryName) + ' license number if available.';
+        }
+      } else {
+        var cfg = ROLE_CONFIGS[role];
+        if (licenseLabel) licenseLabel.textContent = cfg.credLabel;
+        if (licenseInput) {
+          licenseInput.required = false;
+          licenseInput.placeholder = cfg.credPlaceholder;
+        }
+        if (licenseHint) licenseHint.textContent = cfg.credHint;
+      }
+
       if (licenseReqBadge) {
-        licenseReqBadge.textContent = required ? 'Required' : 'Optional';
-        licenseReqBadge.classList.toggle('is-optional', !required);
-      }
-      if (licenseInput) {
-        licenseInput.required = required;
-        licenseInput.placeholder = example;
-      }
-      if (licenseHint) {
-        licenseHint.textContent = required
-          ? ('Mandatory for ' + (rule ? rule.country_name : countryName) + ' directory verification.')
-          : 'Optional for this country.';
+        licenseReqBadge.textContent = 'Optional';
+        licenseReqBadge.classList.add('is-optional');
       }
       if (feeCurrencyHint) {
         feeCurrencyHint.textContent = (currencyCode || currencySymbol)
@@ -1384,7 +1526,9 @@
       showFormAlert('');
       form.classList.remove('is-hidden');
       if (successBox) successBox.classList.add('is-hidden');
-      if (countrySelect) applyCountryRule(countrySelect.value || 'India');
+      if (feeModeSelect) feeModeSelect.value = 'open';
+      applyFeeModeState();
+      applyRoleConfig('Architect');
       if (turnstileWidgetId !== null && window.turnstile) {
         try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
       }
@@ -1426,6 +1570,17 @@
       countrySelect.addEventListener('change', function () {
         applyCountryRule(countrySelect.value);
       });
+    }
+
+    Array.prototype.forEach.call(roleTabs, function (tab) {
+      tab.addEventListener('click', function () {
+        applyRoleConfig(tab.getAttribute('data-role') || 'Architect');
+      });
+    });
+
+    if (feeModeSelect) {
+      feeModeSelect.addEventListener('change', applyFeeModeState);
+      applyFeeModeState();
     }
 
     if (emailInput) {
@@ -1544,10 +1699,14 @@
       e.preventDefault();
       showFormAlert('');
 
-      var roleVal = (document.getElementById('studioRoleSelect') || {}).value || 'Architect';
+      var roleVal = getActiveRole();
       var nameVal = ((document.getElementById('studioNameInput') || {}).value || '').trim();
       var ownerVal = ((document.getElementById('studioOwnerInput') || {}).value || '').trim();
-      var rawFeeVal = ((feeInput || {}).value || '').trim();
+      var specialtyVal = (specialtySelect && !specialtyWrap.classList.contains('is-hidden'))
+        ? specialtySelect.value
+        : '';
+      var feeModeVal = (feeModeSelect && feeModeSelect.value === 'ask') ? 'ask' : 'open';
+      var rawFeeVal = feeModeVal === 'ask' ? '' : ((feeInput || {}).value || '').trim();
       var licenseVal = (licenseInput ? licenseInput.value : '').trim();
       var countryVal = (countrySelect ? countrySelect.value : 'India').trim();
       var stateVal = ((document.getElementById('studioStateInput') || {}).value || '').trim();
@@ -1556,7 +1715,7 @@
       var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
 
       if (!nameVal || !countryVal || !cityVal) {
-        showFormAlert('Studio / Firm Name, Country, and City are required.');
+        showFormAlert((nameLabel ? nameLabel.textContent : 'Studio / Firm Name') + ', Country, and City are required.');
         return;
       }
       if (websiteVal && !/^https?:\/\//i.test(websiteVal)) {
@@ -1569,10 +1728,6 @@
       }
       if (!emailVerificationToken || verifiedEmail !== emailVal) {
         showFormAlert('Please click Send OTP and verify your Contact Email before submitting.');
-        return;
-      }
-      if (licenseInput && licenseInput.required && !licenseVal) {
-        showFormAlert((licenseLabel ? licenseLabel.textContent : 'Registered License Number') + ' is required for ' + countryVal + '.');
         return;
       }
       if (turnstileConfig.enabled && !turnstileToken) {
@@ -1588,7 +1743,9 @@
         form.querySelectorAll('input[name="services"]:checked')
       ).map(function (cb) { return cb.value; });
 
-      var feeDisplayVal = formatStudioFeeDisplay(rawFeeVal, countryVal);
+      var feeDisplayVal = feeModeVal === 'ask'
+        ? 'Ask for Price'
+        : (rawFeeVal ? formatStudioFeeDisplay(rawFeeVal, countryVal) : 'Ask for Price');
 
       var originalText = submitBtn ? submitBtn.textContent : 'Submit Studio for Review';
       if (submitBtn) {
@@ -1603,9 +1760,11 @@
           role: roleVal,
           name: nameVal,
           owner_name: ownerVal,
+          specialty: specialtyVal,
           email: emailVal,
           emailVerificationToken: emailVerificationToken,
           website: websiteVal,
+          fee_mode: feeModeVal,
           fee_display: feeDisplayVal,
           license_number: licenseVal,
           country: countryVal,

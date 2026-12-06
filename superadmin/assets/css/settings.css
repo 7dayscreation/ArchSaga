@@ -957,6 +957,20 @@
   margin-bottom: 0;
 }
 
+.fee-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fee-mode-grid.is-ask-only {
+  grid-template-columns: 1fr;
+}
+
+.fee-mode-grid.is-ask-only input.form-input {
+  display: none;
+}
+
 .settings-sub-heading {
   font-family: var(--dash-font);
   font-size: 15px;

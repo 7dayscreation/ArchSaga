@@ -251,11 +251,17 @@
                     </select>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Price per Sq.ft</label>
-                    <input type="number" class="form-input" placeholder="150">
+                    <label class="form-label">Price per Sq.ft / Mode</label>
+                    <div class="fee-mode-grid">
+                      <select class="form-select js-fee-mode-select">
+                        <option value="open" selected>Open Rate</option>
+                        <option value="ask">Ask for Price</option>
+                      </select>
+                      <input type="number" class="form-input" placeholder="150">
+                    </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Registered License Number</label>
+                    <label class="form-label">Registered License Number (Optional)</label>
                     <input type="text" class="form-input" placeholder="COA/2020/XXXXX">
                   </div>
                 </div>

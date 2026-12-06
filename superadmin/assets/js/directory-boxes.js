@@ -643,12 +643,29 @@
     var body = sec.querySelector('.settings-card-body');
     if (!saveBtn || !body) return;
 
+    var feeModeSelectEl = body.querySelector('.js-fee-mode-select');
+    var feeGridEl = body.querySelector('.fee-mode-grid');
+    if (feeModeSelectEl && feeGridEl) {
+      feeModeSelectEl.addEventListener('change', function () {
+        var isAsk = feeModeSelectEl.value === 'ask';
+        feeGridEl.classList.toggle('is-ask-only', isAsk);
+        var inp = feeGridEl.querySelector('input.form-input');
+        if (inp) {
+          inp.disabled = isAsk;
+          if (isAsk) inp.value = '';
+        }
+      });
+    }
+
     saveBtn.setAttribute('data-api-managed', 'true');
     saveBtn.addEventListener('click', function (e) {
       e.preventDefault();
 
       var allTextInputs = body.querySelectorAll('input.form-input');
-      var allSelects = body.querySelectorAll('select.form-select');
+      var allSelects = Array.prototype.filter.call(
+        body.querySelectorAll('select.form-select'),
+        function (el) { return !el.classList.contains('js-fee-mode-select'); }
+      );
       var firmInput = allTextInputs[0];
       var ownerInput = allTextInputs[1];
       var feeInput = allTextInputs[2];
@@ -684,6 +701,10 @@
         }
       });
 
+      var isAskPrice = feeModeSelectEl && feeModeSelectEl.value === 'ask';
+      var rawFeeText = isAskPrice ? 'Ask for Price' : (feeInput ? feeInput.value.trim() : '');
+      var feeDisplay = rawFeeText ? formatFeeDisplay(rawFeeText, country) : 'Ask for Price';
+
       var autoApproveToggle = body.querySelector('.toggle-input');
       var status = autoApproveToggle && autoApproveToggle.checked ? 'Approved' : 'Pending';
 
@@ -701,7 +722,7 @@
           email: emailInput ? emailInput.value.trim() : '',
           website: urlInput ? urlInput.value.trim() : '',
           specialty: specialty,
-          fee_display: formatFeeDisplay(feeInput ? feeInput.value : '', country),
+          fee_display: feeDisplay,
           license_number: licenseInput ? licenseInput.value.trim() : '',
           country: country,
           state: state,
@@ -711,7 +732,9 @@
         })
       })
         .then(function () {
-          allTextInputs.forEach(function (inp) { inp.value = ''; });
+          allTextInputs.forEach(function (inp) { inp.value = ''; inp.disabled = false; });
+          if (feeModeSelectEl) feeModeSelectEl.value = 'open';
+          if (feeGridEl) feeGridEl.classList.remove('is-ask-only');
           showToast(name + ' saved to Cloudflare D1!');
           return fetchProvidersAndRender().then(function () {
             activateSection(status === 'Pending' ? 'sectionApprovals' : 'sectionDirectory');

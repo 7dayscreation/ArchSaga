@@ -1659,6 +1659,51 @@ body.coming-soon-page {
   font-weight: 600;
 }
 
+.studio-role-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #F4F4F5;
+  border: 1px solid #E4E4E7;
+}
+
+.studio-role-tab {
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #52525B;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.studio-role-tab.is-active {
+  background: #FFFFFF;
+  color: #09090B;
+  box-shadow: 0 2px 8px rgba(9, 9, 11, 0.08);
+}
+
+.studio-field.is-hidden,
+.studio-help-text.is-hidden,
+#studioFeeInput.is-hidden {
+  display: none;
+}
+
+.studio-fee-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.studio-fee-row.is-ask-only {
+  grid-template-columns: 1fr;
+}
+
 .studio-modal-actions {
   display: flex;
   justify-content: flex-end;

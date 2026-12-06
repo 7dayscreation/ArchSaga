@@ -111,39 +111,49 @@
       </div>
 
       <form id="submitStudioForm" class="studio-modal-form" novalidate>
+        <div class="studio-role-switch" role="tablist" aria-label="Practice Category">
+          <button type="button" class="studio-role-tab is-active" data-role="Architect" role="tab" aria-selected="true">Architect</button>
+          <button type="button" class="studio-role-tab" data-role="Interior" role="tab" aria-selected="false">Interior Designer</button>
+          <button type="button" class="studio-role-tab" data-role="Supplier" role="tab" aria-selected="false">Supplier</button>
+        </div>
+        <input type="hidden" id="studioRoleInput" name="role" value="Architect" />
+
         <div class="studio-form-grid studio-form-grid-2">
           <div class="studio-field">
-            <label for="studioNameInput">Studio / Firm Name <span class="req-star">*</span></label>
+            <label for="studioNameInput"><span id="studioNameLabel">Studio / Firm Name</span> <span class="req-star">*</span></label>
             <input type="text" id="studioNameInput" name="name" placeholder="e.g. Atelier Horizon Architects" required maxlength="120" />
           </div>
           <div class="studio-field">
-            <label for="studioOwnerInput">Principal Architect / Contact Name</label>
+            <label for="studioOwnerInput" id="studioOwnerLabel">Principal Architect / Contact Name</label>
             <input type="text" id="studioOwnerInput" name="owner_name" placeholder="e.g. Ar. Vikramaditya Rao" maxlength="100" />
           </div>
         </div>
 
-        <div class="studio-form-grid studio-form-grid-3">
-          <div class="studio-field">
-            <label for="studioRoleSelect">Category</label>
-            <select id="studioRoleSelect" name="role">
-              <option value="Architect" selected>Architect</option>
-              <option value="Interior">Interior Designer</option>
-              <option value="Supplier">Supplier</option>
-            </select>
+        <div class="studio-form-grid studio-form-grid-2" id="studioMetaGrid">
+          <div class="studio-field is-hidden" id="studioSpecialtyWrap">
+            <label for="studioSpecialtySelect" id="studioSpecialtyLabel">Specialty</label>
+            <select id="studioSpecialtySelect" name="specialty"></select>
           </div>
           <div class="studio-field">
-            <label for="studioFeeInput">
-              Price per Sq.ft <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
+            <label for="studioFeeModeSelect">
+              Pricing <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
             </label>
-            <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
+            <div class="studio-fee-row">
+              <select id="studioFeeModeSelect" name="fee_mode">
+                <option value="open" selected>Open Rate (/ sq.ft)</option>
+                <option value="ask">Ask for Price</option>
+              </select>
+              <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
+            </div>
+            <p class="studio-help-text is-hidden" id="studioAskPriceNote">Public listing will display <strong>Ask for Price</strong>.</p>
           </div>
           <div class="studio-field">
             <label for="studioLicenseInput">
-              <span id="studioLicenseLabel">Registered License Number</span>
-              <span class="studio-req-badge" id="studioLicenseReqBadge">Required</span>
+              <span id="studioLicenseLabel">Statutory License No. (COA / AIA / RIBA)</span>
+              <span class="studio-req-badge is-optional" id="studioLicenseReqBadge">Optional</span>
             </label>
-            <input type="text" id="studioLicenseInput" name="license_number" placeholder="COA/2020/XXXXX" maxlength="80" />
-            <p class="studio-help-text" id="studioLicenseHint">Country-wise registration identifier.</p>
+            <input type="text" id="studioLicenseInput" name="license_number" placeholder="COA/2020/XXXXX" maxlength="140" />
+            <p class="studio-help-text" id="studioLicenseHint">Optional &mdash; helps verify statutory credentials faster.</p>
           </div>
         </div>
 
@@ -187,7 +197,7 @@
         </div>
 
         <div class="studio-field">
-          <span class="studio-group-label">Services Offered</span>
+          <span class="studio-group-label" id="studioServicesLabel">Services Offered</span>
           <div class="studio-service-pills" id="studioServicePills">
             <label class="service-pill-option"><input type="checkbox" name="services" value="Architectural Design" checked /><span>Architectural Design</span></label>
             <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Architecture" checked /><span>Interior Architecture</span></label>

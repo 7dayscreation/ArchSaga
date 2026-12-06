@@ -219,12 +219,18 @@
                     </select>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Price per Sq.ft</label>
-                    <input type="text" class="form-input" placeholder="₹125 / sq.ft">
+                    <label class="form-label">Price per Sq.ft / Mode</label>
+                    <div class="fee-mode-grid">
+                      <select class="form-select js-fee-mode-select">
+                        <option value="open" selected>Open Rate</option>
+                        <option value="ask">Ask for Price</option>
+                      </select>
+                      <input type="text" class="form-input" placeholder="₹125 / sq.ft">
+                    </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Registration / License ID</label>
-                    <input type="text" class="form-input" placeholder="IIID-GJ-XXXX">
+                    <label class="form-label">IIID / Reg. ID or Portfolio URL (Optional)</label>
+                    <input type="text" class="form-input" placeholder="IIID-GJ-XXXX or https://portfolio.com">
                   </div>
                 </div>
                 <div class="form-grid cols-3">

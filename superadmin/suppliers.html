@@ -222,12 +222,18 @@
                     </select>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Starting Rate / Sq.ft</label>
-                    <input type="text" class="form-input" placeholder="₹90 / sq.ft">
+                    <label class="form-label">Starting Rate / Sq.ft / Mode</label>
+                    <div class="fee-mode-grid">
+                      <select class="form-select js-fee-mode-select">
+                        <option value="open" selected>Open Rate</option>
+                        <option value="ask">Ask for Price</option>
+                      </select>
+                      <input type="text" class="form-input" placeholder="₹90 / sq.ft">
+                    </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">GST / Trade Registration</label>
-                    <input type="text" class="form-input" placeholder="GST-24XXXXX">
+                    <label class="form-label">Gov. Tax ID / GST / VAT / EIN (Optional)</label>
+                    <input type="text" class="form-input" placeholder="GSTIN / VAT / TRN / EIN">
                   </div>
                 </div>
                 <div class="form-grid cols-3">
