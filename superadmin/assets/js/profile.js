@@ -1,30 +1,46 @@
 /*
   My Profile — ArchSaga Admin
-  Handles tabbed profile navigation, mobile trigger, section search,
-  personal info updates, avatar upload, Change Password popup,
-  session revocation, and account controls.
+  Real D1 / KV / R2 integration via /api/profile, /api/profile/export-audit, and /api/media.
+  Header dropdown & mobile drawer interactions are handled globally by assets/js/layout.js.
 */
 
 (function () {
   'use strict';
 
-  function showToast(message) {
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showToast(message, isError) {
     var existing = document.querySelector('.save-toast');
     if (existing) existing.remove();
 
     var toast = document.createElement('div');
-    toast.className = 'save-toast';
-    toast.innerHTML = '<i class="fas fa-check-circle lime-check"></i> ' + message;
+    toast.className = 'save-toast' + (isError ? ' is-error' : '');
+    toast.innerHTML = '<i class="fas ' + (isError ? 'fa-circle-exclamation' : 'fa-check-circle lime-check') + '"></i> ' + esc(message);
     document.body.appendChild(toast);
 
     setTimeout(function () {
       toast.classList.add('toast-exit');
       setTimeout(function () { toast.remove(); }, 280);
-    }, 2800);
+    }, 3000);
+  }
+
+  function apiRequest(path, options) {
+    return fetch(path, Object.assign({ credentials: 'same-origin' }, options || {})).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          throw new Error(data.error || ('Request failed (' + res.status + ')'));
+        }
+        return data;
+      });
+    });
   }
 
   // =============================================
-  // 1. SECTION TAB SWITCHING & MOBILE NAV
+  // 1. SECTION TAB SWITCHING & SEARCH
   // =============================================
   var navItems = document.querySelectorAll('.settings-nav-item');
   var sections = document.querySelectorAll('.settings-section');
@@ -42,7 +58,7 @@
     if (cIcon) cIcon.parentNode.removeChild(cIcon);
     var cBadge = clone.querySelector('.nav-badge');
     if (cBadge) cBadge.parentNode.removeChild(cBadge);
-    currentLabel.innerHTML = (iconEl ? '<span class="nav-icon">' + iconEl.innerHTML + '</span>' : '') + ' ' + clone.textContent.trim();
+    currentLabel.innerHTML = (iconEl ? '<span class="nav-icon">' + iconEl.innerHTML + '</span>' : '') + ' ' + esc(clone.textContent.trim());
   }
 
   function switchSection(targetId) {
@@ -94,46 +110,176 @@
   }
 
   // =============================================
-  // 2. MOBILE SIDEBAR & PROFILE DROPDOWN
+  // 2. HYDRATE REAL PROFILE FROM CLOUDFLARE D1/KV
   // =============================================
-  var mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  var sidebarOverlay = document.getElementById('sidebarOverlay');
-  if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      document.body.classList.toggle('sidebar-open');
-    });
-  }
-  if (sidebarOverlay) {
-    sidebarOverlay.addEventListener('click', function () {
-      document.body.classList.remove('sidebar-open');
-    });
-  }
+  var loadedProfile = null;
 
-  var profileBtn = document.getElementById('topProfileBtn');
-  var profileContainer = profileBtn ? profileBtn.closest('.profile-dropdown-container') : null;
-  if (profileBtn && profileContainer) {
-    profileBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      profileContainer.classList.toggle('active');
-    });
-    document.addEventListener('click', function (e) {
-      if (!profileContainer.contains(e.target)) profileContainer.classList.remove('active');
-    });
-  }
-
-  var logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      showToast('Logging out...');
-      if (window.ArchSagaLayout && typeof window.ArchSagaLayout.logout === 'function') {
-        window.ArchSagaLayout.logout();
-      } else {
-        setTimeout(function () { window.location.href = 'index.html'; }, 600);
+  function applyAvatarPreview(url) {
+    if (!url) return;
+    var heroAvatar = document.getElementById('heroAvatar');
+    var topProfileBtn = document.getElementById('topProfileBtn');
+    var dropdownAvatar = document.querySelector('#profileDropdown .dropdown-avatar');
+    if (heroAvatar) {
+      heroAvatar.style.backgroundImage = 'url(' + url + ')';
+      heroAvatar.style.backgroundSize = 'cover';
+      heroAvatar.style.backgroundPosition = 'center';
+      heroAvatar.innerHTML = '';
+    }
+    [topProfileBtn, dropdownAvatar].forEach(function (el) {
+      if (el) {
+        el.style.backgroundImage = 'url(' + url + ')';
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
       }
     });
   }
+
+  function applyHeaderSummary(p) {
+    var displayName = document.getElementById('profileDisplayName');
+    var displayEmail = document.getElementById('profileDisplayEmail');
+    var displayDesig = document.getElementById('profileDisplayDesignation');
+    var displayLoc = document.getElementById('profileDisplayLocation');
+    var rolePill = document.getElementById('profileRolePill');
+    var badgeOtp = document.getElementById('profile2faBadge');
+    var secModeStat = document.getElementById('statSecurityMode');
+
+    var fullName = p.name || [p.firstName, p.lastName].filter(Boolean).join(' ').trim() || 'Superadmin';
+    if (displayName) displayName.textContent = fullName;
+    if (displayEmail) displayEmail.innerHTML = '<i class="fas fa-envelope"></i> ' + esc(p.email || '—');
+    if (displayDesig) displayDesig.innerHTML = '<i class="fas fa-briefcase"></i> ' + esc(p.designation || 'Platform Architect');
+    if (displayLoc) displayLoc.innerHTML = '<i class="fas fa-location-dot"></i> ' + esc(p.location || 'Ahmedabad, India');
+    if (rolePill) rolePill.textContent = p.role || 'Admin';
+
+    var twoFactorOn = Boolean(p.totpEnabled);
+    if (badgeOtp) {
+      badgeOtp.innerHTML = '<i class="fas fa-circle-check"></i> ' + (twoFactorOn ? '2FA Active' : 'Email OTP');
+    }
+    if (secModeStat) {
+      secModeStat.textContent = twoFactorOn ? '2FA + OTP' : 'Email OTP';
+    }
+
+    var userPayload = {
+      name: fullName,
+      email: p.email,
+      role: p.role,
+      totpEnabled: twoFactorOn,
+      avatarUrl: p.avatarUrl || ''
+    };
+    if (window.ArchSagaLayout && typeof window.ArchSagaLayout.setProfile === 'function') {
+      window.ArchSagaLayout.setProfile(userPayload);
+    }
+    try {
+      if (window.sessionStorage) {
+        window.sessionStorage.setItem('archsaga_admin_user', JSON.stringify(userPayload));
+      }
+    } catch (_) {}
+  }
+
+  function renderAuditLogs(logs) {
+    var grid = document.getElementById('loginSessionsGrid');
+    var emptyCard = document.querySelector('#sectionActivity .empty-box-card');
+    var badge = document.getElementById('activeSessionsBadge');
+    var totalEl = document.getElementById('sessionsTotalCount');
+    var items = Array.isArray(logs) ? logs : [];
+
+    if (badge) badge.textContent = String(items.length);
+    if (totalEl) totalEl.textContent = String(items.length);
+    if (!grid) return;
+
+    if (!items.length) {
+      grid.innerHTML = '';
+      if (emptyCard) emptyCard.style.display = '';
+      return;
+    }
+
+    if (emptyCard) emptyCard.style.display = 'none';
+    grid.innerHTML = items.map(function (log) {
+      var isLogin = String(log.action || '').indexOf('LOGIN') === 0;
+      return (
+        '<article class="catalog-box session-card" data-status="Active">' +
+          '<div class="catalog-box-top">' +
+            '<div class="catalog-box-brand">' +
+              '<div class="catalog-box-icon"><i class="fas ' + (isLogin ? 'fa-right-to-bracket' : 'fa-shield-halved') + '"></i></div>' +
+              '<div>' +
+                '<h3 class="catalog-box-title">' + esc(log.action || 'ACTIVITY') + '</h3>' +
+                '<p class="catalog-box-sub"><i class="fas fa-user"></i> ' + esc(log.actor || 'Admin') + '</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="catalog-box-badges">' +
+            '<span class="role-badge">' + esc(log.target_type || 'system') + '</span>' +
+            '<span class="status-badge connected"><span class="status-dot"></span> Recorded</span>' +
+          '</div>' +
+          '<div class="catalog-box-stats">' +
+            '<div class="catalog-stat-pill"><strong>#' + esc(log.id) + '</strong><span>Log ID</span></div>' +
+            '<div class="catalog-stat-pill"><strong>' + esc(String(log.created_at || '').slice(0, 16)) + '</strong><span>UTC</span></div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function hydrateProfile() {
+    apiRequest('/api/profile')
+      .then(function (data) {
+        var p = data && data.profile;
+        if (!p) return;
+        loadedProfile = p;
+
+        applyHeaderSummary(p);
+        if (p.avatarUrl) applyAvatarPreview(p.avatarUrl);
+
+        var setVal = function (id, val) {
+          var el = document.getElementById(id);
+          if (el) el.value = val || '';
+        };
+        setVal('firstName', p.firstName);
+        setVal('lastName', p.lastName);
+        setVal('emailAddress', p.email);
+        setVal('phoneNumber', p.phone);
+        setVal('department', p.department);
+        setVal('designation', p.designation);
+        setVal('location', p.location);
+        setVal('bio', p.bio);
+
+        var stats = data.stats || {};
+        var setText = function (id, val) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = String(val);
+        };
+        setText('statStudiosCount', stats.studiosCount || 0);
+        setText('statProjectsCount', stats.projectsCount || 0);
+        setText('statLeadsCount', stats.leadsCount || 0);
+
+        var t2fa = document.getElementById('toggle2fa');
+        var tOtp = document.getElementById('toggleEmailOtp');
+        var tAlerts = document.getElementById('toggleLoginAlerts');
+        if (t2fa) t2fa.checked = Boolean(p.totpEnabled);
+        if (tOtp) tOtp.checked = Boolean(p.securityPrefs && p.securityPrefs.emailOtp !== false);
+        if (tAlerts) tAlerts.checked = Boolean(p.securityPrefs && p.securityPrefs.loginAlerts !== false);
+
+        var nStudio = document.getElementById('notifStudioAlerts');
+        var nMulti = document.getElementById('notifMultiLeadAlerts');
+        var nSupp = document.getElementById('notifSupportAlerts');
+        var nDigest = document.getElementById('notifWeeklyDigest');
+        if (nStudio) nStudio.checked = Boolean(p.notifPrefs && p.notifPrefs.studioAlerts !== false);
+        if (nMulti) nMulti.checked = Boolean(p.notifPrefs && p.notifPrefs.multiLeadAlerts !== false);
+        if (nSupp) nSupp.checked = Boolean(p.notifPrefs && p.notifPrefs.supportAlerts !== false);
+        if (nDigest) nDigest.checked = Boolean(p.notifPrefs && p.notifPrefs.weeklyDigest !== false);
+
+        var lastLoginNote = document.getElementById('passwordLastChanged');
+        if (lastLoginNote && p.lastLogin) {
+          lastLoginNote.textContent = 'Last verified sign-in: ' + p.lastLogin + ' UTC';
+        }
+
+        renderAuditLogs(data.auditLogs);
+      })
+      .catch(function (err) {
+        showToast(err.message || 'Unable to load profile.', true);
+      });
+  }
+
+  hydrateProfile();
 
   // =============================================
   // 3. EDIT PROFILE SHORTCUT & SAVE PERSONAL INFO
@@ -150,39 +296,64 @@
   var savePersonalBtn = document.getElementById('savePersonalInfo');
   if (savePersonalBtn) {
     savePersonalBtn.addEventListener('click', function () {
-      var first = (document.getElementById('firstName') || {}).value || 'Dhruv';
-      var last = (document.getElementById('lastName') || {}).value || 'Patel';
-      var email = (document.getElementById('emailAddress') || {}).value || 'dhruv@archsaga.com';
-      var designation = (document.getElementById('designation') || {}).value || 'Platform Architect';
-      var location = (document.getElementById('location') || {}).value || 'Ahmedabad, India';
+      var firstName = ((document.getElementById('firstName') || {}).value || '').trim();
+      var lastName = ((document.getElementById('lastName') || {}).value || '').trim();
+      var email = ((document.getElementById('emailAddress') || {}).value || '').trim();
+      var phone = ((document.getElementById('phoneNumber') || {}).value || '').trim();
+      var department = ((document.getElementById('department') || {}).value || '').trim();
+      var designation = ((document.getElementById('designation') || {}).value || '').trim();
+      var location = ((document.getElementById('location') || {}).value || '').trim();
+      var bio = ((document.getElementById('bio') || {}).value || '').trim();
 
-      var fullName = (first.trim() + ' ' + last.trim()).trim();
+      var origHtml = savePersonalBtn.innerHTML;
+      savePersonalBtn.disabled = true;
+      savePersonalBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin icon-mr"></i> Saving...';
 
-      var displayName = document.getElementById('profileDisplayName');
-      var displayEmail = document.getElementById('profileDisplayEmail');
-      var displayDesig = document.getElementById('profileDisplayDesignation');
-      var displayLoc = document.getElementById('profileDisplayLocation');
-      var dropName = document.getElementById('dropdownUserName');
-      var dropEmail = document.getElementById('dropdownUserEmail');
-
-      if (displayName) displayName.textContent = fullName;
-      if (displayEmail) displayEmail.innerHTML = '<i class="fas fa-envelope"></i> ' + email.trim();
-      if (displayDesig) displayDesig.innerHTML = '<i class="fas fa-briefcase"></i> ' + designation.trim();
-      if (displayLoc) displayLoc.innerHTML = '<i class="fas fa-location-dot"></i> ' + location.trim();
-      if (dropName) dropName.textContent = fullName;
-      if (dropEmail) dropEmail.textContent = email.trim();
-
-      showToast('Profile information updated!');
+      apiRequest('/api/profile', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'personal',
+          firstName: firstName,
+          lastName: lastName,
+          email: email,
+          phone: phone,
+          department: department,
+          designation: designation,
+          location: location,
+          bio: bio
+        })
+      })
+        .then(function (res) {
+          var user = res.user || {};
+          applyHeaderSummary({
+            name: user.name || [firstName, lastName].filter(Boolean).join(' '),
+            firstName: firstName,
+            lastName: lastName,
+            email: user.email || email,
+            role: user.role || (loadedProfile && loadedProfile.role) || 'Admin',
+            designation: designation,
+            location: location,
+            totpEnabled: Boolean(user.totpEnabled),
+            avatarUrl: user.avatarUrl || (loadedProfile && loadedProfile.avatarUrl) || ''
+          });
+          showToast('Profile saved to Cloudflare D1!');
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Failed to save profile.', true);
+        })
+        .finally(function () {
+          savePersonalBtn.disabled = false;
+          savePersonalBtn.innerHTML = origHtml;
+        });
     });
   }
 
   // =============================================
-  // 4. AVATAR UPLOAD PREVIEW
+  // 4. REAL R2 AVATAR UPLOAD
   // =============================================
   var changeAvatarBtn = document.getElementById('changeAvatarBtn');
   var avatarInput = document.getElementById('avatarFileInput');
-  var heroAvatar = document.getElementById('heroAvatar');
-  var dropdownAvatar = document.querySelector('.dropdown-avatar');
 
   if (changeAvatarBtn && avatarInput) {
     changeAvatarBtn.addEventListener('click', function () {
@@ -190,170 +361,170 @@
     });
 
     avatarInput.addEventListener('change', function (e) {
-      var file = e.target.files[0];
+      var file = e.target.files && e.target.files[0];
       if (!file) return;
       if (file.type.indexOf('image/') !== 0) {
-        showToast('Please select an image file.');
+        showToast('Please select a PNG, JPG, or WEBP image file.', true);
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('Avatar image must be under 3 MB.', true);
         return;
       }
 
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        var url = ev.target.result;
-        if (heroAvatar) {
-          heroAvatar.style.backgroundImage = 'url(' + url + ')';
-          heroAvatar.innerHTML = '';
-        }
-        if (profileBtn) {
-          profileBtn.style.backgroundImage = 'url(' + url + ')';
-          profileBtn.style.backgroundSize = 'cover';
-        }
-        if (dropdownAvatar) {
-          dropdownAvatar.style.backgroundImage = 'url(' + url + ')';
-          dropdownAvatar.style.backgroundSize = 'cover';
-        }
-        showToast('Profile photo updated!');
-      };
-      reader.readAsDataURL(file);
+      var adminId = (loadedProfile && loadedProfile.id) ? loadedProfile.id : 1;
+      var ext = (file.type === 'image/png') ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
+      var key = 'avatars/admin-' + adminId + '-' + Date.now() + '.' + ext;
+
+      changeAvatarBtn.disabled = true;
+      fetch('/api/media?key=' + encodeURIComponent(key), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': file.type },
+        body: file
+      })
+        .then(function (res) {
+          return res.json().then(function (d) {
+            if (!res.ok) throw new Error(d.error || 'Upload failed.');
+            return d;
+          });
+        })
+        .then(function (up) {
+          return apiRequest('/api/profile', {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ action: 'avatar', avatar_r2_key: up.key })
+          });
+        })
+        .then(function (res) {
+          if (res.avatarUrl) {
+            applyAvatarPreview(res.avatarUrl);
+            if (loadedProfile) loadedProfile.avatarUrl = res.avatarUrl;
+            applyHeaderSummary(Object.assign({}, loadedProfile || {}, { avatarUrl: res.avatarUrl }));
+          }
+          showToast('Profile photo saved to R2!');
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Avatar upload failed.', true);
+        })
+        .finally(function () {
+          changeAvatarBtn.disabled = false;
+        });
     });
   }
 
   // =============================================
-  // 5. TOGGLE SWITCHES & SAVE BUTTONS
+  // 5. SAVE SECURITY & ALERT PREFERENCES
   // =============================================
-  document.querySelectorAll('.toggle-input').forEach(function (toggle) {
-    toggle.addEventListener('change', function () {
-      showToast('Preference updated');
-    });
-  });
-
   var saveSecBtn = document.getElementById('saveSecurityBtn');
   if (saveSecBtn) {
     saveSecBtn.addEventListener('click', function () {
-      showToast('Security & 2FA settings saved!');
+      var t2fa = document.getElementById('toggle2fa');
+      var tOtp = document.getElementById('toggleEmailOtp');
+      var tAlerts = document.getElementById('toggleLoginAlerts');
+
+      saveSecBtn.disabled = true;
+      apiRequest('/api/profile', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'security',
+          totpEnabled: Boolean(t2fa && t2fa.checked),
+          emailOtp: Boolean(tOtp && tOtp.checked),
+          loginAlerts: Boolean(tAlerts && tAlerts.checked)
+        })
+      })
+        .then(function (res) {
+          if (loadedProfile) loadedProfile.totpEnabled = Boolean(res.totpEnabled);
+          applyHeaderSummary(loadedProfile || { totpEnabled: Boolean(res.totpEnabled) });
+          showToast('Security settings saved to Cloudflare D1!');
+        })
+        .catch(function (err) {
+          if (t2fa && loadedProfile) t2fa.checked = Boolean(loadedProfile.totpEnabled);
+          showToast(err.message || 'Failed to save security settings.', true);
+        })
+        .finally(function () {
+          saveSecBtn.disabled = false;
+        });
     });
   }
 
   var saveNotifBtn = document.getElementById('saveNotifPrefsBtn');
   if (saveNotifBtn) {
     saveNotifBtn.addEventListener('click', function () {
-      showToast('Notification preferences saved!');
+      var nStudio = document.getElementById('notifStudioAlerts');
+      var nMulti = document.getElementById('notifMultiLeadAlerts');
+      var nSupp = document.getElementById('notifSupportAlerts');
+      var nDigest = document.getElementById('notifWeeklyDigest');
+
+      saveNotifBtn.disabled = true;
+      apiRequest('/api/profile', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'notifications',
+          studioAlerts: Boolean(nStudio && nStudio.checked),
+          multiLeadAlerts: Boolean(nMulti && nMulti.checked),
+          supportAlerts: Boolean(nSupp && nSupp.checked),
+          weeklyDigest: Boolean(nDigest && nDigest.checked)
+        })
+      })
+        .then(function () {
+          showToast('Notification preferences saved to Cloudflare D1!');
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Failed to save notification preferences.', true);
+        })
+        .finally(function () {
+          saveNotifBtn.disabled = false;
+        });
     });
   }
 
   // =============================================
-  // 6. CHANGE PASSWORD POPUP MODAL
+  // 6. REAL AUDIT LOG EXPORT & ACCOUNT CONTROLS
   // =============================================
-  var pwdModal = document.getElementById('changePasswordModal');
-  var openPwdBtn = document.getElementById('openChangePwdBtn');
-  var closePwdX = document.getElementById('closeChangePwdModal');
-  var cancelPwdBtn = document.getElementById('cancelChangePwdBtn');
-  var pwdForm = document.getElementById('changePasswordForm');
-  var pwdLastChanged = document.getElementById('passwordLastChanged');
-
-  function closePwdModal() {
-    if (pwdModal) pwdModal.classList.remove('open');
-  }
-
-  if (openPwdBtn && pwdModal) {
-    openPwdBtn.addEventListener('click', function () {
-      if (pwdForm) pwdForm.reset();
-      pwdModal.classList.add('open');
-    });
-  }
-  if (closePwdX) closePwdX.addEventListener('click', closePwdModal);
-  if (cancelPwdBtn) cancelPwdBtn.addEventListener('click', closePwdModal);
-  if (pwdModal) {
-    pwdModal.addEventListener('click', function (e) {
-      if (e.target === pwdModal) closePwdModal();
-    });
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePwdModal();
-  });
-
-  if (pwdForm) {
-    pwdForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var newPwd = (document.getElementById('newPasswordInput') || {}).value || '';
-      var confPwd = (document.getElementById('confirmPasswordInput') || {}).value || '';
-      if (newPwd !== confPwd) {
-        showToast('New password and confirmation do not match.');
-        return;
-      }
-      if (pwdLastChanged) pwdLastChanged.textContent = 'Last changed Just now';
-      closePwdModal();
-      showToast('Master password updated successfully!');
-    });
-  }
-
-  // =============================================
-  // 7. LOGIN SESSIONS REVOKE & ACCOUNT CONTROLS
-  // =============================================
-  var activeBadge = document.getElementById('activeSessionsBadge');
-  var sessionsGrid = document.getElementById('loginSessionsGrid');
-
-  function syncActiveSessionsCount() {
-    if (!sessionsGrid || !activeBadge) return;
-    var activeCount = sessionsGrid.querySelectorAll('.session-card[data-status="Current"], .session-card[data-status="Active"]').length;
-    activeBadge.textContent = String(activeCount);
-  }
-
-  function revokeSessionCard(card) {
-    if (!card || card.getAttribute('data-status') === 'Current') return;
-    card.setAttribute('data-status', 'Expired');
-    var badge = card.querySelector('.js-session-badge');
-    if (badge) {
-      badge.className = 'status-badge disconnected js-session-badge';
-      badge.innerHTML = '<span class="status-dot"></span> Revoked';
-    }
-    var actions = card.querySelector('.catalog-box-actions');
-    if (actions) actions.innerHTML = '<span class="delivery-tag">Signed Out</span>';
-  }
-
-  if (sessionsGrid) {
-    sessionsGrid.addEventListener('click', function (e) {
-      var btn = e.target.closest('.js-revoke-session-btn');
-      if (btn) {
-        revokeSessionCard(btn.closest('.session-card'));
-        syncActiveSessionsCount();
-        showToast('Device session revoked!');
-      }
+  var exportAuditBtn = document.getElementById('exportAuditBtn');
+  if (exportAuditBtn) {
+    exportAuditBtn.addEventListener('click', function () {
+      window.location.href = '/api/profile/export-audit';
+      showToast('Downloading audit logs JSON...');
     });
   }
 
   var revokeAllBtn = document.getElementById('revokeAllSessionsBtn');
-  if (revokeAllBtn && sessionsGrid) {
+  if (revokeAllBtn) {
     revokeAllBtn.addEventListener('click', function () {
-      sessionsGrid.querySelectorAll('.session-card[data-status="Active"]').forEach(revokeSessionCard);
-      syncActiveSessionsCount();
-      showToast('All other device sessions signed out!');
-    });
-  }
-
-  var exportAuditBtn = document.getElementById('exportAuditBtn');
-  if (exportAuditBtn) {
-    exportAuditBtn.addEventListener('click', function () {
-      showToast('Superadmin audit log exported!');
+      if (confirm('Sign out of this Superadmin session now?')) {
+        if (window.ArchSagaLayout && typeof window.ArchSagaLayout.logout === 'function') {
+          window.ArchSagaLayout.logout();
+        }
+      }
     });
   }
 
   var deactBtn = document.getElementById('deactivateAccountBtn');
   if (deactBtn) {
     deactBtn.addEventListener('click', function () {
-      if (confirm('Temporarily deactivate your Superadmin account?')) {
-        showToast('Account deactivation requested.');
-      }
+      if (!confirm('Deactivate your Superadmin account? You will be signed out immediately.')) return;
+      apiRequest('/api/profile', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'deactivate' })
+      })
+        .then(function () {
+          window.location.replace('index.html');
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Cannot deactivate account.', true);
+        });
     });
   }
 
   var delBtn = document.getElementById('deleteAccountBtn');
   if (delBtn) {
     delBtn.addEventListener('click', function () {
-      var typed = prompt('Type DELETE to permanently delete this Superadmin account:');
-      if (typed === 'DELETE') {
-        showToast('Account deletion initiated.');
-      }
+      showToast('Use Settings → Admin Team to manage additional admin accounts.', true);
     });
   }
 })();

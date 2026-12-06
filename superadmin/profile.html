@@ -61,14 +61,14 @@
               </div>
               <div class="profile-identity-text">
                 <div class="profile-name-row">
-                  <h2 class="profile-display-name" id="profileDisplayName">Dhruv Patel</h2>
-                  <span class="profile-role-pill">Superadmin</span>
-                  <span class="badge-otp"><i class="fas fa-circle-check"></i> 2FA Active</span>
+                  <h2 class="profile-display-name" id="profileDisplayName">Loading...</h2>
+                  <span class="profile-role-pill" id="profileRolePill">Admin</span>
+                  <span class="badge-otp" id="profile2faBadge"><i class="fas fa-circle-check"></i> Email OTP</span>
                 </div>
                 <div class="profile-meta-row">
-                  <span class="profile-meta-item" id="profileDisplayEmail"><i class="fas fa-envelope"></i> dhruv@archsaga.com</span>
-                  <span class="profile-meta-item" id="profileDisplayDesignation"><i class="fas fa-briefcase"></i> Platform Architect</span>
-                  <span class="profile-meta-item" id="profileDisplayLocation"><i class="fas fa-location-dot"></i> Ahmedabad, India</span>
+                  <span class="profile-meta-item" id="profileDisplayEmail"><i class="fas fa-envelope"></i> —</span>
+                  <span class="profile-meta-item" id="profileDisplayDesignation"><i class="fas fa-briefcase"></i> —</span>
+                  <span class="profile-meta-item" id="profileDisplayLocation"><i class="fas fa-location-dot"></i> —</span>
                 </div>
               </div>
             </div>
@@ -85,29 +85,29 @@
             <div class="profile-kpi-box">
               <div class="profile-kpi-icon"><i class="fas fa-compass-drafting"></i></div>
               <div>
-                <span class="profile-kpi-value">0</span>
+                <span class="profile-kpi-value" id="statStudiosCount">0</span>
                 <span class="profile-kpi-label">Global Studios Managed</span>
               </div>
             </div>
             <div class="profile-kpi-box">
               <div class="profile-kpi-icon"><i class="fas fa-building"></i></div>
               <div>
-                <span class="profile-kpi-value">0</span>
+                <span class="profile-kpi-value" id="statProjectsCount">0</span>
                 <span class="profile-kpi-label">Builder Projects Curated</span>
               </div>
             </div>
             <div class="profile-kpi-box">
               <div class="profile-kpi-icon"><i class="fas fa-bolt"></i></div>
               <div>
-                <span class="profile-kpi-value">0</span>
+                <span class="profile-kpi-value" id="statLeadsCount">0</span>
                 <span class="profile-kpi-label">Leads Verified &amp; Routed</span>
               </div>
             </div>
             <div class="profile-kpi-box">
               <div class="profile-kpi-icon"><i class="fas fa-shield-halved"></i></div>
               <div>
-                <span class="profile-kpi-value">--</span>
-                <span class="profile-kpi-label">2FA &amp; Platform Uptime</span>
+                <span class="profile-kpi-value" id="statSecurityMode">OTP</span>
+                <span class="profile-kpi-label">Active Auth Mode</span>
               </div>
             </div>
           </div>
@@ -150,40 +150,40 @@
                   <div class="form-grid">
                     <div class="form-row">
                       <label class="form-label" for="firstName">First Name</label>
-                      <input type="text" class="form-input" id="firstName" value="Dhruv">
+                      <input type="text" class="form-input" id="firstName" value="">
                     </div>
                     <div class="form-row">
                       <label class="form-label" for="lastName">Last Name</label>
-                      <input type="text" class="form-input" id="lastName" value="Patel">
+                      <input type="text" class="form-input" id="lastName" value="">
                     </div>
                   </div>
                   <div class="form-grid">
                     <div class="form-row">
                       <label class="form-label" for="emailAddress">Email Address</label>
-                      <input type="email" class="form-input" id="emailAddress" value="dhruv@archsaga.com">
+                      <input type="email" class="form-input" id="emailAddress" value="">
                     </div>
                     <div class="form-row">
                       <label class="form-label" for="phoneNumber">Phone Number</label>
-                      <input type="tel" class="form-input" id="phoneNumber" value="+91 98765 43210">
+                      <input type="tel" class="form-input" id="phoneNumber" value="" placeholder="+91 98765 43210">
                     </div>
                   </div>
                   <div class="form-grid cols-3">
                     <div class="form-row">
                       <label class="form-label" for="department">Department</label>
-                      <input type="text" class="form-input" id="department" value="Platform Operations">
+                      <input type="text" class="form-input" id="department" value="">
                     </div>
                     <div class="form-row">
                       <label class="form-label" for="designation">Designation</label>
-                      <input type="text" class="form-input" id="designation" value="Platform Architect">
+                      <input type="text" class="form-input" id="designation" value="">
                     </div>
                     <div class="form-row">
                       <label class="form-label" for="location">Location</label>
-                      <input type="text" class="form-input" id="location" value="Ahmedabad, India">
+                      <input type="text" class="form-input" id="location" value="">
                     </div>
                   </div>
                   <div class="form-row">
                     <label class="form-label" for="bio">Admin Bio</label>
-                    <textarea class="form-textarea" id="bio" rows="3">Superadmin &amp; platform architect at ArchSaga — managing global architect studios, interior designers, material suppliers, builders, and priority lead routing.</textarea>
+                    <textarea class="form-textarea" id="bio" rows="3" placeholder="Brief summary of your administrative scope..."></textarea>
                   </div>
                 </div>
                 <div class="settings-card-footer">
@@ -202,10 +202,10 @@
                 <div class="settings-card-body">
                   <div class="profile-row-item">
                     <div>
-                      <span class="profile-row-title">Master Password</span>
-                      <span class="profile-row-sub" id="passwordLastChanged">Last changed 15 days ago</span>
+                      <span class="profile-row-title">Passwordless Superadmin Auth</span>
+                      <span class="profile-row-sub" id="passwordLastChanged">Secured via Email OTP &amp; Authenticator 2FA</span>
                     </div>
-                    <button type="button" class="btn-test btn-toolbar" id="openChangePwdBtn">Change Password</button>
+                    <a href="settings.html#sectionSecurity" class="btn-test btn-toolbar">Configure 2FA QR</a>
                   </div>
 
                   <div class="profile-row-item">
@@ -282,7 +282,7 @@
                       <span class="profile-row-sub">Email &amp; dashboard bell when an Architect, Interior Designer, or Supplier joins.</span>
                     </div>
                     <label class="toggle-switch" aria-label="Toggle Studio Approval Alerts">
-                      <input type="checkbox" class="toggle-input" checked>
+                      <input type="checkbox" class="toggle-input" id="notifStudioAlerts" checked>
                       <span class="toggle-track"></span>
                     </label>
                   </div>
@@ -293,7 +293,7 @@
                       <span class="profile-row-sub">Instant alert when a multi-provider inquiry is stored and waiting verification.</span>
                     </div>
                     <label class="toggle-switch" aria-label="Toggle Multi-Lead Queue Alerts">
-                      <input type="checkbox" class="toggle-input" checked>
+                      <input type="checkbox" class="toggle-input" id="notifMultiLeadAlerts" checked>
                       <span class="toggle-track"></span>
                     </label>
                   </div>
@@ -304,7 +304,7 @@
                       <span class="profile-row-sub">Notify immediately on high-priority studio verification or billing tickets.</span>
                     </div>
                     <label class="toggle-switch" aria-label="Toggle Support Alerts">
-                      <input type="checkbox" class="toggle-input" checked>
+                      <input type="checkbox" class="toggle-input" id="notifSupportAlerts" checked>
                       <span class="toggle-track"></span>
                     </label>
                   </div>
@@ -315,7 +315,7 @@
                       <span class="profile-row-sub">Summary of visitors, new studios by country, and lead conversions every Monday.</span>
                     </div>
                     <label class="toggle-switch" aria-label="Toggle Weekly Digest">
-                      <input type="checkbox" class="toggle-input" checked>
+                      <input type="checkbox" class="toggle-input" id="notifWeeklyDigest" checked>
                       <span class="toggle-track"></span>
                     </label>
                   </div>
@@ -368,43 +368,6 @@
     </main>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-  </div>
-
-  <!-- CHANGE PASSWORD POPUP MODAL -->
-  <div class="admin-modal-backdrop" id="changePasswordModal" role="dialog" aria-modal="true" aria-labelledby="changePwdTitle">
-    <div class="admin-modal">
-      <div class="admin-modal-header">
-        <div>
-          <h3 id="changePwdTitle">Change Master Password</h3>
-          <p>Choose a strong password (minimum 8 characters) for your Superadmin login.</p>
-        </div>
-        <button type="button" class="admin-modal-close" id="closeChangePwdModal" aria-label="Close popup">
-          <i class="fas fa-xmark"></i>
-        </button>
-      </div>
-      <form id="changePasswordForm">
-        <div class="admin-modal-body">
-          <div class="form-row">
-            <label class="form-label" for="currentPasswordInput">Current Password</label>
-            <input type="password" class="form-input" id="currentPasswordInput" placeholder="Enter current password" required>
-          </div>
-          <div class="form-grid">
-            <div class="form-row">
-              <label class="form-label" for="newPasswordInput">New Password</label>
-              <input type="password" class="form-input" id="newPasswordInput" placeholder="Min 8 characters" required minlength="8">
-            </div>
-            <div class="form-row">
-              <label class="form-label" for="confirmPasswordInput">Confirm Password</label>
-              <input type="password" class="form-input" id="confirmPasswordInput" placeholder="Re-enter new password" required minlength="8">
-            </div>
-          </div>
-        </div>
-        <div class="admin-modal-footer">
-          <button type="button" class="btn-test btn-toolbar" id="cancelChangePwdBtn">Cancel</button>
-          <button type="submit" class="btn-save btn-toolbar"><i class="fas fa-check icon-mr"></i> Update Password</button>
-        </div>
-      </form>
-    </div>
   </div>
 
   <script src="assets/js/layout.js?v=1.0"></script>

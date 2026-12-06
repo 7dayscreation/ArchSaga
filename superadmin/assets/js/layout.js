@@ -395,8 +395,58 @@
       });
   }
 
+  function bindLayoutInteractions() {
+    var profileBtn = document.getElementById('topProfileBtn');
+    var profileContainer = profileBtn ? profileBtn.closest('.profile-dropdown-container') : null;
+    if (profileBtn && profileContainer && !profileBtn.getAttribute('data-layout-bound')) {
+      profileBtn.setAttribute('data-layout-bound', 'true');
+      profileBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        profileContainer.classList.toggle('active');
+      });
+      document.addEventListener('click', function (e) {
+        if (!profileContainer.contains(e.target)) {
+          profileContainer.classList.remove('active');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          profileContainer.classList.remove('active');
+        }
+      });
+    }
+
+    var logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn && !logoutBtn.getAttribute('data-layout-bound')) {
+      logoutBtn.setAttribute('data-layout-bound', 'true');
+      logoutBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        logoutAdminSession();
+      });
+    }
+
+    var menuBtn = document.getElementById('mobileMenuBtn');
+    if (menuBtn && !menuBtn.getAttribute('data-layout-bound')) {
+      menuBtn.setAttribute('data-layout-bound', 'true');
+      var overlay = document.querySelector('.sidebar-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'sidebar-overlay';
+        document.body.appendChild(overlay);
+      }
+      menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        document.body.classList.toggle('sidebar-open');
+      });
+      overlay.addEventListener('click', function () {
+        document.body.classList.remove('sidebar-open');
+      });
+    }
+  }
+
   // Synchronous render so page scripts loaded right after layout.js see full DOM
   renderLayout();
+  bindLayoutInteractions();
   bootInitialSkeletons();
 
   // Public API for dynamic Cloudflare KV / D1 hydration
@@ -430,6 +480,17 @@
       if (user.name && nameEl) nameEl.textContent = user.name;
       if (user.email && emailEl) emailEl.textContent = user.email;
       if (user.role && roleEl) roleEl.textContent = user.role;
+      if (user.avatarUrl) {
+        var topBtn = document.getElementById('topProfileBtn');
+        var dropAva = document.querySelector('#profileDropdown .dropdown-avatar');
+        [topBtn, dropAva].forEach(function (el) {
+          if (el) {
+            el.style.backgroundImage = 'url(' + user.avatarUrl + ')';
+            el.style.backgroundSize = 'cover';
+            el.style.backgroundPosition = 'center';
+          }
+        });
+      }
     }
   };
 

@@ -377,25 +377,6 @@
     return date.getDate() + '.' + (date.getMonth() + 1) + '.' + date.getFullYear();
   }
 
-  // =============================================
-  // PROFILE DROPDOWN TOGGLE
-  // =============================================
-  var profileContainer = document.querySelector('.profile-dropdown-container');
-  var profileBtn = document.getElementById('topProfileBtn');
-  
-  if (profileContainer && profileBtn) {
-    profileBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      profileContainer.classList.toggle('active');
-    });
-    
-    document.addEventListener('click', function (e) {
-      if (!profileContainer.contains(e.target)) {
-        profileContainer.classList.remove('active');
-      }
-    });
-  }
-
   function showDashToast(message) {
     var existing = document.querySelector('.save-toast');
     if (existing) existing.remove();
@@ -409,43 +390,6 @@
       toast.classList.add('toast-exit');
       setTimeout(function () { toast.remove(); }, 280);
     }, 2600);
-  }
-
-  // Logout
-  var logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      showDashToast('Logging out...');
-      if (window.ArchSagaLayout && typeof window.ArchSagaLayout.logout === 'function') {
-        window.ArchSagaLayout.logout();
-      } else {
-        setTimeout(function () { window.location.href = 'index.html'; }, 600);
-      }
-    });
-  }
-
-  // =============================================
-  // MOBILE MENU TOGGLE
-  // =============================================
-  var menuBtn = document.getElementById('mobileMenuBtn');
-  if (menuBtn) {
-    // Create overlay dynamically if it doesn't exist
-    var overlay = document.querySelector('.sidebar-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.className = 'sidebar-overlay';
-      document.body.appendChild(overlay);
-    }
-
-    menuBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      document.body.classList.toggle('sidebar-open');
-    });
-
-    overlay.addEventListener('click', function () {
-      document.body.classList.remove('sidebar-open');
-    });
   }
 
   // =============================================

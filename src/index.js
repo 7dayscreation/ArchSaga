@@ -262,6 +262,14 @@ async function getPlatformSetting(env, key, fallback) {
   return fallback;
 }
 
+async function savePlatformSetting(env, key, value) {
+  await env.DB.prepare(
+    `INSERT INTO platform_settings (setting_key, value_json, updated_at)
+     VALUES (?, ?, datetime('now'))
+     ON CONFLICT(setting_key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
+  ).bind(key, JSON.stringify(value)).run();
+}
+
 async function verifyTurnstileToken(token, request, env, expectedAction) {
   const secret = env.TURNSTILE_SECRET;
   const isLocal = (env.ENVIRONMENT || 'local') === 'local';
@@ -412,13 +420,16 @@ async function handleAuth(request, url, env) {
     if (!auth) {
       return jsonResponse({ authenticated: false }, 401);
     }
+    const extProfile = await getPlatformSetting(env, `profile_admin_${auth.session.adminId}`, {});
+    const avatarUrl = extProfile?.avatarR2Key ? `/api/media/${encodeURIComponent(extProfile.avatarR2Key)}` : (auth.session.avatarUrl || '');
     return jsonResponse({
       authenticated: true,
       user: {
         name: auth.session.name,
         email: auth.session.email,
         role: auth.session.role,
-        totpEnabled: Boolean(auth.session.totpEnabled)
+        totpEnabled: Boolean(auth.session.totpEnabled),
+        avatarUrl
       }
     });
   }
@@ -554,6 +565,9 @@ async function handleAuth(request, url, env) {
     // Consume one-time challenge immediately
     await env.KV.delete(`auth:challenge:${token}`);
 
+    const extProfile = await getPlatformSetting(env, `profile_admin_${challenge.adminId}`, {});
+    const avatarUrl = extProfile?.avatarR2Key ? `/api/media/${encodeURIComponent(extProfile.avatarR2Key)}` : '';
+
     const sessionToken = generateRandomToken(32);
     const maxAge = challenge.rememberMe ? 30 * 24 * 60 * 60 : 12 * 60 * 60;
     const sessionData = {
@@ -562,6 +576,7 @@ async function handleAuth(request, url, env) {
       name: challenge.name,
       role: challenge.role,
       totpEnabled: challenge.method === '2fa',
+      avatarUrl,
       loginAt: new Date().toISOString()
     };
 
@@ -576,7 +591,8 @@ async function handleAuth(request, url, env) {
           name: challenge.name,
           email: challenge.email,
           role: challenge.role,
-          totpEnabled: challenge.method === '2fa'
+          totpEnabled: challenge.method === '2fa',
+          avatarUrl
         }
       },
       200,
@@ -1814,6 +1830,228 @@ const ALL_SETTING_KEYS = [
   'notification_prefs'
 ];
 
+async function handleProfile(request, url, env, auth) {
+  const adminId = Number(auth.session?.adminId);
+  if (!adminId) {
+    return jsonResponse({ error: 'Invalid session identity.' }, 401);
+  }
+
+  const profileSettingKey = `profile_admin_${adminId}`;
+
+  if (url.pathname === '/api/profile/export-audit' && request.method === 'GET') {
+    const logs = await env.DB.prepare(
+      'SELECT id, actor, action, target_type, target_id, meta_json, created_at FROM audit_logs ORDER BY id DESC LIMIT 200'
+    ).all();
+    return new Response(JSON.stringify({ exportedAt: new Date().toISOString(), items: logs?.results || [] }, null, 2), {
+      status: 200,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'content-disposition': 'attachment; filename="archsaga-audit-logs.json"',
+        'cache-control': 'no-store'
+      }
+    });
+  }
+
+  if (request.method === 'GET') {
+    const [admin, ext, studiosCnt, projectsCnt, leadsCnt, auditRes] = await Promise.all([
+      env.DB.prepare(
+        'SELECT id, name, email, role, status, totp_enabled, totp_secret, last_login, created_at FROM admin_users WHERE id = ? LIMIT 1'
+      ).bind(adminId).first(),
+      getPlatformSetting(env, profileSettingKey, {}),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM providers').first(),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM builder_projects').first(),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM leads').first(),
+      env.DB.prepare(
+        'SELECT id, actor, action, target_type, target_id, meta_json, created_at FROM audit_logs ORDER BY id DESC LIMIT 12'
+      ).all()
+    ]);
+
+    if (!admin) {
+      return jsonResponse({ error: 'Admin user record not found.' }, 404);
+    }
+
+    const nameParts = String(admin.name || '').trim().split(/\s+/);
+    const defaultFirst = nameParts[0] || '';
+    const defaultLast = nameParts.slice(1).join(' ') || '';
+
+    return jsonResponse({
+      profile: {
+        id: admin.id,
+        name: admin.name || '',
+        firstName: ext?.firstName !== undefined ? ext.firstName : defaultFirst,
+        lastName: ext?.lastName !== undefined ? ext.lastName : defaultLast,
+        email: admin.email || '',
+        role: admin.role || 'Admin',
+        status: admin.status || 'Active',
+        phone: ext?.phone || '',
+        department: ext?.department || 'Platform Operations',
+        designation: ext?.designation || 'Platform Architect',
+        location: ext?.location || 'Ahmedabad, India',
+        bio: ext?.bio || '',
+        avatarUrl: ext?.avatarR2Key ? `/api/media/${encodeURIComponent(ext.avatarR2Key)}` : '',
+        totpEnabled: Number(admin.totp_enabled) === 1,
+        hasTotpSecret: Boolean(admin.totp_secret),
+        lastLogin: admin.last_login || '',
+        securityPrefs: {
+          emailOtp: ext?.securityPrefs?.emailOtp !== false,
+          loginAlerts: ext?.securityPrefs?.loginAlerts !== false
+        },
+        notifPrefs: {
+          studioAlerts: ext?.notifPrefs?.studioAlerts !== false,
+          multiLeadAlerts: ext?.notifPrefs?.multiLeadAlerts !== false,
+          supportAlerts: ext?.notifPrefs?.supportAlerts !== false,
+          weeklyDigest: ext?.notifPrefs?.weeklyDigest !== false
+        }
+      },
+      stats: {
+        studiosCount: Number(studiosCnt?.cnt || 0),
+        projectsCount: Number(projectsCnt?.cnt || 0),
+        leadsCount: Number(leadsCnt?.cnt || 0)
+      },
+      auditLogs: auditRes?.results || []
+    });
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ error: 'Invalid profile update payload.' }, 400);
+    }
+
+    const action = String(body.action || 'personal');
+    const existingExt = await getPlatformSetting(env, profileSettingKey, {});
+    const admin = await env.DB.prepare(
+      'SELECT id, name, email, role, status, totp_enabled, totp_secret FROM admin_users WHERE id = ? LIMIT 1'
+    ).bind(adminId).first();
+    if (!admin) {
+      return jsonResponse({ error: 'Admin user record not found.' }, 404);
+    }
+
+    if (action === 'personal') {
+      const firstName = String(body.firstName || '').trim();
+      const lastName = String(body.lastName || '').trim();
+      const email = String(body.email || admin.email).trim().toLowerCase();
+      const fullName = [firstName, lastName].filter(Boolean).join(' ').trim() || String(admin.name || 'Super Admin');
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return jsonResponse({ error: 'Please enter a valid Email Address.' }, 400);
+      }
+
+      if (email !== String(admin.email || '').toLowerCase()) {
+        const dup = await env.DB.prepare(
+          'SELECT id FROM admin_users WHERE lower(email) = ? AND id != ? LIMIT 1'
+        ).bind(email, adminId).first();
+        if (dup) {
+          return jsonResponse({ error: 'Another admin account already uses this email.' }, 409);
+        }
+      }
+
+      await env.DB.prepare('UPDATE admin_users SET name = ?, email = ? WHERE id = ?')
+        .bind(fullName, email, adminId)
+        .run();
+
+      const nextExt = {
+        ...existingExt,
+        firstName: firstName || fullName,
+        lastName,
+        phone: String(body.phone || '').trim(),
+        department: String(body.department || '').trim(),
+        designation: String(body.designation || '').trim(),
+        location: String(body.location || '').trim(),
+        bio: String(body.bio || '').trim()
+      };
+      await savePlatformSetting(env, profileSettingKey, nextExt);
+
+      const updatedSession = { ...auth.session, name: fullName, email };
+      await env.KV.put(`auth:session:${auth.token}`, JSON.stringify(updatedSession), { expirationTtl: 12 * 60 * 60 });
+      await logAudit(env, email, 'UPDATE_ADMIN_PROFILE', 'admin_user', adminId, { name: fullName });
+
+      return jsonResponse({
+        ok: true,
+        user: {
+          name: fullName,
+          email,
+          role: updatedSession.role,
+          totpEnabled: Boolean(updatedSession.totpEnabled),
+          avatarUrl: nextExt.avatarR2Key ? `/api/media/${encodeURIComponent(nextExt.avatarR2Key)}` : ''
+        }
+      });
+    }
+
+    if (action === 'avatar') {
+      const avatarR2Key = String(body.avatar_r2_key || '').trim();
+      if (!avatarR2Key || !avatarR2Key.startsWith(`avatars/admin-${adminId}-`)) {
+        return jsonResponse({ error: 'Valid avatar R2 key is required.' }, 400);
+      }
+      const nextExt = { ...existingExt, avatarR2Key };
+      await savePlatformSetting(env, profileSettingKey, nextExt);
+      const avatarUrl = `/api/media/${encodeURIComponent(avatarR2Key)}`;
+      const updatedSession = { ...auth.session, avatarUrl };
+      await env.KV.put(`auth:session:${auth.token}`, JSON.stringify(updatedSession), { expirationTtl: 12 * 60 * 60 });
+      await logAudit(env, auth.session.email, 'UPDATE_ADMIN_AVATAR', 'admin_user', adminId);
+      return jsonResponse({ ok: true, avatarUrl });
+    }
+
+    if (action === 'security') {
+      const wantTotp = Boolean(body.totpEnabled);
+      if (wantTotp && !admin.totp_secret) {
+        return jsonResponse({
+          error: 'Please configure your Authenticator QR secret in Settings → Security before turning 2FA ON.'
+        }, 400);
+      }
+      await env.DB.prepare('UPDATE admin_users SET totp_enabled = ? WHERE id = ?')
+        .bind(wantTotp ? 1 : 0, adminId)
+        .run();
+
+      const nextExt = {
+        ...existingExt,
+        securityPrefs: {
+          emailOtp: body.emailOtp !== false,
+          loginAlerts: body.loginAlerts !== false
+        }
+      };
+      await savePlatformSetting(env, profileSettingKey, nextExt);
+
+      const updatedSession = { ...auth.session, totpEnabled: wantTotp };
+      await env.KV.put(`auth:session:${auth.token}`, JSON.stringify(updatedSession), { expirationTtl: 12 * 60 * 60 });
+      await logAudit(env, auth.session.email, 'UPDATE_ADMIN_SECURITY', 'admin_user', adminId, { totpEnabled: wantTotp });
+      return jsonResponse({ ok: true, totpEnabled: wantTotp });
+    }
+
+    if (action === 'notifications') {
+      const notifPrefs = {
+        studioAlerts: body.studioAlerts !== false,
+        multiLeadAlerts: body.multiLeadAlerts !== false,
+        supportAlerts: body.supportAlerts !== false,
+        weeklyDigest: body.weeklyDigest !== false
+      };
+      const nextExt = { ...existingExt, notifPrefs };
+      await savePlatformSetting(env, profileSettingKey, nextExt);
+      await savePlatformSetting(env, 'notification_prefs', {
+        studioApprovalAlerts: notifPrefs.studioAlerts,
+        unclaimedLeadEscalations: notifPrefs.multiLeadAlerts
+      });
+      await logAudit(env, auth.session.email, 'UPDATE_ADMIN_NOTIF_PREFS', 'admin_user', adminId);
+      return jsonResponse({ ok: true, notifPrefs });
+    }
+
+    if (action === 'deactivate') {
+      const activeCount = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM admin_users WHERE status = 'Active'").first();
+      if (Number(activeCount?.cnt || 0) <= 1) {
+        return jsonResponse({ error: 'Cannot deactivate the only active Superadmin account.' }, 400);
+      }
+      await env.DB.prepare("UPDATE admin_users SET status = 'Inactive' WHERE id = ?").bind(adminId).run();
+      await env.KV.delete(`auth:session:${auth.token}`);
+      await logAudit(env, auth.session.email, 'DEACTIVATE_ADMIN_SELF', 'admin_user', adminId);
+      return jsonResponse({ ok: true, loggedOut: true });
+    }
+
+    return jsonResponse({ error: 'Unknown profile action.' }, 400);
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
 async function handleTeamUsers(request, url, env, auth) {
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare(
@@ -2027,11 +2265,7 @@ async function handleSettings(request, url, env, auth) {
       sanitizedValue.enabled = sanitizedValue.enabled !== false;
     }
 
-    await env.DB.prepare(
-      `INSERT INTO platform_settings (setting_key, value_json, updated_at)
-       VALUES (?, ?, datetime('now'))
-       ON CONFLICT(setting_key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
-    ).bind(key, JSON.stringify(sanitizedValue)).run();
+    await savePlatformSetting(env, key, sanitizedValue);
 
     await logAudit(env, auth.session.email, 'UPDATE_SETTING', 'platform_settings', key);
     return jsonResponse({ ok: true, key, value: sanitizedValue });
@@ -2122,6 +2356,9 @@ export default {
         if (url.pathname === '/api/notifications') return await handleNotifications(request, env);
         if (url.pathname === '/api/media' || url.pathname.startsWith('/api/media/')) return await handleMedia(request, url, env);
         if (url.pathname === '/api/kv/state') return await handleKvState(request, url, env);
+        if (url.pathname === '/api/profile' || url.pathname.startsWith('/api/profile/')) {
+          return await handleProfile(request, url, env, auth);
+        }
         if (url.pathname === '/api/team') return await handleTeamUsers(request, url, env, auth);
         if (url.pathname === '/api/settings' || url.pathname.startsWith('/api/settings/')) {
           return await handleSettings(request, url, env, auth);
