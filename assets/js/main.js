@@ -1291,9 +1291,9 @@
         ownerPlaceholder: 'e.g. Ananya Verma',
         specialtyLabel: 'Specialty',
         specialties: ['Residential', 'Commercial', 'Hospitality', 'Turnkey'],
-        credLabel: 'IIID / Reg. ID or Portfolio URL',
-        credPlaceholder: 'IIID-GJ-XXXX or https://portfolio.com',
-        credHint: 'Optional — enter IIID ID, GSTIN, or portfolio website link.',
+        credLabel: 'IIID / Practice Reg. ID',
+        credPlaceholder: 'IIID-GJ-XXXX / Gov. Tax ID',
+        credHint: 'Optional — enter IIID membership or business registration ID if available.',
         servicesLabel: 'Services Offered',
         services: [
           { label: 'Space Planning', checked: true },

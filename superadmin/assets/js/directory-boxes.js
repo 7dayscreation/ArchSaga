@@ -232,7 +232,7 @@
     if (!lbl) return;
     var r = normalizeRole(categoryOrRole);
     if (r === 'Interior') {
-      lbl.textContent = 'IIID / Reg. ID or Portfolio URL (Optional)';
+      lbl.textContent = 'IIID / Practice Reg. ID (Optional)';
     } else if (r === 'Supplier') {
       lbl.textContent = 'Gov. Tax ID / GST / VAT / EIN (Optional)';
     } else {
@@ -691,8 +691,8 @@
         namePh: 'e.g., Atelier Lumina Interiors',
         ownerLabel: 'Principal Designer',
         ownerPh: 'e.g., Ananya Verma',
-        licLabel: 'IIID / Reg. ID or Portfolio URL (Optional)',
-        licPh: 'IIID-GJ-XXXX or https://portfolio.com',
+        licLabel: 'IIID / Practice Reg. ID (Optional)',
+        licPh: 'IIID-GJ-XXXX / Gov. Tax ID',
         specLabel: 'Specialty',
         specialties: ['Residential', 'Commercial', 'Hospitality', 'Turnkey'],
         svcLabel: 'Services Offered',
