@@ -7,7 +7,7 @@
  */
 
 const SESSION_COOKIE_NAME = 'archsaga_admin_session';
-const GLOBE_CACHE_KEY = 'globe:countries:v1';
+const GLOBE_CACHE_KEY = 'globe:countries:v2';
 
 const GLOBE_COUNTRY_META = {
   India: { country: 'India', code: 'IN', coords: [78.96, 20.59] },
@@ -696,7 +696,7 @@ async function handlePublicGlobeCountries(request, env) {
          GROUP BY country`
       ).all(),
       env.DB.prepare(
-        `SELECT id, name, owner_name, website, country, specialty, fee_display, rating, projects_count, banner_r2_key
+        `SELECT id, name, owner_name, website, country, state, city, specialty, fee_display, rating, projects_count, banner_r2_key
          FROM providers
          WHERE role = 'Architect' AND status = 'Approved'
          ORDER BY rating DESC, projects_count DESC, id ASC`
@@ -719,22 +719,32 @@ async function handlePublicGlobeCountries(request, env) {
       byCountry.set(canonical, existing);
     }
 
+    const studios = [];
     for (const studio of studioRows?.results || []) {
       const canonical = normalizeGlobeCountryName(studio.country);
       const entry = byCountry.get(canonical);
-      if (!entry || entry.topStudio) continue;
-      entry.topStudio = {
+      if (!entry) continue;
+      const studioObj = {
         id: studio.id,
         name: studio.name || '',
         ownerName: studio.owner_name || '',
         website: studio.website || '',
         country: canonical,
+        state: studio.state || '',
+        city: studio.city || '',
+        coords: entry.coords || null,
         specialty: studio.specialty || '',
         feeDisplay: studio.fee_display || '',
         rating: Number(studio.rating || 0),
         projectsCount: Number(studio.projects_count || 0),
         bannerUrl: studio.banner_r2_key ? `/api/media/${encodeURIComponent(studio.banner_r2_key)}` : ''
       };
+      if (!entry.topStudio) {
+        entry.topStudio = studioObj;
+      }
+      if (studios.length < 20) {
+        studios.push(studioObj);
+      }
     }
 
     const countries = Array.from(byCountry.values())
@@ -744,6 +754,7 @@ async function handlePublicGlobeCountries(request, env) {
     const totalArchitects = countries.reduce((sum, item) => sum + item.count, 0);
     payload = {
       countries,
+      studios,
       totalArchitects,
       updatedAt: new Date().toISOString()
     };

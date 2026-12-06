@@ -28,67 +28,10 @@
   var isHoveringGlobe = false;
   var projectedNodes = [];
   var globeHubs = [];
+  var globeStudios = [];
   var globeTotalArchitects = 0;
   var globeDataLoaded = false;
   var spotlightCycleIndex = 0;
-
-  var SPOTLIGHT_COHORT_HUBS = [
-    {
-      country: 'India',
-      coords: [78.96, 20.59],
-      city: 'Ahmedabad & Mumbai',
-      badge: 'Launch Cohort',
-      title: 'India Founding Studios',
-      specText: 'COA Verified Licensing • ₹ / sq.ft',
-      footValue: 'Onboarding',
-      footUnit: 'Founding Cohort',
-      cover: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80'
-    },
-    {
-      country: 'United Arab Emirates',
-      coords: [53.84, 23.42],
-      city: 'Dubai & Abu Dhabi',
-      badge: 'MENA Hub',
-      title: 'UAE Design Practices',
-      specText: 'Dubai Municipality / RERA • AED / sq.ft',
-      footValue: 'Next Wave',
-      footUnit: 'Global Expansion',
-      cover: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80'
-    },
-    {
-      country: 'United Kingdom',
-      coords: [-3.43, 55.37],
-      city: 'London & Manchester',
-      badge: 'Europe Hub',
-      title: 'UK Chartered Practices',
-      specText: 'RIBA / ARB Registered • £ / sq.ft',
-      footValue: 'Launching Soon',
-      footUnit: 'Global Expansion',
-      cover: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80'
-    },
-    {
-      country: 'United States',
-      coords: [-95.71, 37.09],
-      city: 'New York & Austin',
-      badge: 'Americas Hub',
-      title: 'US Licensed Firms',
-      specText: 'AIA / State Board • $ / sq.ft',
-      footValue: 'Launching Soon',
-      footUnit: 'Global Expansion',
-      cover: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80'
-    },
-    {
-      country: 'Singapore',
-      coords: [103.81, 1.35],
-      city: 'Singapore',
-      badge: 'APAC Hub',
-      title: 'Singapore Urban Studios',
-      specText: 'BOA Practicing Cert • S$ / sq.ft',
-      footValue: 'Launching Soon',
-      footUnit: 'Global Expansion',
-      cover: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?auto=format&fit=crop&w=1000&q=80'
-    }
-  ];
 
   var COUNTRY_COORDS_FALLBACK = {
     India: [78.96, 20.59],
@@ -364,56 +307,63 @@
     renderHeroSpotlight(hub || activeGlobeCountry);
   }
 
-  // 3. Spotlight Country Dock (Live D1 Data + Next-Click Cohort Cycling)
+  // 3. Spotlight Country Dock (Real D1 Database Entries Only)
   function getSpotlightSlides() {
     var defaultCover = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80';
-    var slides = globeHubs.map(function (hub, idx) {
+
+    if (globeStudios.length > 0) {
+      return globeStudios.map(function (studio) {
+        var matchingHub = globeHubs.find(function (h) {
+          return h.country.toLowerCase() === String(studio.country || '').toLowerCase();
+        }) || null;
+        var countDisplay = matchingHub
+          ? Number(matchingHub.countNum || matchingHub.count || 0).toLocaleString()
+          : '1';
+        var projectsVal = studio.projectsCount ? Number(studio.projectsCount) : 0;
+        var ratingVal = studio.rating ? Number(studio.rating).toFixed(1) : '';
+        var locLine = [studio.city, studio.state, studio.country].filter(Boolean).join(', ');
+
+        return {
+          id: studio.id,
+          country: studio.country,
+          coords: studio.coords || (matchingHub && matchingHub.coords) || COUNTRY_COORDS_FALLBACK[studio.country] || [78.96, 20.59],
+          badge: studio.country,
+          title: studio.name || (studio.country + ' Architect'),
+          city: locLine || studio.country,
+          specText: countDisplay + ' Verified in ' + studio.country +
+            (projectsVal > 0 ? (' • ' + projectsVal + ' Built') : '') +
+            (ratingVal && Number(ratingVal) > 0 ? (' • ★ ' + ratingVal) : ''),
+          footValue: studio.feeDisplay && studio.feeDisplay !== '—' ? studio.feeDisplay : (countDisplay + ' Active'),
+          footUnit: studio.specialty || 'Architect',
+          cover: studio.bannerUrl || defaultCover
+        };
+      });
+    }
+
+    return globeHubs.map(function (hub) {
       var studio = hub.topStudio;
       var countDisplay = Number(hub.countNum || hub.count || 0).toLocaleString();
       var projectsVal = studio && studio.projectsCount ? Number(studio.projectsCount) : 0;
       var ratingVal = studio && studio.rating ? Number(studio.rating).toFixed(1) : '';
-      var cohortMatch = SPOTLIGHT_COHORT_HUBS[idx % SPOTLIGHT_COHORT_HUBS.length];
       var feeText = studio && studio.feeDisplay ? studio.feeDisplay : (countDisplay + ' Active');
+      var locLine = studio && studio.city
+        ? [studio.city, studio.state, hub.country].filter(Boolean).join(', ')
+        : (hub.country + ' • All Cities Combined');
 
       return {
         country: hub.country,
         coords: hub.coords || COUNTRY_COORDS_FALLBACK[hub.country] || [78.96, 20.59],
-        isLive: true,
         badge: hub.country,
         title: studio && studio.name ? studio.name : (hub.country + ' Architects'),
-        city: studio && studio.city ? (studio.city + ', ' + hub.country) : (hub.country + ' • All Cities Combined'),
+        city: locLine,
         specText: countDisplay + ' Architects' +
           (projectsVal > 0 ? (' • ' + projectsVal + ' Built') : '') +
           (ratingVal && Number(ratingVal) > 0 ? (' • ★ ' + ratingVal) : ''),
         footValue: feeText,
-        footUnit: 'Verified Directory',
-        cover: (cohortMatch && cohortMatch.cover) || defaultCover
+        footUnit: 'Verified Studios',
+        cover: (studio && studio.bannerUrl) || defaultCover
       };
     });
-
-    if (slides.length < 2) {
-      SPOTLIGHT_COHORT_HUBS.forEach(function (cohort) {
-        var exists = slides.some(function (s) {
-          return s.country.toLowerCase() === cohort.country.toLowerCase();
-        });
-        if (!exists) {
-          slides.push({
-            country: cohort.country,
-            coords: cohort.coords,
-            isLive: false,
-            badge: cohort.badge,
-            title: cohort.title,
-            city: cohort.city,
-            specText: cohort.specText,
-            footValue: cohort.footValue,
-            footUnit: cohort.footUnit,
-            cover: cohort.cover
-          });
-        }
-      });
-    }
-
-    return slides;
   }
 
   function renderHeroSpotlight(countryOrHub) {
@@ -431,23 +381,48 @@
         '<div class="spotlight-card-title">Global Architect Index</div>' +
         '<div class="spotlight-card-loc">' +
           '<i data-lucide="globe" class="lucide-xs"></i>' +
-          '<span>Syncing verified hubs...</span>' +
+          '<span>Loading D1 directory...</span>' +
         '</div>' +
         '<div class="spotlight-specs">' +
-          '<span>Loading D1 Directory</span>' +
+          '<span>Syncing Cloudflare D1</span>' +
         '</div>' +
         '<div class="spotlight-card-foot">' +
           '<div>' +
             '<strong class="spotlight-fee">—</strong>' +
             '<span class="spotlight-fee-unit"> Architects</span>' +
           '</div>' +
-          '<button type="button" class="spotlight-next-btn js-spotlight-next">Next &#8635;</button>' +
+          '<span class="spotlight-fee-unit">Live DB</span>' +
         '</div>';
       if (window.lucide) lucide.createIcons();
       return;
     }
 
     var slides = getSpotlightSlides();
+    if (!slides.length) {
+      card.innerHTML =
+        '<div class="hero-spotlight-media">' +
+          '<img src="' + defaultCover + '" alt="ArchSaga Architects Directory" />' +
+          '<span class="spotlight-new-badge">Onboarding</span>' +
+        '</div>' +
+        '<div class="spotlight-card-title">Verified Directory</div>' +
+        '<div class="spotlight-card-loc">' +
+          '<i data-lucide="map-pin" class="lucide-xs"></i>' +
+          '<span>Approved D1 studios appear here</span>' +
+        '</div>' +
+        '<div class="spotlight-specs">' +
+          '<span><strong>0</strong> Approved Studios Listed</span>' +
+        '</div>' +
+        '<div class="spotlight-card-foot">' +
+          '<div>' +
+            '<strong class="spotlight-fee">Live</strong>' +
+            '<span class="spotlight-fee-unit"> • Cloudflare D1</span>' +
+          '</div>' +
+          '<span class="spotlight-fee-unit">Launching Soon</span>' +
+        '</div>';
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
     var targetCountry = '';
     if (countryOrHub && typeof countryOrHub === 'object' && countryOrHub.country) {
       targetCountry = countryOrHub.country;
@@ -455,7 +430,7 @@
       targetCountry = countryOrHub;
     }
 
-    if (targetCountry) {
+    if (targetCountry && !(countryOrHub && typeof countryOrHub === 'object' && countryOrHub._fromCycle)) {
       var foundIdx = slides.findIndex(function (s) {
         return s.country.toLowerCase() === targetCountry.toLowerCase();
       });
@@ -465,12 +440,17 @@
     if (spotlightCycleIndex >= slides.length) spotlightCycleIndex = 0;
     var slide = slides[spotlightCycleIndex];
     var totalSlides = slides.length;
-    var indexLabel = String(spotlightCycleIndex + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+    var indexLabel = totalSlides > 1
+      ? ('<span class="spotlight-index-pill">' + String(spotlightCycleIndex + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0') + '</span>')
+      : '';
+    var nextActionHtml = totalSlides > 1
+      ? '<button type="button" class="spotlight-next-btn js-spotlight-next">Next &#8635;</button>'
+      : '<span class="spotlight-fee-unit">Verified D1</span>';
 
     card.innerHTML =
       '<div class="hero-spotlight-media">' +
         '<img src="' + escapeHtmlText(slide.cover) + '" alt="' + escapeHtmlText(slide.country) + ' Architecture" />' +
-        '<span class="spotlight-index-pill">' + indexLabel + '</span>' +
+        indexLabel +
         '<span class="spotlight-new-badge">' + escapeHtmlText(slide.badge) + '</span>' +
       '</div>' +
       '<div class="spotlight-card-title">' + escapeHtmlText(slide.title) + '</div>' +
@@ -486,7 +466,7 @@
           '<strong class="spotlight-fee">' + escapeHtmlText(slide.footValue) + '</strong>' +
           '<div class="spotlight-fee-unit">' + escapeHtmlText(slide.footUnit) + '</div>' +
         '</div>' +
-        '<button type="button" class="spotlight-next-btn js-spotlight-next">Next &#8635;</button>' +
+        nextActionHtml +
       '</div>';
 
     if (window.lucide) lucide.createIcons();
@@ -494,14 +474,26 @@
 
   function cycleHeroSpotlight() {
     var slides = getSpotlightSlides();
-    if (!slides.length) return;
+    if (!slides.length) {
+      targetRotation = [globeRotation[0] + 65, globeRotation[1], 0];
+      return;
+    }
+    if (slides.length === 1) {
+      var only = slides[0];
+      activeGlobeCountry = only.country;
+      if (Array.isArray(only.coords) && only.coords.length === 2) {
+        targetRotation = [-only.coords[0], -only.coords[1] + 10, 0];
+      }
+      renderHeroSpotlight(only);
+      return;
+    }
     spotlightCycleIndex = (spotlightCycleIndex + 1) % slides.length;
     var slide = slides[spotlightCycleIndex];
     activeGlobeCountry = slide.country;
     if (Array.isArray(slide.coords) && slide.coords.length === 2) {
       targetRotation = [-slide.coords[0], -slide.coords[1] + 10, 0];
     }
-    renderHeroSpotlight(slide);
+    renderHeroSpotlight(Object.assign({ _fromCycle: true }, slide));
   }
 
   function loadGlobeCountriesFromBackend() {
@@ -517,6 +509,7 @@
         globeDataLoaded = true;
         if (!data) {
           globeHubs = [];
+          globeStudios = [];
           renderHeroSpotlight(null);
           return;
         }
@@ -526,6 +519,7 @@
         }
 
         var rawCountries = Array.isArray(data.countries) ? data.countries : [];
+        globeStudios = Array.isArray(data.studios) ? data.studios : [];
         globeTotalArchitects = Number(data.totalArchitects || 0);
 
         globeHubs = rawCountries.map(function (item) {
