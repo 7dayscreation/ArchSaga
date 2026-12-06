@@ -227,19 +227,42 @@
   var activeCard = null;
   var sectionControllers = [];
 
+  function updateEditLicenseLabel(categoryOrRole) {
+    var lbl = document.getElementById('editEntityLicenseLabel');
+    if (!lbl) return;
+    var r = normalizeRole(categoryOrRole);
+    if (r === 'Interior') {
+      lbl.textContent = 'IIID / Reg. ID or Portfolio URL (Optional)';
+    } else if (r === 'Supplier') {
+      lbl.textContent = 'Gov. Tax ID / GST / VAT / EIN (Optional)';
+    } else {
+      lbl.textContent = 'License ID (Optional)';
+    }
+  }
+
   function openEditModal(card) {
     if (!editModal || !card) return;
     activeCard = card;
+    var rawFee = card.getAttribute('data-fee') || '';
+    var rawLicense = card.getAttribute('data-license') || '';
+    var specVal = card.getAttribute('data-specialty') || '';
     if (editName) editName.value = card.getAttribute('data-name') || '';
     if (editOwner) editOwner.value = card.getAttribute('data-owner') || '';
-    if (editSpecialty) editSpecialty.value = card.getAttribute('data-specialty') || '';
-    if (editFee) editFee.value = card.getAttribute('data-fee') || '';
-    if (editLicense) editLicense.value = card.getAttribute('data-license') || '';
+    if (editSpecialty) editSpecialty.value = specVal;
+    if (editFee) editFee.value = rawFee === '—' ? 'Ask for Price' : rawFee;
+    if (editLicense) editLicense.value = rawLicense === '—' ? '' : rawLicense;
     if (editCountry) editCountry.value = card.getAttribute('data-country') || 'India';
     if (editState) editState.value = card.getAttribute('data-state') || '';
     if (editCity) editCity.value = card.getAttribute('data-city') || '';
     if (editStatus) editStatus.value = card.getAttribute('data-status') || 'Approved';
+    updateEditLicenseLabel(specVal || card.getAttribute('data-role') || 'Architect');
     editModal.classList.add('open');
+  }
+
+  if (editSpecialty) {
+    editSpecialty.addEventListener('change', function () {
+      updateEditLicenseLabel(editSpecialty.value);
+    });
   }
 
   function getEmailTrustLabel(email, website) {
@@ -347,7 +370,7 @@
       var name = editName ? editName.value.trim() : '';
       var owner = editOwner ? editOwner.value.trim() : '';
       var specialty = editSpecialty ? editSpecialty.value.trim() : '';
-      var fee = editFee ? editFee.value.trim() : '';
+      var fee = editFee && editFee.value.trim() ? editFee.value.trim() : 'Ask for Price';
       var license = editLicense ? editLicense.value.trim() : '';
       var country = editCountry ? normalizeCountry(editCountry.value) : 'India';
       var state = editState ? editState.value.trim() : '';
@@ -643,6 +666,62 @@
     var body = sec.querySelector('.settings-card-body');
     if (!saveBtn || !body) return;
 
+    var ADD_ROLE_META = {
+      Architect: {
+        nameLabel: 'Studio / Firm Name',
+        namePh: 'e.g., Atelier Horizon Architects',
+        ownerLabel: 'Principal Architect / Contact Name',
+        ownerPh: 'e.g., Ar. Vikramaditya Rao',
+        licLabel: 'Registered License Number (Optional)',
+        licPh: 'COA/2020/XXXXX',
+        specLabel: '',
+        specialties: [],
+        svcLabel: 'Services Offered',
+        services: [
+          { label: 'Architectural Design', checked: true },
+          { label: 'Interior Architecture', checked: true },
+          { label: 'Urban Planning', checked: false },
+          { label: 'Turnkey Execution', checked: false },
+          { label: 'Landscape Design', checked: false },
+          { label: '3D BIM Modeling', checked: false }
+        ]
+      },
+      Interior: {
+        nameLabel: 'Studio / Firm Name',
+        namePh: 'e.g., Atelier Lumina Interiors',
+        ownerLabel: 'Principal Designer',
+        ownerPh: 'e.g., Ananya Verma',
+        licLabel: 'IIID / Reg. ID or Portfolio URL (Optional)',
+        licPh: 'IIID-GJ-XXXX or https://portfolio.com',
+        specLabel: 'Specialty',
+        specialties: ['Residential', 'Commercial', 'Hospitality', 'Turnkey'],
+        svcLabel: 'Services Offered',
+        services: [
+          { label: 'Space Planning', checked: true },
+          { label: '3D Visualization', checked: true },
+          { label: 'Turnkey Execution', checked: false },
+          { label: 'Custom Furniture', checked: false }
+        ]
+      },
+      Supplier: {
+        nameLabel: 'Supplier / Brand Name',
+        namePh: 'e.g., Monarch Stone & Tiles',
+        ownerLabel: 'Primary Contact Person',
+        ownerPh: 'e.g., Rajesh Agarwal',
+        licLabel: 'Gov. Tax ID / GST / VAT / EIN (Optional)',
+        licPh: 'GSTIN / VAT / TRN / EIN',
+        specLabel: 'Material Category',
+        specialties: ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
+        svcLabel: 'Supply Scope',
+        services: [
+          { label: 'Bulk B2B Supply', checked: true },
+          { label: 'Architect Spec Samples', checked: true },
+          { label: 'Pan-Country Delivery', checked: false },
+          { label: 'Custom Fabrication', checked: false }
+        ]
+      }
+    };
+
     var feeModeSelectEl = body.querySelector('.js-fee-mode-select');
     var feeGridEl = body.querySelector('.fee-mode-grid');
     if (feeModeSelectEl && feeGridEl) {
@@ -657,6 +736,60 @@
       });
     }
 
+    var addCategorySelectEl = body.querySelector('.js-category-select');
+    var addSpecialtyRowEl = body.querySelector('.js-specialty-row');
+    var addSpecialtySelectEl = body.querySelector('.js-specialty-select');
+
+    function syncAddFormByCategory(catVal) {
+      if (!addCategorySelectEl) return;
+      var roleKey = normalizeRole(catVal);
+      var meta = ADD_ROLE_META[roleKey] || ADD_ROLE_META.Architect;
+
+      var nameLbl = body.querySelector('.js-name-label');
+      var nameInp = body.querySelector('.js-name-input');
+      var ownerLbl = body.querySelector('.js-owner-label');
+      var ownerInp = body.querySelector('.js-owner-input');
+      var licLbl = body.querySelector('.js-license-label');
+      var licInp = body.querySelector('.js-license-input');
+      var svcLbl = body.querySelector('.js-services-label');
+      var svcGroup = body.querySelector('.js-services-group');
+      var specLbl = body.querySelector('.js-specialty-label');
+
+      if (nameLbl) nameLbl.textContent = meta.nameLabel;
+      if (nameInp) nameInp.placeholder = meta.namePh;
+      if (ownerLbl) ownerLbl.textContent = meta.ownerLabel;
+      if (ownerInp) ownerInp.placeholder = meta.ownerPh;
+      if (licLbl) licLbl.textContent = meta.licLabel;
+      if (licInp) licInp.placeholder = meta.licPh;
+
+      if (addSpecialtyRowEl && addSpecialtySelectEl) {
+        var hasSpecs = meta.specialties.length > 0;
+        addSpecialtyRowEl.classList.toggle('is-hidden', !hasSpecs);
+        if (specLbl && meta.specLabel) specLbl.textContent = meta.specLabel;
+        addSpecialtySelectEl.innerHTML = '';
+        meta.specialties.forEach(function (sp) {
+          var opt = document.createElement('option');
+          opt.value = sp;
+          opt.textContent = sp;
+          addSpecialtySelectEl.appendChild(opt);
+        });
+      }
+
+      if (svcLbl) svcLbl.textContent = meta.svcLabel;
+      if (svcGroup) {
+        svcGroup.innerHTML = meta.services.map(function (s) {
+          return '<label class="checkbox-item"><input type="checkbox"' + (s.checked ? ' checked' : '') + '> ' + esc(s.label) + '</label>';
+        }).join('');
+      }
+    }
+
+    if (!fixedRole && addCategorySelectEl) {
+      addCategorySelectEl.addEventListener('change', function () {
+        syncAddFormByCategory(addCategorySelectEl.value);
+      });
+      syncAddFormByCategory(addCategorySelectEl.value);
+    }
+
     saveBtn.setAttribute('data-api-managed', 'true');
     saveBtn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -664,7 +797,9 @@
       var allTextInputs = body.querySelectorAll('input.form-input');
       var allSelects = Array.prototype.filter.call(
         body.querySelectorAll('select.form-select'),
-        function (el) { return !el.classList.contains('js-fee-mode-select'); }
+        function (el) {
+          return !el.classList.contains('js-fee-mode-select') && !el.classList.contains('js-specialty-select');
+        }
       );
       var firmInput = allTextInputs[0];
       var ownerInput = allTextInputs[1];
@@ -691,7 +826,11 @@
 
       var rawCategory = categorySelect ? categorySelect.value : 'Architect';
       var role = fixedRole || normalizeRole(rawCategory);
-      var specialty = fixedRole ? rawCategory : (role === 'Interior' ? 'Interior Designer' : role);
+      var specialty = fixedRole
+        ? rawCategory
+        : ((addSpecialtySelectEl && addSpecialtyRowEl && !addSpecialtyRowEl.classList.contains('is-hidden') && addSpecialtySelectEl.value)
+            ? addSpecialtySelectEl.value
+            : (role === 'Interior' ? 'Interior Designer' : role));
 
       var services = [];
       body.querySelectorAll('.checkbox-group label').forEach(function (lbl) {
@@ -735,6 +874,10 @@
           allTextInputs.forEach(function (inp) { inp.value = ''; inp.disabled = false; });
           if (feeModeSelectEl) feeModeSelectEl.value = 'open';
           if (feeGridEl) feeGridEl.classList.remove('is-ask-only');
+          if (!fixedRole && addCategorySelectEl) {
+            addCategorySelectEl.value = 'architect';
+            syncAddFormByCategory('architect');
+          }
           showToast(name + ' saved to Cloudflare D1!');
           return fetchProvidersAndRender().then(function () {
             activateSection(status === 'Pending' ? 'sectionApprovals' : 'sectionDirectory');

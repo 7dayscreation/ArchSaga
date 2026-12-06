@@ -233,22 +233,26 @@
               <div class="settings-card-body">
                 <div class="form-grid">
                   <div class="form-row">
-                    <label class="form-label">Studio / Firm Name</label>
-                    <input type="text" class="form-input" placeholder="e.g., Atelier Horizon Architects">
+                    <label class="form-label js-name-label">Studio / Firm Name</label>
+                    <input type="text" class="form-input js-name-input" placeholder="e.g., Atelier Horizon Architects">
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Principal Architect / Contact Name</label>
-                    <input type="text" class="form-input" placeholder="e.g., Ar. Vikramaditya Rao">
+                    <label class="form-label js-owner-label">Principal Architect / Contact Name</label>
+                    <input type="text" class="form-input js-owner-input" placeholder="e.g., Ar. Vikramaditya Rao">
                   </div>
                 </div>
                 <div class="form-grid cols-3">
                   <div class="form-row">
                     <label class="form-label">Category</label>
-                    <select class="form-select">
+                    <select class="form-select js-category-select">
                       <option value="architect" selected>Architect</option>
                       <option value="interior">Interior Designer</option>
                       <option value="supplier">Supplier</option>
                     </select>
+                  </div>
+                  <div class="form-row js-specialty-row is-hidden">
+                    <label class="form-label js-specialty-label">Specialty</label>
+                    <select class="form-select js-specialty-select"></select>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Price per Sq.ft / Mode</label>
@@ -261,8 +265,8 @@
                     </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Registered License Number (Optional)</label>
-                    <input type="text" class="form-input" placeholder="COA/2020/XXXXX">
+                    <label class="form-label js-license-label">Registered License Number (Optional)</label>
+                    <input type="text" class="form-input js-license-input" placeholder="COA/2020/XXXXX">
                   </div>
                 </div>
                 <div class="form-grid cols-3">
@@ -295,8 +299,8 @@
                   </div>
                 </div>
                 <div class="form-row">
-                  <label class="form-label">Services Offered</label>
-                  <div class="checkbox-group">
+                  <label class="form-label js-services-label">Services Offered</label>
+                  <div class="checkbox-group js-services-group">
                     <label class="checkbox-item"><input type="checkbox" checked> Architectural Design</label>
                     <label class="checkbox-item"><input type="checkbox" checked> Interior Architecture</label>
                     <label class="checkbox-item"><input type="checkbox"> Urban Planning</label>
@@ -583,7 +587,7 @@
             </div>
             <div class="form-row">
               <label class="form-label" for="editEntityOwner">Principal / Contact</label>
-              <input type="text" class="form-input" id="editEntityOwner" required>
+              <input type="text" class="form-input" id="editEntityOwner">
             </div>
           </div>
           <div class="form-grid cols-3">
@@ -597,11 +601,11 @@
             </div>
             <div class="form-row">
               <label class="form-label" for="editEntityFee">Fee / Sq.ft</label>
-              <input type="text" class="form-input" id="editEntityFee" required>
+              <input type="text" class="form-input" id="editEntityFee" placeholder="e.g. ₹150 / sq.ft or Ask for Price">
             </div>
             <div class="form-row">
-              <label class="form-label" for="editEntityLicense">License ID</label>
-              <input type="text" class="form-input" id="editEntityLicense" required>
+              <label class="form-label" for="editEntityLicense" id="editEntityLicenseLabel">License ID (Optional)</label>
+              <input type="text" class="form-input" id="editEntityLicense">
             </div>
           </div>
           <div class="form-grid cols-3">
@@ -616,7 +620,7 @@
             </div>
             <div class="form-row">
               <label class="form-label" for="editEntityState">State</label>
-              <input type="text" class="form-input" id="editEntityState" required>
+              <input type="text" class="form-input" id="editEntityState">
             </div>
             <div class="form-row">
               <label class="form-label" for="editEntityCity">City</label>

@@ -971,6 +971,10 @@
   display: none;
 }
 
+.js-specialty-row.is-hidden {
+  display: none;
+}
+
 .settings-sub-heading {
   font-family: var(--dash-font);
   font-size: 15px;
