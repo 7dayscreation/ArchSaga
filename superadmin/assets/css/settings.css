@@ -2887,3 +2887,12 @@
   object-fit: contain;
   display: block;
 }
+
+.modal-footer-spacer {
+  flex: 1;
+}
+
+.req-star {
+  color: #ef4444;
+  font-weight: 700;
+}

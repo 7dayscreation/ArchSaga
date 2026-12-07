@@ -61,7 +61,7 @@
             <div class="settings-nav-group">
               <div class="settings-nav-label">Catalog</div>
               <a href="#" class="settings-nav-item active" data-section="sectionBuilders"><span class="nav-icon"><i class="fas fa-building"></i></span> Builders Directory</a>
-              <a href="#" class="settings-nav-item" data-section="sectionProjects"><span class="nav-icon"><i class="fas fa-city"></i></span> Builder Projects <span class="nav-badge">0</span></a>
+              <a href="#" class="settings-nav-item" data-section="sectionProjects"><span class="nav-icon"><i class="fas fa-city"></i></span> Builder Projects <span class="nav-badge" id="projectsNavBadge">0</span></a>
             </div>
             <div class="settings-nav-group">
               <div class="settings-nav-label">Add &amp; Configure</div>
@@ -80,7 +80,7 @@
             <div class="filter-toolbar-card">
               <div class="filter-toolbar-top">
                 <div>
-                  <h2 class="filter-toolbar-title">Real Estate Builders (<span class="tabular" id="buildersVisibleCount">8</span> of <span class="tabular" id="buildersTotalCount">8</span>)</h2>
+                  <h2 class="filter-toolbar-title">Real Estate Builders (<span class="tabular" id="buildersVisibleCount">0</span> of <span class="tabular" id="buildersTotalCount">0</span>)</h2>
                   <p class="filter-toolbar-sub">Filter by Country &rarr; State &rarr; City or verification status.</p>
                 </div>
                 <div class="filter-toolbar-actions">
@@ -124,7 +124,8 @@
                 <select class="form-select" id="builderStatusFilter" aria-label="Filter by status">
                   <option value="ALL" selected>Status: All</option>
                   <option value="Active">Active</option>
-                  <option value="Reviewing">Reviewing</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Inactive">Inactive</option>
                 </select>
               </div>
             </div>
@@ -145,7 +146,7 @@
             <div class="filter-toolbar-card">
               <div class="filter-toolbar-top">
                 <div>
-                  <h2 class="filter-toolbar-title">Builder Projects (<span class="tabular" id="projectsVisibleCount">8</span> of <span class="tabular" id="projectsTotalCount">8</span>)</h2>
+                  <h2 class="filter-toolbar-title">Builder Projects (<span class="tabular" id="projectsVisibleCount">0</span> of <span class="tabular" id="projectsTotalCount">0</span>)</h2>
                   <p class="filter-toolbar-sub">Filter by Builder, Project Type, Country, City, or publishing status.</p>
                 </div>
                 <div class="filter-toolbar-actions">
@@ -189,8 +190,9 @@
 
                 <select class="form-select" id="projectStatusFilter" aria-label="Filter by status">
                   <option value="ALL" selected>Status: All</option>
-                  <option value="Live">Live</option>
-                  <option value="Pending">Pending</option>
+                  <option value="Active">Active</option>
+                  <option value="Upcoming">Upcoming</option>
+                  <option value="Completed">Completed</option>
                 </select>
               </div>
             </div>
@@ -210,41 +212,56 @@
             <div class="settings-card">
               <div class="settings-card-header">
                 <h3>Add Real Estate Builder</h3>
-                <p>Register a developer or builder group by Country, State, and City.</p>
+                <p>Register a developer or builder group with logo, location, and RERA/registration details.</p>
               </div>
               <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="form-label" for="addBuilderLogoFile">Builder / Company Logo (Optional &bull; Landscape PNG/JPG/WEBP, auto-WebP)</label>
+                  <div class="admin-logo-upload-row">
+                    <div class="admin-logo-preview" id="addBuilderLogoPreview"><i class="fas fa-building"></i></div>
+                    <div class="admin-logo-controls">
+                      <input type="file" class="admin-logo-file-input" id="addBuilderLogoFile" accept="image/png,image/jpeg,image/webp">
+                      <button type="button" class="btn-test btn-toolbar" id="clearAddBuilderLogoBtn">Clear</button>
+                      <span class="admin-logo-status" id="addBuilderLogoStatus">Rectangle PNG, JPG or WEBP (auto-resized to 600&times;300 WebP).</span>
+                    </div>
+                  </div>
+                </div>
                 <div class="form-grid">
                   <div class="form-row">
-                    <label class="form-label">Builder / Developer Name</label>
-                    <input type="text" class="form-input" placeholder="e.g., Lodha Group">
+                    <label class="form-label" for="addBuilderNameInput">Builder / Developer Name <span class="req-star">*</span></label>
+                    <input type="text" class="form-input" id="addBuilderNameInput" placeholder="e.g., Lodha Group" required>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Official Website</label>
-                    <input type="url" class="form-input" placeholder="https://builder-website.com">
+                    <label class="form-label" for="addBuilderWebsiteInput">Official Website</label>
+                    <input type="url" class="form-input" id="addBuilderWebsiteInput" placeholder="https://builder-website.com">
                   </div>
                 </div>
                 <div class="form-grid cols-3">
                   <div class="form-row">
-                    <label class="form-label">Country</label>
-                    <select class="form-select">
-                      <option value="IN" selected>India</option>
-                      <option value="AE">United Arab Emirates</option>
-                      <option value="US">United States</option>
-                      <option value="UK">United Kingdom</option>
+                    <label class="form-label" for="addBuilderCountrySelect">Country <span class="req-star">*</span></label>
+                    <select class="form-select" id="addBuilderCountrySelect">
+                      <option value="India" selected>India</option>
+                      <option value="UAE">UAE</option>
+                      <option value="USA">USA</option>
+                      <option value="UK">UK</option>
                     </select>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">State / Region</label>
-                    <input type="text" class="form-input" placeholder="Maharashtra">
+                    <label class="form-label" for="addBuilderStateInput">State / Region</label>
+                    <input type="text" class="form-input" id="addBuilderStateInput" placeholder="Maharashtra">
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Primary City</label>
-                    <input type="text" class="form-input" placeholder="Mumbai">
+                    <label class="form-label" for="addBuilderCityInput">Primary City <span class="req-star">*</span></label>
+                    <input type="text" class="form-input" id="addBuilderCityInput" placeholder="Mumbai" required>
                   </div>
                 </div>
                 <div class="form-row">
+                  <label class="form-label" for="addBuilderReraInput">RERA / Developer Reg. ID (Optional)</label>
+                  <input type="text" class="form-input" id="addBuilderReraInput" placeholder="e.g., PRM/KA/RERA/1251/446/PR/...">
+                </div>
+                <div class="form-row">
                   <label class="toggle-switch">
-                    <input type="checkbox" class="toggle-input" checked>
+                    <input type="checkbox" class="toggle-input" id="addBuilderActiveToggle" checked>
                     <span class="toggle-track"></span>
                     <div>
                       <span class="toggle-label">Make Builder Selectable in Studio Profiles</span>
@@ -254,7 +271,7 @@
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button type="button" class="btn-save" data-toast="Real Estate Builder saved!">Save Builder</button>
+                <button type="button" class="btn-save" id="saveNewBuilderBtn"><i class="fas fa-check icon-mr"></i> Save Builder</button>
               </div>
             </div>
           </div>
@@ -269,51 +286,59 @@
               <div class="settings-card-body">
                 <div class="form-grid">
                   <div class="form-row">
-                    <label class="form-label">Select Builder</label>
-                    <select class="form-select">
-                      <option value="adani" selected>Adani Realty</option>
-                      <option value="emaar">Emaar Properties</option>
-                      <option value="godrej">Godrej Properties</option>
-                      <option value="sobha">Sobha Realty</option>
+                    <label class="form-label" for="addProjectBuilderSelect">Select Builder <span class="req-star">*</span></label>
+                    <select class="form-select" id="addProjectBuilderSelect">
+                      <option value="">Loading builders from D1...</option>
                     </select>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Project Name</label>
-                    <input type="text" class="form-input" placeholder="e.g., Atelier Green Residences">
+                    <label class="form-label" for="addProjectNameInput">Project Name <span class="req-star">*</span></label>
+                    <input type="text" class="form-input" id="addProjectNameInput" placeholder="e.g., Atelier Green Residences" required>
                   </div>
                 </div>
-                <div class="form-grid cols-3">
+                <div class="form-grid">
                   <div class="form-row">
-                    <label class="form-label">Project Category</label>
-                    <select class="form-select">
-                      <option value="residential" selected>Residential</option>
-                      <option value="commercial">Commercial</option>
-                      <option value="mixed">Mixed-Use</option>
-                      <option value="township">Township</option>
+                    <label class="form-label" for="addProjectTypeSelect">Project Category</label>
+                    <select class="form-select" id="addProjectTypeSelect">
+                      <option value="Residential" selected>Residential</option>
+                      <option value="Commercial">Commercial</option>
+                      <option value="Mixed-Use">Mixed-Use</option>
+                      <option value="Township">Township</option>
                     </select>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Country</label>
-                    <input type="text" class="form-input" value="India">
+                    <label class="form-label" for="addProjectCountrySelect">Country <span class="req-star">*</span></label>
+                    <select class="form-select" id="addProjectCountrySelect">
+                      <option value="India" selected>India</option>
+                      <option value="UAE">UAE</option>
+                      <option value="USA">USA</option>
+                      <option value="UK">UK</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label" for="addProjectStateInput">State / Region</label>
+                    <input type="text" class="form-input" id="addProjectStateInput" placeholder="Gujarat">
                   </div>
                   <div class="form-row">
-                    <label class="form-label">City</label>
-                    <input type="text" class="form-input" placeholder="Ahmedabad">
+                    <label class="form-label" for="addProjectCityInput">City <span class="req-star">*</span></label>
+                    <input type="text" class="form-input" id="addProjectCityInput" placeholder="Ahmedabad" required>
                   </div>
                 </div>
                 <div class="form-row">
                   <label class="toggle-switch">
-                    <input type="checkbox" class="toggle-input" checked>
+                    <input type="checkbox" class="toggle-input" id="addProjectPublishToggle" checked>
                     <span class="toggle-track"></span>
                     <div>
                       <span class="toggle-label">Publish to Project Picker</span>
-                      <span class="toggle-description">Visible in studio portfolio project selector.</span>
+                      <span class="toggle-description">Visible in studio portfolio project selector (Active vs Upcoming).</span>
                     </div>
                   </label>
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button type="button" class="btn-save" data-toast="Builder project added to catalog!">Add Project</button>
+                <button type="button" class="btn-save" id="saveNewProjectBtn"><i class="fas fa-plus icon-mr"></i> Add Project</button>
               </div>
             </div>
           </div>
@@ -328,7 +353,7 @@
               <div class="settings-card-body">
                 <div class="form-row">
                   <label class="toggle-switch">
-                    <input type="checkbox" class="toggle-input" checked>
+                    <input type="checkbox" class="toggle-input" id="ruleAllowManualProjects" checked>
                     <span class="toggle-track"></span>
                     <div>
                       <span class="toggle-label">Allow Manual Individual &amp; Government Projects</span>
@@ -338,7 +363,7 @@
                 </div>
                 <div class="form-row">
                   <label class="toggle-switch">
-                    <input type="checkbox" class="toggle-input" checked>
+                    <input type="checkbox" class="toggle-input" id="ruleDisplayVerifiedBadge" checked>
                     <span class="toggle-track"></span>
                     <div>
                       <span class="toggle-label">Auto-Display Verified Builder Badge on Profile</span>
@@ -348,7 +373,7 @@
                 </div>
               </div>
               <div class="settings-card-footer">
-                <button type="button" class="btn-save" data-toast="Linking rules saved!">Save Linking Rules</button>
+                <button type="button" class="btn-save" id="saveBuilderLinkingRulesBtn">Save Linking Rules</button>
               </div>
             </div>
           </div>
@@ -357,6 +382,85 @@
       </div>
 
     </main>
+  </div>
+
+  <!-- EDIT BUILDER PROFILE POPUP MODAL -->
+  <div class="admin-modal-backdrop" id="editBuilderModal" role="dialog" aria-modal="true" aria-labelledby="editBuilderModalTitle">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="editBuilderModalTitle">Edit Real Estate Builder</h3>
+          <p>Update builder logo, location, RERA registration, website, or status.</p>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeEditBuilderModal" aria-label="Close popup">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editBuilderForm">
+        <div class="admin-modal-body">
+          <div class="form-row">
+            <label class="form-label" for="editBuilderLogoFile">Builder / Company Logo (Optional)</label>
+            <div class="admin-logo-upload-row">
+              <div class="admin-logo-preview" id="editBuilderLogoPreview"><i class="fas fa-building"></i></div>
+              <div class="admin-logo-controls">
+                <input type="file" class="admin-logo-file-input" id="editBuilderLogoFile" accept="image/png,image/jpeg,image/webp">
+                <button type="button" class="btn-test btn-toolbar" id="clearEditBuilderLogoBtn">Remove</button>
+                <span class="admin-logo-status" id="editBuilderLogoStatus">Rectangle PNG, JPG or WEBP (auto-resized to 600&times;300 WebP).</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label" for="editBuilderName">Builder / Developer Name</label>
+              <input type="text" class="form-input" id="editBuilderName" required>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editBuilderWebsite">Official Website</label>
+              <input type="url" class="form-input" id="editBuilderWebsite" placeholder="https://builder-website.com">
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="form-row">
+              <label class="form-label" for="editBuilderCountry">Country</label>
+              <select class="form-select" id="editBuilderCountry">
+                <option value="India">India</option>
+                <option value="UAE">UAE</option>
+                <option value="USA">USA</option>
+                <option value="UK">UK</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editBuilderState">State / Region</label>
+              <input type="text" class="form-input" id="editBuilderState">
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editBuilderCity">Primary City</label>
+              <input type="text" class="form-input" id="editBuilderCity" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label" for="editBuilderRera">RERA / Developer Reg. ID</label>
+              <input type="text" class="form-input" id="editBuilderRera">
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="editBuilderStatus">Status</label>
+              <select class="form-select" id="editBuilderStatus">
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-danger btn-toolbar" id="deleteBuilderBtn"><i class="fas fa-trash icon-mr"></i> Delete</button>
+          <div class="modal-footer-spacer"></div>
+          <button type="button" class="btn-test btn-toolbar" id="cancelEditBuilderBtn">Cancel</button>
+          <button type="submit" class="btn-save btn-toolbar" id="saveEditBuilderBtn"><i class="fas fa-check icon-mr"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- EDIT BUILDER PROJECT POPUP MODAL -->
@@ -381,14 +485,7 @@
             <div class="form-row">
               <label class="form-label" for="editProjectBuilder">Builder / Developer</label>
               <select class="form-select" id="editProjectBuilder">
-                <option value="Adani Realty">Adani Realty</option>
-                <option value="Emaar Properties">Emaar Properties</option>
-                <option value="Godrej Properties">Godrej Properties</option>
-                <option value="Sobha Realty">Sobha Realty</option>
-                <option value="Lodha Group">Lodha Group</option>
-                <option value="Shivalik Group">Shivalik Group</option>
-                <option value="Related Companies">Related Companies</option>
-                <option value="Berkeley Group">Berkeley Group</option>
+                <option value="">Select builder...</option>
               </select>
             </div>
             <div class="form-row">
@@ -401,7 +498,7 @@
               </select>
             </div>
           </div>
-          <div class="form-grid cols-3">
+          <div class="form-grid">
             <div class="form-row">
               <label class="form-label" for="editProjectCountry">Country</label>
               <select class="form-select" id="editProjectCountry">
@@ -412,19 +509,28 @@
               </select>
             </div>
             <div class="form-row">
+              <label class="form-label" for="editProjectState">State / Region</label>
+              <input type="text" class="form-input" id="editProjectState">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
               <label class="form-label" for="editProjectCity">City</label>
               <input type="text" class="form-input" id="editProjectCity" required>
             </div>
             <div class="form-row">
               <label class="form-label" for="editProjectStatus">Status</label>
               <select class="form-select" id="editProjectStatus">
-                <option value="Live">Live</option>
-                <option value="Pending">Pending</option>
+                <option value="Active">Active</option>
+                <option value="Upcoming">Upcoming</option>
+                <option value="Completed">Completed</option>
               </select>
             </div>
           </div>
         </div>
         <div class="admin-modal-footer">
+          <button type="button" class="btn-danger btn-toolbar" id="deleteProjectBtn"><i class="fas fa-trash icon-mr"></i> Delete</button>
+          <div class="modal-footer-spacer"></div>
           <button type="button" class="btn-test btn-toolbar" id="cancelEditProjectBtn">Cancel</button>
           <button type="submit" class="btn-save btn-toolbar" id="saveEditProjectBtn"><i class="fas fa-check icon-mr"></i> Save Changes</button>
         </div>

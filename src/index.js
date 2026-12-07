@@ -1599,6 +1599,26 @@ async function handleProviders(request, url, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+function sanitizeBuilderLogoKey(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  return s.startsWith('builders/logos/') && !s.includes('..') ? s : '';
+}
+
+function normalizeBuilderStatus(raw) {
+  const s = String(raw || '').trim();
+  if (s === 'Pending' || s === 'Reviewing') return 'Pending';
+  if (s === 'Inactive') return 'Inactive';
+  return 'Active';
+}
+
+function normalizeProjectStatus(raw) {
+  const s = String(raw || '').trim();
+  if (s === 'Upcoming' || s === 'Pending') return 'Upcoming';
+  if (s === 'Completed') return 'Completed';
+  return 'Active';
+}
+
 async function handleBuilders(request, url, env) {
   if (url.pathname === '/api/projects') {
     if (request.method === 'GET') {
@@ -1607,30 +1627,112 @@ async function handleBuilders(request, url, env) {
     }
     if (request.method === 'POST') {
       const body = await readJsonBody(request);
-      if (!body || !body.name || !body.builder_name || !body.country || !body.city) {
-        return jsonResponse({ error: 'name, builder_name, country, and city are required.' }, 400);
+      if (!body || !body.name || (!body.builder_name && !body.builder_id) || !body.country || !body.city) {
+        return jsonResponse({ error: 'name, builder, country, and city are required.' }, 400);
       }
+      let resolvedBuilderId = body.builder_id ? Number(body.builder_id) : null;
+      let resolvedBuilderName = String(body.builder_name || '').trim();
+      if (resolvedBuilderId) {
+        const bRow = await env.DB.prepare('SELECT id, name FROM builders WHERE id = ?').bind(resolvedBuilderId).first();
+        if (bRow) resolvedBuilderName = bRow.name;
+      } else if (resolvedBuilderName) {
+        const bRow = await env.DB.prepare('SELECT id, name FROM builders WHERE lower(name) = lower(?) LIMIT 1').bind(resolvedBuilderName).first();
+        if (bRow) {
+          resolvedBuilderId = bRow.id;
+          resolvedBuilderName = bRow.name;
+        }
+      }
+      const country = normalizeGlobeCountryName(body.country);
       const res = await env.DB.prepare(
         `INSERT INTO builder_projects (builder_id, builder_name, name, project_type, country, state, city, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
-        body.builder_id ? Number(body.builder_id) : null,
-        String(body.builder_name).trim(),
+        resolvedBuilderId,
+        resolvedBuilderName,
         String(body.name).trim(),
         String(body.project_type || 'Residential').trim(),
-        String(body.country).trim(),
+        country,
         String(body.state || '').trim(),
         String(body.city).trim(),
-        body.status === 'Upcoming' || body.status === 'Completed' ? body.status : 'Active'
+        normalizeProjectStatus(body.status)
       ).run();
       const created = await env.DB.prepare('SELECT * FROM builder_projects WHERE id = ?').bind(res.meta.last_row_id).first();
       return jsonResponse({ item: created }, 201);
+    }
+    if (request.method === 'PATCH') {
+      const body = await readJsonBody(request);
+      if (!body || !body.id) {
+        return jsonResponse({ error: 'Project id is required.' }, 400);
+      }
+      const fields = [];
+      const params = [];
+      if (body.name !== undefined) {
+        fields.push('name = ?');
+        params.push(String(body.name).trim());
+      }
+      if (body.builder_id !== undefined || body.builder_name !== undefined) {
+        let bId = body.builder_id ? Number(body.builder_id) : null;
+        let bName = String(body.builder_name || '').trim();
+        if (bId) {
+          const bRow = await env.DB.prepare('SELECT id, name FROM builders WHERE id = ?').bind(bId).first();
+          if (bRow) bName = bRow.name;
+        } else if (bName) {
+          const bRow = await env.DB.prepare('SELECT id, name FROM builders WHERE lower(name) = lower(?) LIMIT 1').bind(bName).first();
+          if (bRow) {
+            bId = bRow.id;
+            bName = bRow.name;
+          }
+        }
+        fields.push('builder_id = ?');
+        params.push(bId);
+        fields.push('builder_name = ?');
+        params.push(bName);
+      }
+      if (body.project_type !== undefined) {
+        fields.push('project_type = ?');
+        params.push(String(body.project_type || 'Residential').trim());
+      }
+      if (body.country !== undefined) {
+        fields.push('country = ?');
+        params.push(normalizeGlobeCountryName(body.country));
+      }
+      if (body.state !== undefined) {
+        fields.push('state = ?');
+        params.push(String(body.state || '').trim());
+      }
+      if (body.city !== undefined) {
+        fields.push('city = ?');
+        params.push(String(body.city).trim());
+      }
+      if (body.status !== undefined) {
+        fields.push('status = ?');
+        params.push(normalizeProjectStatus(body.status));
+      }
+      if (!fields.length) {
+        return jsonResponse({ error: 'No fields provided to update.' }, 400);
+      }
+      params.push(Number(body.id));
+      await env.DB.prepare(`UPDATE builder_projects SET ${fields.join(', ')} WHERE id = ?`).bind(...params).run();
+      const updated = await env.DB.prepare('SELECT * FROM builder_projects WHERE id = ?').bind(Number(body.id)).first();
+      return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Project not found.' }, 404);
+    }
+    if (request.method === 'DELETE') {
+      const body = await readJsonBody(request);
+      const id = Number(url.searchParams.get('id') || body?.id);
+      if (!id) return jsonResponse({ error: 'Project id is required.' }, 400);
+      await env.DB.prepare('DELETE FROM builder_projects WHERE id = ?').bind(id).run();
+      return jsonResponse({ deleted: id });
     }
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }
 
   if (request.method === 'GET') {
-    const { results } = await env.DB.prepare('SELECT * FROM builders ORDER BY id DESC').all();
+    const { results } = await env.DB.prepare(
+      `SELECT b.*,
+        COALESCE((SELECT COUNT(*) FROM builder_projects p WHERE p.builder_id = b.id OR lower(p.builder_name) = lower(b.name)), 0) AS projects_count
+       FROM builders b
+       ORDER BY b.id DESC`
+    ).all();
     return jsonResponse({ items: results || [] });
   }
   if (request.method === 'POST') {
@@ -1638,20 +1740,95 @@ async function handleBuilders(request, url, env) {
     if (!body || !body.name || !body.country || !body.city) {
       return jsonResponse({ error: 'name, country, and city are required.' }, 400);
     }
+    const website = String(body.website || '').trim();
+    if (website && !/^https?:\/\//i.test(website)) {
+      return jsonResponse({ error: 'Website URL must start with http:// or https://.' }, 400);
+    }
+    const country = normalizeGlobeCountryName(body.country);
+    const logoR2Key = sanitizeBuilderLogoKey(body.logo_r2_key);
     const res = await env.DB.prepare(
-      `INSERT INTO builders (name, country, state, city, rera_id, status, website)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO builders (name, country, state, city, rera_id, status, website, logo_r2_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       String(body.name).trim(),
-      String(body.country).trim(),
+      country,
       String(body.state || '').trim(),
       String(body.city).trim(),
       String(body.rera_id || '').trim(),
-      body.status === 'Pending' || body.status === 'Inactive' ? body.status : 'Active',
-      String(body.website || '').trim()
+      normalizeBuilderStatus(body.status),
+      website,
+      logoR2Key
     ).run();
-    const created = await env.DB.prepare('SELECT * FROM builders WHERE id = ?').bind(res.meta.last_row_id).first();
+    const created = await env.DB.prepare(
+      `SELECT b.*, 0 AS projects_count FROM builders b WHERE b.id = ?`
+    ).bind(res.meta.last_row_id).first();
     return jsonResponse({ item: created }, 201);
+  }
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    if (!body || !body.id) {
+      return jsonResponse({ error: 'Builder id is required.' }, 400);
+    }
+    const fields = [];
+    const params = [];
+    if (body.name !== undefined) {
+      fields.push('name = ?');
+      params.push(String(body.name).trim());
+    }
+    if (body.country !== undefined) {
+      fields.push('country = ?');
+      params.push(normalizeGlobeCountryName(body.country));
+    }
+    if (body.state !== undefined) {
+      fields.push('state = ?');
+      params.push(String(body.state || '').trim());
+    }
+    if (body.city !== undefined) {
+      fields.push('city = ?');
+      params.push(String(body.city).trim());
+    }
+    if (body.rera_id !== undefined) {
+      fields.push('rera_id = ?');
+      params.push(String(body.rera_id || '').trim());
+    }
+    if (body.website !== undefined) {
+      const website = String(body.website || '').trim();
+      if (website && !/^https?:\/\//i.test(website)) {
+        return jsonResponse({ error: 'Website URL must start with http:// or https://.' }, 400);
+      }
+      fields.push('website = ?');
+      params.push(website);
+    }
+    if (body.status !== undefined) {
+      fields.push('status = ?');
+      params.push(normalizeBuilderStatus(body.status));
+    }
+    if (body.logo_r2_key !== undefined) {
+      fields.push('logo_r2_key = ?');
+      params.push(sanitizeBuilderLogoKey(body.logo_r2_key));
+    }
+    if (!fields.length) {
+      return jsonResponse({ error: 'No fields provided to update.' }, 400);
+    }
+    params.push(Number(body.id));
+    await env.DB.prepare(`UPDATE builders SET ${fields.join(', ')} WHERE id = ?`).bind(...params).run();
+    if (body.name) {
+      await env.DB.prepare('UPDATE builder_projects SET builder_name = ? WHERE builder_id = ?')
+        .bind(String(body.name).trim(), Number(body.id)).run();
+    }
+    const updated = await env.DB.prepare(
+      `SELECT b.*,
+        COALESCE((SELECT COUNT(*) FROM builder_projects p WHERE p.builder_id = b.id OR lower(p.builder_name) = lower(b.name)), 0) AS projects_count
+       FROM builders b WHERE b.id = ?`
+    ).bind(Number(body.id)).first();
+    return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Builder not found.' }, 404);
+  }
+  if (request.method === 'DELETE') {
+    const body = await readJsonBody(request);
+    const id = Number(url.searchParams.get('id') || body?.id);
+    if (!id) return jsonResponse({ error: 'Builder id is required.' }, 400);
+    await env.DB.prepare('DELETE FROM builders WHERE id = ?').bind(id).run();
+    return jsonResponse({ deleted: id });
   }
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
@@ -1905,7 +2082,8 @@ const ALL_SETTING_KEYS = [
   'backup_config',
   'social_config',
   'sla_policy',
-  'notification_prefs'
+  'notification_prefs',
+  'builder_linking_rules'
 ];
 
 async function handleProfile(request, url, env, auth) {
