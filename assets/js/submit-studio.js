@@ -112,7 +112,7 @@
       ownerLabel: 'Primary Contact Person',
       ownerPlaceholder: 'e.g. Rajesh Agarwal',
       specialtyLabel: 'Material Category',
-      specialties: ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
+      specialties: ['Furniture Store', 'Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
       credLabel: 'Gov. Tax ID (GST / VAT / EIN)',
       credPlaceholder: 'GSTIN / VAT / TRN / EIN (Optional)',
       credHint: 'Optional — global tax or trade registration identifier.',

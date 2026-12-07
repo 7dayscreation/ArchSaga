@@ -869,7 +869,7 @@
         licLabel: 'Gov. Tax ID / GST / VAT / EIN (Optional)',
         licPh: 'GSTIN / VAT / TRN / EIN',
         specLabel: 'Material Category',
-        specialties: ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
+        specialties: ['Furniture Store', 'Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
         svcLabel: 'Supply Scope',
         services: [
           { label: 'Bulk B2B Supply', checked: true },

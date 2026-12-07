@@ -1081,7 +1081,7 @@ async function handlePublicSubmitStudio(request, env) {
   const role = validRoles.includes(body.role) ? body.role : 'Architect';
   const rawSpecialty = String(body.specialty || '').trim();
   const interiorSpecialties = ['Residential', 'Commercial', 'Hospitality', 'Turnkey', 'Interior Designer'];
-  const supplierSpecialties = ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware', 'Supplier'];
+  const supplierSpecialties = ['Furniture Store', 'Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware', 'Supplier'];
   const specialty = role === 'Interior'
     ? (interiorSpecialties.includes(rawSpecialty) ? rawSpecialty : 'Interior Designer')
     : role === 'Supplier'
