@@ -388,9 +388,12 @@
     if (!globeDataLoaded) {
       card.innerHTML =
         '<div class="spotlight-logo-head">' +
-          '<div class="spotlight-logo-box"><span class="spotlight-monogram">AS</span></div>' +
-          '<div class="spotlight-badges-col"><span class="spotlight-country-pill">Live Sync</span></div>' +
+          '<div class="spotlight-badges-col">' +
+            '<span class="spotlight-index-inline">DIRECTORY</span>' +
+            '<span class="spotlight-country-pill">Live Sync</span>' +
+          '</div>' +
         '</div>' +
+        '<div class="spotlight-logo-box"><span class="spotlight-monogram">AS</span></div>' +
         '<div class="spotlight-card-title">Global Architect Index</div>' +
         '<div class="spotlight-card-loc">' +
           '<i data-lucide="globe" class="lucide-xs"></i>' +
@@ -414,9 +417,12 @@
     if (!slides.length) {
       card.innerHTML =
         '<div class="spotlight-logo-head">' +
-          '<div class="spotlight-logo-box"><span class="spotlight-monogram">AS</span></div>' +
-          '<div class="spotlight-badges-col"><span class="spotlight-country-pill">Onboarding</span></div>' +
+          '<div class="spotlight-badges-col">' +
+            '<span class="spotlight-index-inline">VERIFIED</span>' +
+            '<span class="spotlight-country-pill">Onboarding</span>' +
+          '</div>' +
         '</div>' +
+        '<div class="spotlight-logo-box"><span class="spotlight-monogram">AS</span></div>' +
         '<div class="spotlight-card-title">Verified Directory</div>' +
         '<div class="spotlight-card-loc">' +
           '<i data-lucide="map-pin" class="lucide-xs"></i>' +
@@ -462,12 +468,12 @@
 
     card.innerHTML =
       '<div class="spotlight-logo-head">' +
-        renderSpotlightLogoBox(slide.title, slide.logoUrl) +
         '<div class="spotlight-badges-col">' +
-          indexLabel +
+          (indexLabel || '<span class="spotlight-index-inline">STUDIO</span>') +
           '<span class="spotlight-country-pill">' + escapeHtmlText(slide.badge) + '</span>' +
         '</div>' +
       '</div>' +
+      renderSpotlightLogoBox(slide.title, slide.logoUrl) +
       '<div class="spotlight-card-title">' + escapeHtmlText(slide.title) + '</div>' +
       '<div class="spotlight-card-loc">' +
         '<i data-lucide="map-pin" class="lucide-xs"></i>' +

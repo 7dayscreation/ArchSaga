@@ -220,24 +220,88 @@
   var closeEditBtn = document.getElementById('closeEditEntityModal');
   var cancelEditBtn = document.getElementById('cancelEditEntityBtn');
 
+  function optimizeAdminLogoToWebp(file) {
+    return new Promise(function (resolve, reject) {
+      var allowed = { 'image/png': true, 'image/jpeg': true, 'image/webp': true };
+      if (!file || !allowed[String(file.type || '').toLowerCase()]) {
+        reject(new Error('Only PNG, JPG, or WEBP logos are allowed.'));
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        reject(new Error('Source image size must be 10 MB or smaller.'));
+        return;
+      }
+      var objUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var srcW = img.naturalWidth || img.width || 600;
+          var srcH = img.naturalHeight || img.height || 300;
+          var maxW = 600;
+          var maxH = 300;
+          var scale = Math.min(1, maxW / srcW, maxH / srcH);
+          var outW = Math.max(1, Math.round(srcW * scale));
+          var outH = Math.max(1, Math.round(srcH * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) {
+            URL.revokeObjectURL(objUrl);
+            reject(new Error('Could not initialize image processor.'));
+            return;
+          }
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.clearRect(0, 0, outW, outH);
+          ctx.drawImage(img, 0, 0, outW, outH);
+          URL.revokeObjectURL(objUrl);
+
+          canvas.toBlob(function (blob) {
+            if (blob && blob.size > 0 && blob.size <= 2 * 1024 * 1024) {
+              var isWebp = blob.type === 'image/webp';
+              resolve({ blob: blob, contentType: isWebp ? 'image/webp' : 'image/png', ext: isWebp ? 'webp' : 'png', width: outW, height: outH });
+              return;
+            }
+            canvas.toBlob(function (fallbackBlob) {
+              if (!fallbackBlob || fallbackBlob.size > 2 * 1024 * 1024) {
+                reject(new Error('Optimized logo size must be 2 MB or smaller.'));
+                return;
+              }
+              resolve({ blob: fallbackBlob, contentType: 'image/png', ext: 'png', width: outW, height: outH });
+            }, 'image/png');
+          }, 'image/webp', 0.88);
+        } catch (err) {
+          try { URL.revokeObjectURL(objUrl); } catch (_) {}
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(objUrl); } catch (_) {}
+        reject(new Error('Invalid or corrupted image file.'));
+      };
+      img.src = objUrl;
+    });
+  }
+
   function uploadAdminLogoFile(file) {
     if (!file) return Promise.reject(new Error('No file selected.'));
-    var allowed = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-    var ext = allowed[String(file.type || '').toLowerCase()];
-    if (!ext) {
-      return Promise.reject(new Error('Only PNG, JPG, or WEBP logos are allowed.'));
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      return Promise.reject(new Error('Logo size must be 2 MB or smaller.'));
-    }
-    var rand = Math.random().toString(36).slice(2, 8);
-    var key = 'providers/logos/admin-' + Date.now() + '-' + rand + '.' + ext;
-    return apiRequest('/api/media?key=' + encodeURIComponent(key), {
-      method: 'POST',
-      headers: { 'content-type': file.type },
-      body: file
-    }).then(function (res) {
-      return res.key || key;
+    return optimizeAdminLogoToWebp(file).then(function (opt) {
+      var rand = Math.random().toString(36).slice(2, 8);
+      var key = 'providers/logos/admin-' + Date.now() + '-' + rand + '.' + opt.ext;
+      return apiRequest('/api/media?key=' + encodeURIComponent(key), {
+        method: 'POST',
+        headers: { 'content-type': opt.contentType },
+        body: opt.blob
+      }).then(function (res) {
+        return {
+          key: res.key || key,
+          width: opt.width,
+          height: opt.height,
+          kb: Math.max(1, Math.round(opt.blob.size / 1024)),
+          fmt: opt.ext.toUpperCase()
+        };
+      });
     });
   }
 
@@ -262,12 +326,17 @@
       var file = editLogoFile.files && editLogoFile.files[0];
       if (!file) return;
       var localUrl = URL.createObjectURL(file);
-      renderLogoPreviewEl(editLogoPreview, editLogoStatus, localUrl, 'Uploading logo to R2...');
+      renderLogoPreviewEl(editLogoPreview, editLogoStatus, localUrl, 'Optimizing to WebP & uploading...');
       uploadAdminLogoFile(file)
-        .then(function (key) {
-          pendingEditLogoKey = key;
-          renderLogoPreviewEl(editLogoPreview, editLogoStatus, key, 'Logo uploaded. Save Changes to apply.');
-          showToast('Logo uploaded to R2.');
+        .then(function (res) {
+          pendingEditLogoKey = res.key;
+          renderLogoPreviewEl(
+            editLogoPreview,
+            editLogoStatus,
+            res.key,
+            'Uploaded (' + res.width + '×' + res.height + ' · ' + res.kb + ' KB ' + res.fmt + '). Save Changes to apply.'
+          );
+          showToast('Logo optimized (' + res.fmt + ') and uploaded.');
         })
         .catch(function (err) {
           renderLogoPreviewEl(editLogoPreview, editLogoStatus, pendingEditLogoKey, err.message || 'Upload failed.');
@@ -337,7 +406,7 @@
       editLogoPreview,
       editLogoStatus,
       pendingEditLogoKey,
-      pendingEditLogoKey ? 'Current logo attached.' : 'PNG, JPG or WEBP up to 2 MB.'
+      pendingEditLogoKey ? 'Current logo attached.' : 'Rectangle PNG, JPG or WEBP (auto-resized to 600×300 WebP).'
     );
     updateEditLicenseLabel(specVal || card.getAttribute('data-role') || 'Architect');
     editModal.classList.add('open');
@@ -839,12 +908,17 @@
         var file = addLogoFileEl.files && addLogoFileEl.files[0];
         if (!file) return;
         var localUrl = URL.createObjectURL(file);
-        renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, localUrl, 'Uploading logo to R2...');
+        renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, localUrl, 'Optimizing to WebP & uploading...');
         uploadAdminLogoFile(file)
-          .then(function (key) {
-            uploadedAddLogoKey = key;
-            renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, key, 'Logo uploaded and ready.');
-            showToast('Logo uploaded to R2.');
+          .then(function (res) {
+            uploadedAddLogoKey = res.key;
+            renderLogoPreviewEl(
+              addLogoPreviewEl,
+              addLogoStatusEl,
+              res.key,
+              'Ready (' + res.width + '×' + res.height + ' · ' + res.kb + ' KB ' + res.fmt + ').'
+            );
+            showToast('Logo optimized (' + res.fmt + ') and uploaded.');
           })
           .catch(function (err) {
             uploadedAddLogoKey = '';

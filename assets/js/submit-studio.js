@@ -310,9 +310,72 @@
     if (logoPlaceholder) logoPlaceholder.classList.remove('is-hidden');
     if (logoClearBtn) logoClearBtn.classList.add('is-hidden');
     if (logoStatus) {
-      logoStatus.textContent = 'Recommended square PNG or JPG logo';
+      logoStatus.textContent = 'Recommended horizontal/rectangle logo (600 × 300 px max, auto-optimized to WebP)';
       logoStatus.className = 'studio-upload-status';
     }
+  }
+
+  function optimizeLogoToWebp(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || ['image/png', 'image/jpeg', 'image/webp'].indexOf(file.type) === -1) {
+        reject(new Error('Only PNG, JPG, or WEBP logos are supported.'));
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        reject(new Error('Source image exceeds 10 MB limit.'));
+        return;
+      }
+      var objUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var srcW = img.naturalWidth || img.width || 600;
+          var srcH = img.naturalHeight || img.height || 300;
+          var maxW = 600;
+          var maxH = 300;
+          var scale = Math.min(1, maxW / srcW, maxH / srcH);
+          var outW = Math.max(1, Math.round(srcW * scale));
+          var outH = Math.max(1, Math.round(srcH * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) {
+            URL.revokeObjectURL(objUrl);
+            reject(new Error('Could not initialize image processor.'));
+            return;
+          }
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.clearRect(0, 0, outW, outH);
+          ctx.drawImage(img, 0, 0, outW, outH);
+          URL.revokeObjectURL(objUrl);
+
+          canvas.toBlob(function (blob) {
+            if (blob && blob.size > 0 && blob.size <= 2 * 1024 * 1024) {
+              var outType = blob.type === 'image/webp' ? 'image/webp' : 'image/png';
+              resolve({ blob: blob, contentType: outType, width: outW, height: outH });
+              return;
+            }
+            canvas.toBlob(function (fallbackBlob) {
+              if (!fallbackBlob || fallbackBlob.size > 2 * 1024 * 1024) {
+                reject(new Error('Optimized logo still exceeds 2 MB limit.'));
+                return;
+              }
+              resolve({ blob: fallbackBlob, contentType: fallbackBlob.type || 'image/png', width: outW, height: outH });
+            }, 'image/png');
+          }, 'image/webp', 0.88);
+        } catch (err) {
+          try { URL.revokeObjectURL(objUrl); } catch (_) {}
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(objUrl); } catch (_) {}
+        reject(new Error('Invalid or corrupted image file.'));
+      };
+      img.src = objUrl;
+    });
   }
 
   function renderTurnstileWidget(attempt) {
@@ -398,9 +461,9 @@
         }
         return;
       }
-      if (file.size > 2 * 1024 * 1024) {
+      if (file.size > 10 * 1024 * 1024) {
         if (logoStatus) {
-          logoStatus.textContent = 'Logo file exceeds 2 MB limit.';
+          logoStatus.textContent = 'Source image exceeds 10 MB limit.';
           logoStatus.className = 'studio-upload-status is-error';
         }
         return;
@@ -419,15 +482,20 @@
 
       logoUploadInFlight = true;
       if (logoStatus) {
-        logoStatus.textContent = 'Uploading logo...';
+        logoStatus.textContent = 'Optimizing to WebP & uploading...';
         logoStatus.className = 'studio-upload-status is-uploading';
       }
 
-      fetch('/api/public/upload-logo', {
-        method: 'POST',
-        headers: { 'Content-Type': file.type },
-        body: file
-      })
+      var optInfo = null;
+      optimizeLogoToWebp(file)
+        .then(function (opt) {
+          optInfo = opt;
+          return fetch('/api/public/upload-logo', {
+            method: 'POST',
+            headers: { 'Content-Type': opt.contentType },
+            body: opt.blob
+          });
+        })
         .then(function (res) {
           return res.json().then(function (d) { return { ok: res.ok, d: d }; });
         })
@@ -436,8 +504,12 @@
             throw new Error((r.d && r.d.error) || 'Logo upload failed.');
           }
           uploadedLogoKey = r.d.key;
+          var kb = optInfo ? Math.max(1, Math.round(optInfo.blob.size / 1024)) : '';
+          var fmt = optInfo && optInfo.contentType === 'image/webp' ? 'WebP' : 'PNG';
           if (logoStatus) {
-            logoStatus.textContent = 'Uploaded: ' + file.name;
+            logoStatus.textContent = optInfo
+              ? ('Uploaded (' + optInfo.width + '×' + optInfo.height + ' · ' + kb + ' KB ' + fmt + ')')
+              : ('Uploaded: ' + file.name);
             logoStatus.className = 'studio-upload-status is-uploaded';
           }
         })

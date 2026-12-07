@@ -2773,15 +2773,19 @@
 
 /* Studio / Brand Logo Upload & Preview (Superadmin) */
 .catalog-box-icon.has-logo {
+  width: 78px;
+  height: 44px;
   background: #ffffff;
   border: 1px solid var(--dash-border);
-  padding: 4px;
+  padding: 4px 8px;
   overflow: hidden;
 }
 
 .catalog-box-icon.has-logo img {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
   display: block;
 }
@@ -2797,8 +2801,8 @@
 }
 
 .admin-logo-preview {
-  width: 52px;
-  height: 52px;
+  width: 112px;
+  height: 56px;
   border-radius: 10px;
   background: #ffffff;
   border: 1px solid var(--dash-border);
@@ -2806,16 +2810,18 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 6px 10px;
   flex-shrink: 0;
   color: var(--dash-text-tertiary);
   font-size: 16px;
 }
 
 .admin-logo-preview img {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
-  padding: 4px;
   display: block;
 }
 
@@ -2842,8 +2848,8 @@
 }
 
 .inspect-logo-thumb {
-  width: 56px;
-  height: 56px;
+  width: 136px;
+  height: 68px;
   border-radius: 10px;
   border: 1px solid var(--dash-border);
   background: #ffffff;
@@ -2851,13 +2857,15 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 6px 10px;
   margin-top: 4px;
 }
 
 .inspect-logo-thumb img {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
-  padding: 4px;
   display: block;
 }
