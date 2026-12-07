@@ -54,14 +54,14 @@
             <span class="studio-logo-placeholder" id="studioLogoPlaceholder">LOGO</span>
           </div>
           <div class="studio-logo-upload-info">
-            <label for="studioLogoFile" class="studio-logo-upload-title">Studio / Brand Logo <span class="studio-field-hint">(Optional &bull; Landscape PNG, JPG, or WEBP)</span></label>
+            <label for="studioLogoFile" class="studio-logo-upload-title">Studio / Brand Logo <span class="req-star">*</span> <span class="studio-req-badge">Required</span> <span class="studio-field-hint">(Landscape PNG, JPG, or WEBP)</span></label>
             <p class="studio-help-text">Displayed in the spotlight box beside the global globe (auto-resized to crisp WebP).</p>
             <div class="studio-logo-upload-actions">
               <input type="file" id="studioLogoFile" accept="image/png,image/jpeg,image/webp" class="studio-file-input" />
               <button type="button" class="studio-otp-btn" id="studioLogoBrowseBtn">Upload Logo</button>
               <button type="button" class="btn btn-secondary btn-sm is-hidden" id="studioLogoClearBtn">Remove</button>
             </div>
-            <p class="studio-upload-status" id="studioLogoStatus">Recommended horizontal/rectangle logo (600 &times; 300 px max, auto-optimized to WebP)</p>
+            <p class="studio-upload-status" id="studioLogoStatus">Required &bull; Horizontal/rectangle logo (600 &times; 300 px max, auto-optimized to WebP)</p>
           </div>
         </div>
 
@@ -81,20 +81,7 @@
             <label for="studioSpecialtySelect" id="studioSpecialtyLabel">Specialty</label>
             <select id="studioSpecialtySelect" name="specialty"></select>
           </div>
-          <div class="studio-field">
-            <label for="studioFeeModeSelect">
-              Pricing <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
-            </label>
-            <div class="studio-fee-row">
-              <select id="studioFeeModeSelect" name="fee_mode">
-                <option value="open" selected>Open Rate (/ sq.ft)</option>
-                <option value="ask">Ask for Price</option>
-              </select>
-              <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
-            </div>
-            <p class="studio-help-text is-hidden" id="studioAskPriceNote">Public listing will display <strong>Ask for Price</strong>.</p>
-          </div>
-          <div class="studio-field">
+          <div class="studio-field is-span-2" id="studioLicenseField">
             <label for="studioLicenseInput">
               <span id="studioLicenseLabel">Statutory License No. (COA / AIA / RIBA)</span>
               <span class="studio-req-badge is-optional" id="studioLicenseReqBadge">Optional</span>
@@ -104,7 +91,24 @@
           </div>
         </div>
 
-        <div class="studio-form-grid studio-form-grid-3">
+        <div class="studio-form-grid studio-form-grid-2" id="studioPricingGrid">
+          <div class="studio-field">
+            <label for="studioFeeModeSelect">
+              Pricing <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
+            </label>
+            <select id="studioFeeModeSelect" name="fee_mode">
+              <option value="open" selected>Open Rate (/ sq.ft)</option>
+              <option value="ask">Ask for Price</option>
+            </select>
+          </div>
+          <div class="studio-field" id="studioFeeAmountField">
+            <label for="studioFeeInput" id="studioFeeRateLabel">Rate per Sq.ft</label>
+            <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
+            <p class="studio-help-text studio-ask-note is-hidden" id="studioAskPriceNote">Public listing will display <strong>Ask for Price</strong>.</p>
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
           <div class="studio-field">
             <label for="studioCountrySelect">Country <span class="req-star">*</span></label>
             <select id="studioCountrySelect" name="country" required>
@@ -115,32 +119,33 @@
             <label for="studioStateInput">State / Region</label>
             <input type="text" id="studioStateInput" name="state" placeholder="Gujarat" maxlength="80" />
           </div>
-          <div class="studio-field">
-            <label for="studioCityInput">City <span class="req-star">*</span></label>
-            <input type="text" id="studioCityInput" name="city" placeholder="Ahmedabad" required maxlength="80" />
-          </div>
         </div>
 
         <div class="studio-form-grid studio-form-grid-2">
           <div class="studio-field">
+            <label for="studioCityInput">City <span class="req-star">*</span></label>
+            <input type="text" id="studioCityInput" name="city" placeholder="Ahmedabad" required maxlength="80" />
+          </div>
+          <div class="studio-field">
             <label for="studioWebsiteInput">Official Website</label>
             <input type="url" id="studioWebsiteInput" name="website" placeholder="https://studiohorizon.in" maxlength="200" />
           </div>
-          <div class="studio-field">
-            <label for="studioEmailInput">
-              <span>Contact Email <span class="req-star">*</span></span>
-              <span class="studio-verified-pill is-hidden" id="studioEmailVerifiedBadge">Verified &#10003;</span>
-            </label>
-            <div class="studio-email-row">
-              <input type="email" id="studioEmailInput" name="email" placeholder="contact@studiohorizon.in" required maxlength="140" />
-              <button type="button" class="studio-otp-btn" id="studioSendOtpBtn">Send OTP</button>
-            </div>
-            <div class="studio-otp-row is-hidden" id="studioOtpRow">
-              <input type="text" id="studioOtpInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" />
-              <button type="button" class="studio-otp-btn studio-otp-verify-btn" id="studioVerifyOtpBtn">Verify OTP</button>
-            </div>
-            <p class="studio-otp-status is-hidden" id="studioOtpStatus"></p>
+        </div>
+
+        <div class="studio-field">
+          <label for="studioEmailInput">
+            <span>Contact Email <span class="req-star">*</span></span>
+            <span class="studio-verified-pill is-hidden" id="studioEmailVerifiedBadge">Verified &#10003;</span>
+          </label>
+          <div class="studio-email-row">
+            <input type="email" id="studioEmailInput" name="email" placeholder="contact@studiohorizon.in" required maxlength="140" />
+            <button type="button" class="studio-otp-btn" id="studioSendOtpBtn">Send OTP</button>
           </div>
+          <div class="studio-otp-row is-hidden" id="studioOtpRow">
+            <input type="text" id="studioOtpInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" />
+            <button type="button" class="studio-otp-btn studio-otp-verify-btn" id="studioVerifyOtpBtn">Verify OTP</button>
+          </div>
+          <p class="studio-otp-status is-hidden" id="studioOtpStatus"></p>
         </div>
 
         <div class="studio-field">
@@ -163,7 +168,7 @@
           <label class="dpdp-consent-label" for="dpdpConsentCheckbox">
             <input type="checkbox" id="dpdpConsentCheckbox" name="dpdpConsent" required />
             <span>
-              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details, optional logo, and statutory registration number for directory listing approval, and I agree to the
+              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details, studio/brand logo, and statutory registration number for directory listing approval, and I agree to the
               <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and
               <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.
             </span>

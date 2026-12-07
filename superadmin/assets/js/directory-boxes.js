@@ -56,8 +56,26 @@
 
   function normalizeRole(raw) {
     var s = String(raw || '').trim().toLowerCase();
-    if (s.indexOf('interior') !== -1) return 'Interior';
-    if (s.indexOf('supplier') !== -1) return 'Supplier';
+    if (
+      s.indexOf('interior') !== -1 ||
+      s === 'residential' ||
+      s === 'commercial' ||
+      s === 'hospitality' ||
+      s === 'turnkey'
+    ) {
+      return 'Interior';
+    }
+    if (
+      s.indexOf('supplier') !== -1 ||
+      s.indexOf('furniture') !== -1 ||
+      s.indexOf('stone') !== -1 ||
+      s.indexOf('lighting') !== -1 ||
+      s.indexOf('timber') !== -1 ||
+      s.indexOf('glass') !== -1 ||
+      s.indexOf('sanitary') !== -1
+    ) {
+      return 'Supplier';
+    }
     return 'Architect';
   }
 
@@ -391,9 +409,18 @@
     var rawFee = card.getAttribute('data-fee') || '';
     var rawLicense = card.getAttribute('data-license') || '';
     var specVal = card.getAttribute('data-specialty') || '';
+    var roleVal = card.getAttribute('data-role') || 'Architect';
     if (editName) editName.value = card.getAttribute('data-name') || '';
     if (editOwner) editOwner.value = card.getAttribute('data-owner') || '';
-    if (editSpecialty) editSpecialty.value = specVal;
+    if (editSpecialty) {
+      if (specVal && !Array.prototype.some.call(editSpecialty.options, function (o) { return o.value === specVal; })) {
+        var extraOpt = document.createElement('option');
+        extraOpt.value = specVal;
+        extraOpt.textContent = specVal;
+        editSpecialty.appendChild(extraOpt);
+      }
+      editSpecialty.value = specVal || (roleVal === 'Interior' ? 'Interior Designer' : roleVal);
+    }
     if (editFee) editFee.value = rawFee === '—' ? 'Ask for Price' : rawFee;
     if (editLicense) editLicense.value = rawLicense === '—' ? '' : rawLicense;
     if (editCountry) editCountry.value = card.getAttribute('data-country') || 'India';

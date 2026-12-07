@@ -1154,6 +1154,11 @@ async function handlePublicSubmitStudio(request, env) {
   const logoR2Key = String(body.logo_r2_key || '').startsWith('providers/pending/logos/')
     ? String(body.logo_r2_key).trim()
     : '';
+  if (!logoR2Key) {
+    return jsonResponse({
+      error: 'Studio / Brand Logo is required before submitting your listing.'
+    }, 400);
+  }
 
   const insertRes = await env.DB.prepare(
     `INSERT INTO providers (

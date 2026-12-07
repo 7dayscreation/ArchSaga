@@ -26,7 +26,9 @@
   var specialtyWrap = document.getElementById('studioSpecialtyWrap');
   var specialtyLabel = document.getElementById('studioSpecialtyLabel');
   var specialtySelect = document.getElementById('studioSpecialtySelect');
+  var licenseField = document.getElementById('studioLicenseField');
   var feeModeSelect = document.getElementById('studioFeeModeSelect');
+  var feeRateLabel = document.getElementById('studioFeeRateLabel');
   var feeRow = form.querySelector('.studio-fee-row');
   var askPriceNote = document.getElementById('studioAskPriceNote');
   var feeCurrencyHint = document.getElementById('studioFeeCurrencyHint');
@@ -198,6 +200,7 @@
   function applyFeeModeState() {
     var isAsk = feeModeSelect && feeModeSelect.value === 'ask';
     if (feeRow) feeRow.classList.toggle('is-ask-only', isAsk);
+    if (feeRateLabel) feeRateLabel.textContent = isAsk ? 'Quote Display' : 'Rate per Sq.ft';
     if (feeInput) {
       feeInput.classList.toggle('is-hidden', isAsk);
       feeInput.disabled = isAsk;
@@ -268,10 +271,11 @@
 
     var hasSpecialty = cfg.specialties.length > 0;
     if (metaGrid) {
-      metaGrid.classList.toggle('studio-form-grid-3', hasSpecialty);
-      metaGrid.classList.toggle('studio-form-grid-2', !hasSpecialty);
+      metaGrid.classList.remove('studio-form-grid-3');
+      metaGrid.classList.add('studio-form-grid-2');
     }
     if (specialtyWrap) specialtyWrap.classList.toggle('is-hidden', !hasSpecialty);
+    if (licenseField) licenseField.classList.toggle('is-span-2', !hasSpecialty);
     if (specialtyLabel && cfg.specialtyLabel) specialtyLabel.textContent = cfg.specialtyLabel;
     if (specialtySelect) {
       specialtySelect.innerHTML = '';
@@ -310,7 +314,7 @@
     if (logoPlaceholder) logoPlaceholder.classList.remove('is-hidden');
     if (logoClearBtn) logoClearBtn.classList.add('is-hidden');
     if (logoStatus) {
-      logoStatus.textContent = 'Recommended horizontal/rectangle logo (600 × 300 px max, auto-optimized to WebP)';
+      logoStatus.textContent = 'Required • Horizontal/rectangle logo (600 × 300 px max, auto-optimized to WebP)';
       logoStatus.className = 'studio-upload-status';
     }
   }
@@ -693,6 +697,11 @@
 
     if (logoUploadInFlight) {
       showFormAlert('Please wait for your Studio Logo upload to finish before submitting.');
+      return;
+    }
+    if (!uploadedLogoKey) {
+      showFormAlert('Please upload your Studio / Brand Logo before submitting.');
+      if (logoBrowseBtn) logoBrowseBtn.focus();
       return;
     }
 
