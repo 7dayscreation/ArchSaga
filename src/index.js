@@ -7,7 +7,7 @@
  */
 
 const SESSION_COOKIE_NAME = 'archsaga_admin_session';
-const GLOBE_CACHE_KEY = 'globe:countries:v2';
+const GLOBE_CACHE_KEY = 'globe:countries:v3';
 
 const GLOBE_COUNTRY_META = {
   India: { country: 'India', code: 'IN', coords: [78.96, 20.59] },
@@ -712,7 +712,7 @@ async function handlePublicGlobeCountries(request, env) {
          GROUP BY country`
       ).all(),
       env.DB.prepare(
-        `SELECT id, name, owner_name, website, country, state, city, specialty, fee_display, rating, projects_count, banner_r2_key
+        `SELECT id, name, owner_name, website, country, state, city, specialty, fee_display, rating, projects_count, banner_r2_key, logo_r2_key
          FROM providers
          WHERE role = 'Architect' AND status = 'Approved'
          ORDER BY rating DESC, projects_count DESC, id ASC`
@@ -753,6 +753,7 @@ async function handlePublicGlobeCountries(request, env) {
         feeDisplay: studio.fee_display || '',
         rating: Number(studio.rating || 0),
         projectsCount: Number(studio.projects_count || 0),
+        logoUrl: studio.logo_r2_key ? `/api/public/logo?id=${studio.id}` : '',
         bannerUrl: studio.banner_r2_key ? `/api/media/${encodeURIComponent(studio.banner_r2_key)}` : ''
       };
       if (!entry.topStudio) {
@@ -1150,14 +1151,17 @@ async function handlePublicSubmitStudio(request, env) {
 
   const consentVersion = '2026-v1';
   const consentNotice = 'DPDP Act 2023 Section 6 explicit consent for studio verification, directory publication upon approval, and inquiry routing.';
+  const logoR2Key = String(body.logo_r2_key || '').startsWith('providers/pending/logos/')
+    ? String(body.logo_r2_key).trim()
+    : '';
 
   const insertRes = await env.DB.prepare(
     `INSERT INTO providers (
       role, name, owner_name, email, phone, website, specialty, fee_display, license_number,
       country, state, city, status, rating, projects_count, services_json,
-      banner_r2_key, license_r2_key,
+      banner_r2_key, license_r2_key, logo_r2_key,
       dpdp_consent, dpdp_consent_version, dpdp_consent_at, dpdp_consent_notice, submission_source
-    ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, 'Pending', 0, 0, ?, '', '', 1, ?, datetime('now'), ?, 'public_form')`
+    ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, 'Pending', 0, 0, ?, '', '', ?, 1, ?, datetime('now'), ?, 'public_form')`
   ).bind(
     role,
     name,
@@ -1171,6 +1175,7 @@ async function handlePublicSubmitStudio(request, env) {
     state,
     city,
     JSON.stringify(services),
+    logoR2Key,
     consentVersion,
     consentNotice
   ).run();
@@ -1228,6 +1233,62 @@ async function handlePublicSubmitStudio(request, env) {
     country,
     dpdpConsentVersion: consentVersion
   }, 201);
+}
+
+async function handlePublicUploadLogo(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const rlKey = `ratelimit:logo:${ip}`;
+  const currentCount = Number((await env.KV.get(rlKey)) || 0);
+  if (currentCount >= 20) {
+    return jsonResponse({ error: 'Logo upload rate limit exceeded. Please try again later.' }, 429);
+  }
+
+  const contentType = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const extMap = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp'
+  };
+  const ext = extMap[contentType];
+  if (!ext) {
+    return jsonResponse({ error: 'Only PNG, JPG, or WEBP studio logo images are allowed.' }, 400);
+  }
+
+  const data = await request.arrayBuffer();
+  if (!data || data.byteLength === 0) {
+    return jsonResponse({ error: 'Uploaded logo file is empty.' }, 400);
+  }
+  if (data.byteLength > 2 * 1024 * 1024) {
+    return jsonResponse({ error: 'Studio logo maximum size is 2 MB.' }, 400);
+  }
+
+  const key = `providers/pending/logos/${Date.now()}-${generateRandomToken(6)}.${ext}`;
+  const uploaded = await env.R2.put(key, data, { httpMetadata: { contentType } });
+  await env.KV.put(rlKey, String(currentCount + 1), { expirationTtl: 3600 }).catch(() => {});
+
+  return jsonResponse({ ok: true, key: uploaded.key, size: uploaded.size }, 201);
+}
+
+async function handlePublicLogo(url, env) {
+  const id = Number(url.searchParams.get('id'));
+  if (!id) {
+    return jsonResponse({ error: 'Studio id is required.' }, 400);
+  }
+  const row = await env.DB.prepare(
+    "SELECT logo_r2_key FROM providers WHERE id = ? AND status = 'Approved' LIMIT 1"
+  ).bind(id).first();
+  if (!row || !row.logo_r2_key || !String(row.logo_r2_key).startsWith('providers/')) {
+    return jsonResponse({ error: 'Logo not found.' }, 404);
+  }
+  const object = await env.R2.get(String(row.logo_r2_key));
+  if (!object) {
+    return jsonResponse({ error: 'Logo file missing.' }, 404);
+  }
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('etag', object.httpEtag);
+  headers.set('cache-control', 'public, max-age=3600');
+  return new Response(object.body, { headers });
 }
 
 async function handleHealth(env) {
@@ -1413,9 +1474,13 @@ async function handleProviders(request, url, env) {
     const validStatuses = ['Pending', 'Approved', 'Declined', 'Suspended'];
     const status = validStatuses.includes(body.status) ? body.status : 'Pending';
 
+    const logoR2Key = String(body.logo_r2_key || '').startsWith('providers/')
+      ? String(body.logo_r2_key).trim()
+      : '';
+
     const result = await env.DB.prepare(
-      `INSERT INTO providers (role, name, owner_name, email, phone, website, specialty, fee_display, license_number, country, state, city, status, rating, projects_count, services_json)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO providers (role, name, owner_name, email, phone, website, specialty, fee_display, license_number, country, state, city, status, rating, projects_count, services_json, logo_r2_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       role,
       String(body.name).trim(),
@@ -1432,7 +1497,8 @@ async function handleProviders(request, url, env) {
       status,
       Number(body.rating || 0),
       Number(body.projects_count || 0),
-      JSON.stringify(Array.isArray(body.services) ? body.services : [])
+      JSON.stringify(Array.isArray(body.services) ? body.services : []),
+      logoR2Key
     ).run();
 
     const created = await env.DB.prepare('SELECT * FROM providers WHERE id = ?').bind(result.meta.last_row_id).first();
@@ -1496,6 +1562,13 @@ async function handleProviders(request, url, env) {
     if (body.website !== undefined) {
       fields.push('website = ?');
       params.push(String(body.website).trim());
+    }
+    if (body.logo_r2_key !== undefined) {
+      const nextLogoKey = String(body.logo_r2_key || '').trim();
+      if (!nextLogoKey || nextLogoKey.startsWith('providers/')) {
+        fields.push('logo_r2_key = ?');
+        params.push(nextLogoKey);
+      }
     }
     if (!fields.length) {
       return jsonResponse({ error: 'No valid update fields supplied.' }, 400);
@@ -2328,6 +2401,12 @@ export default {
         }
         if (url.pathname === '/api/public/country-rules' && request.method === 'GET') {
           return await handlePublicCountryRules(env);
+        }
+        if (url.pathname === '/api/public/upload-logo' && request.method === 'POST') {
+          return await handlePublicUploadLogo(request, env);
+        }
+        if (url.pathname === '/api/public/logo' && request.method === 'GET') {
+          return await handlePublicLogo(url, env);
         }
         if (url.pathname === '/api/public/send-studio-otp' && request.method === 'POST') {
           return await handlePublicSendStudioOtp(request, env);

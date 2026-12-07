@@ -307,10 +307,15 @@
     renderHeroSpotlight(hub || activeGlobeCountry);
   }
 
-  // 3. Spotlight Country Dock (Real D1 Database Entries Only)
-  function getSpotlightSlides() {
-    var defaultCover = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80';
+  // 3. Spotlight Country Dock (Real D1 Database Entries & Client Logo Only — No Stock Photos)
+  function getStudioInitials(name) {
+    var words = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return 'AS';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
 
+  function getSpotlightSlides() {
     if (globeStudios.length > 0) {
       return globeStudios.map(function (studio) {
         var matchingHub = globeHubs.find(function (h) {
@@ -333,9 +338,9 @@
           specText: countDisplay + ' Verified in ' + studio.country +
             (projectsVal > 0 ? (' • ' + projectsVal + ' Built') : '') +
             (ratingVal && Number(ratingVal) > 0 ? (' • ★ ' + ratingVal) : ''),
-          footValue: studio.feeDisplay && studio.feeDisplay !== '—' ? studio.feeDisplay : (countDisplay + ' Active'),
+          footValue: studio.feeDisplay && studio.feeDisplay !== '—' ? studio.feeDisplay : 'Ask for Price',
           footUnit: studio.specialty || 'Architect',
-          cover: studio.bannerUrl || defaultCover
+          logoUrl: studio.logoUrl || ''
         };
       });
     }
@@ -345,7 +350,7 @@
       var countDisplay = Number(hub.countNum || hub.count || 0).toLocaleString();
       var projectsVal = studio && studio.projectsCount ? Number(studio.projectsCount) : 0;
       var ratingVal = studio && studio.rating ? Number(studio.rating).toFixed(1) : '';
-      var feeText = studio && studio.feeDisplay ? studio.feeDisplay : (countDisplay + ' Active');
+      var feeText = studio && studio.feeDisplay ? studio.feeDisplay : 'Ask for Price';
       var locLine = studio && studio.city
         ? [studio.city, studio.state, hub.country].filter(Boolean).join(', ')
         : (hub.country + ' • All Cities Combined');
@@ -361,22 +366,30 @@
           (ratingVal && Number(ratingVal) > 0 ? (' • ★ ' + ratingVal) : ''),
         footValue: feeText,
         footUnit: 'Verified Studios',
-        cover: (studio && studio.bannerUrl) || defaultCover
+        logoUrl: (studio && studio.logoUrl) || ''
       };
     });
+  }
+
+  function renderSpotlightLogoBox(title, logoUrl) {
+    var initials = escapeHtmlText(getStudioInitials(title));
+    if (logoUrl) {
+      return '<div class="spotlight-logo-box">' +
+        '<img src="' + escapeHtmlText(logoUrl) + '" alt="' + escapeHtmlText(title) + ' Logo" class="spotlight-logo-img" />' +
+      '</div>';
+    }
+    return '<div class="spotlight-logo-box"><span class="spotlight-monogram">' + initials + '</span></div>';
   }
 
   function renderHeroSpotlight(countryOrHub) {
     var card = document.getElementById('heroSpotlightCard');
     if (!card) return;
 
-    var defaultCover = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80';
-
     if (!globeDataLoaded) {
       card.innerHTML =
-        '<div class="hero-spotlight-media">' +
-          '<img src="' + defaultCover + '" alt="ArchSaga Architects Directory" />' +
-          '<span class="spotlight-new-badge">Live Sync</span>' +
+        '<div class="spotlight-logo-head">' +
+          '<div class="spotlight-logo-box"><span class="spotlight-monogram">AS</span></div>' +
+          '<div class="spotlight-badges-col"><span class="spotlight-country-pill">Live Sync</span></div>' +
         '</div>' +
         '<div class="spotlight-card-title">Global Architect Index</div>' +
         '<div class="spotlight-card-loc">' +
@@ -400,9 +413,9 @@
     var slides = getSpotlightSlides();
     if (!slides.length) {
       card.innerHTML =
-        '<div class="hero-spotlight-media">' +
-          '<img src="' + defaultCover + '" alt="ArchSaga Architects Directory" />' +
-          '<span class="spotlight-new-badge">Onboarding</span>' +
+        '<div class="spotlight-logo-head">' +
+          '<div class="spotlight-logo-box"><span class="spotlight-monogram">AS</span></div>' +
+          '<div class="spotlight-badges-col"><span class="spotlight-country-pill">Onboarding</span></div>' +
         '</div>' +
         '<div class="spotlight-card-title">Verified Directory</div>' +
         '<div class="spotlight-card-loc">' +
@@ -441,17 +454,19 @@
     var slide = slides[spotlightCycleIndex];
     var totalSlides = slides.length;
     var indexLabel = totalSlides > 1
-      ? ('<span class="spotlight-index-pill">' + String(spotlightCycleIndex + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0') + '</span>')
+      ? ('<span class="spotlight-index-inline">' + String(spotlightCycleIndex + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0') + '</span>')
       : '';
     var nextActionHtml = totalSlides > 1
       ? '<button type="button" class="spotlight-next-btn js-spotlight-next">Next &#8635;</button>'
       : '<span class="spotlight-fee-unit">Verified D1</span>';
 
     card.innerHTML =
-      '<div class="hero-spotlight-media">' +
-        '<img src="' + escapeHtmlText(slide.cover) + '" alt="' + escapeHtmlText(slide.country) + ' Architecture" />' +
-        indexLabel +
-        '<span class="spotlight-new-badge">' + escapeHtmlText(slide.badge) + '</span>' +
+      '<div class="spotlight-logo-head">' +
+        renderSpotlightLogoBox(slide.title, slide.logoUrl) +
+        '<div class="spotlight-badges-col">' +
+          indexLabel +
+          '<span class="spotlight-country-pill">' + escapeHtmlText(slide.badge) + '</span>' +
+        '</div>' +
       '</div>' +
       '<div class="spotlight-card-title">' + escapeHtmlText(slide.title) + '</div>' +
       '<div class="spotlight-card-loc">' +
@@ -468,6 +483,16 @@
         '</div>' +
         nextActionHtml +
       '</div>';
+
+    var logoImg = card.querySelector('.spotlight-logo-img');
+    if (logoImg) {
+      logoImg.addEventListener('error', function () {
+        var box = logoImg.parentNode;
+        if (box) {
+          box.innerHTML = '<span class="spotlight-monogram">' + escapeHtmlText(getStudioInitials(slide.title)) + '</span>';
+        }
+      });
+    }
 
     if (window.lucide) lucide.createIcons();
   }
@@ -1142,677 +1167,6 @@
     }
   }
 
-  // 8. Public Submit Your Studio Modal (Aligned 1:1 with Superadmin #sectionAddStudio + DPDP Act 2023 + Turnstile)
-  function initSubmitStudioModal() {
-    var modal = document.getElementById('submitStudioModal');
-    var openBtn = document.getElementById('openSubmitStudioBtn');
-    var closeBtn = document.getElementById('closeSubmitStudioBtn');
-    var cancelBtn = document.getElementById('cancelSubmitStudioBtn');
-    var doneBtn = document.getElementById('doneSubmitStudioBtn');
-    var resetBtn = document.getElementById('resetSubmitStudioBtn');
-    var form = document.getElementById('submitStudioForm');
-    var successBox = document.getElementById('submitStudioSuccess');
-    var alertBox = document.getElementById('studioFormAlert');
-    var roleInput = document.getElementById('studioRoleInput');
-    var roleTabs = form ? form.querySelectorAll('.studio-role-tab') : [];
-    var nameLabel = document.getElementById('studioNameLabel');
-    var nameInput = document.getElementById('studioNameInput');
-    var ownerLabel = document.getElementById('studioOwnerLabel');
-    var ownerInput = document.getElementById('studioOwnerInput');
-    var metaGrid = document.getElementById('studioMetaGrid');
-    var specialtyWrap = document.getElementById('studioSpecialtyWrap');
-    var specialtyLabel = document.getElementById('studioSpecialtyLabel');
-    var specialtySelect = document.getElementById('studioSpecialtySelect');
-    var feeModeSelect = document.getElementById('studioFeeModeSelect');
-    var feeRow = form ? form.querySelector('.studio-fee-row') : null;
-    var askPriceNote = document.getElementById('studioAskPriceNote');
-    var servicesLabel = document.getElementById('studioServicesLabel');
-    var servicePillsWrap = document.getElementById('studioServicePills');
-    var countrySelect = document.getElementById('studioCountrySelect');
-    var licenseLabel = document.getElementById('studioLicenseLabel');
-    var licenseReqBadge = document.getElementById('studioLicenseReqBadge');
-    var licenseInput = document.getElementById('studioLicenseInput');
-    var licenseHint = document.getElementById('studioLicenseHint');
-    var feeCurrencyHint = document.getElementById('studioFeeCurrencyHint');
-    var feeInput = document.getElementById('studioFeeInput');
-    var turnstileSection = document.getElementById('studioTurnstileSection');
-    var turnstileWrap = document.getElementById('studioTurnstileWrap');
-    var submitBtn = document.getElementById('submitStudioBtn');
-    var dpdpCheckbox = document.getElementById('dpdpConsentCheckbox');
-    var emailInput = document.getElementById('studioEmailInput');
-    var sendOtpBtn = document.getElementById('studioSendOtpBtn');
-    var otpRow = document.getElementById('studioOtpRow');
-    var otpInput = document.getElementById('studioOtpInput');
-    var verifyOtpBtn = document.getElementById('studioVerifyOtpBtn');
-    var otpStatus = document.getElementById('studioOtpStatus');
-    var emailVerifiedBadge = document.getElementById('studioEmailVerifiedBadge');
-    var successRef = document.getElementById('studioSuccessRef');
-    var successVersion = document.getElementById('studioSuccessVersion');
-
-    if (!modal || !form) return;
-
-    var countryRulesMap = {};
-    var rulesLoaded = false;
-    var rulesLoadingPromise = null;
-    var turnstileConfig = { enabled: false, sitekey: '', theme: 'light' };
-    var turnstileWidgetId = null;
-    var turnstileToken = '';
-    var verifiedEmail = '';
-    var emailVerificationToken = '';
-    var otpCooldownTimer = null;
-
-    function setOtpStatus(msg, tone) {
-      if (!otpStatus) return;
-      if (!msg) {
-        otpStatus.textContent = '';
-        otpStatus.className = 'studio-otp-status is-hidden';
-        return;
-      }
-      otpStatus.textContent = msg;
-      otpStatus.className = 'studio-otp-status' + (tone ? (' is-' + tone) : '');
-    }
-
-    function clearEmailVerificationState() {
-      verifiedEmail = '';
-      emailVerificationToken = '';
-      if (emailVerifiedBadge) emailVerifiedBadge.classList.add('is-hidden');
-    }
-
-    function startOtpCooldown(seconds) {
-      if (!sendOtpBtn) return;
-      if (otpCooldownTimer) clearInterval(otpCooldownTimer);
-      var remaining = Number(seconds || 60);
-      sendOtpBtn.disabled = true;
-      sendOtpBtn.textContent = 'Resend (' + remaining + 's)';
-      otpCooldownTimer = setInterval(function () {
-        remaining -= 1;
-        if (remaining <= 0) {
-          clearInterval(otpCooldownTimer);
-          otpCooldownTimer = null;
-          sendOtpBtn.disabled = false;
-          sendOtpBtn.textContent = emailVerificationToken ? 'Verified' : 'Resend OTP';
-          return;
-        }
-        sendOtpBtn.textContent = 'Resend (' + remaining + 's)';
-      }, 1000);
-    }
-
-    function showFormAlert(message) {
-      if (!alertBox) return;
-      if (!message) {
-        alertBox.textContent = '';
-        alertBox.className = 'studio-form-alert is-hidden';
-        return;
-      }
-      alertBox.textContent = message;
-      alertBox.className = 'studio-form-alert is-error';
-    }
-
-    function cleanCurrencySymbol(rawSym, countryName) {
-      var unit = String(rawSym || '').replace(/\s*\/\s*sq\.?ft\b/gi, '').trim();
-      if (unit) return unit;
-      return countryName === 'India' ? '₹' : countryName === 'UAE' ? 'AED' : countryName === 'UK' ? '£' : '$';
-    }
-
-    function formatStudioFeeDisplay(rawFee, countryName) {
-      var s = String(rawFee || '').trim();
-      if (!s) return '—';
-      if (/^\d+(\.\d+)?$/.test(s)) {
-        var rule = countryRulesMap[String(countryName || '').toLowerCase()] || null;
-        var symbol = cleanCurrencySymbol(rule && rule.currency_symbol, countryName);
-        var sep = /^[A-Za-z]+$/.test(symbol) ? ' ' : '';
-        return symbol + sep + s + ' / sq.ft';
-      }
-      return s;
-    }
-
-    var ROLE_CONFIGS = {
-      Architect: {
-        nameLabel: 'Studio / Firm Name',
-        namePlaceholder: 'e.g. Atelier Horizon Architects',
-        ownerLabel: 'Principal Architect / Contact Name',
-        ownerPlaceholder: 'e.g. Ar. Vikramaditya Rao',
-        specialtyLabel: '',
-        specialties: [],
-        servicesLabel: 'Services Offered',
-        services: [
-          { label: 'Architectural Design', checked: true },
-          { label: 'Interior Architecture', checked: true },
-          { label: 'Urban Planning', checked: false },
-          { label: 'Turnkey Execution', checked: false },
-          { label: 'Landscape Design', checked: false },
-          { label: '3D BIM Modeling', checked: false }
-        ]
-      },
-      Interior: {
-        nameLabel: 'Studio / Firm Name',
-        namePlaceholder: 'e.g. Atelier Lumina Interiors',
-        ownerLabel: 'Principal Designer',
-        ownerPlaceholder: 'e.g. Ananya Verma',
-        specialtyLabel: 'Specialty',
-        specialties: ['Residential', 'Commercial', 'Hospitality', 'Turnkey'],
-        credLabel: 'IIID / Practice Reg. ID',
-        credPlaceholder: 'IIID-GJ-XXXX / Gov. Tax ID',
-        credHint: 'Optional — enter IIID membership or business registration ID if available.',
-        servicesLabel: 'Services Offered',
-        services: [
-          { label: 'Space Planning', checked: true },
-          { label: '3D Visualization', checked: true },
-          { label: 'Turnkey Execution', checked: false },
-          { label: 'Custom Furniture', checked: false }
-        ]
-      },
-      Supplier: {
-        nameLabel: 'Supplier / Brand Name',
-        namePlaceholder: 'e.g. Monarch Stone & Tiles',
-        ownerLabel: 'Primary Contact Person',
-        ownerPlaceholder: 'e.g. Rajesh Agarwal',
-        specialtyLabel: 'Material Category',
-        specialties: ['Stone & Marble', 'Lighting', 'Timber & Veneer', 'Glass & Facade', 'Sanitaryware'],
-        credLabel: 'Gov. Tax ID (GST / VAT / EIN)',
-        credPlaceholder: 'GSTIN / VAT / TRN / EIN (Optional)',
-        credHint: 'Optional — global tax or trade registration identifier.',
-        servicesLabel: 'Supply Scope',
-        services: [
-          { label: 'Bulk B2B Supply', checked: true },
-          { label: 'Architect Spec Samples', checked: true },
-          { label: 'Pan-Country Delivery', checked: false },
-          { label: 'Custom Fabrication', checked: false }
-        ]
-      }
-    };
-
-    function getActiveRole() {
-      return (roleInput && ROLE_CONFIGS[roleInput.value]) ? roleInput.value : 'Architect';
-    }
-
-    function applyFeeModeState() {
-      var isAsk = feeModeSelect && feeModeSelect.value === 'ask';
-      if (feeRow) feeRow.classList.toggle('is-ask-only', isAsk);
-      if (feeInput) {
-        feeInput.classList.toggle('is-hidden', isAsk);
-        feeInput.disabled = isAsk;
-        if (isAsk) feeInput.value = '';
-      }
-      if (askPriceNote) {
-        askPriceNote.classList.toggle('is-hidden', !isAsk);
-      }
-    }
-
-    function applyRoleConfig(roleName) {
-      var role = ROLE_CONFIGS[roleName] ? roleName : 'Architect';
-      var cfg = ROLE_CONFIGS[role];
-      if (roleInput) roleInput.value = role;
-
-      Array.prototype.forEach.call(roleTabs, function (tab) {
-        var active = tab.getAttribute('data-role') === role;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-
-      if (nameLabel) nameLabel.textContent = cfg.nameLabel;
-      if (nameInput) nameInput.placeholder = cfg.namePlaceholder;
-      if (ownerLabel) ownerLabel.textContent = cfg.ownerLabel;
-      if (ownerInput) ownerInput.placeholder = cfg.ownerPlaceholder;
-
-      var hasSpecialty = cfg.specialties.length > 0;
-      if (metaGrid) {
-        metaGrid.classList.toggle('studio-form-grid-3', hasSpecialty);
-        metaGrid.classList.toggle('studio-form-grid-2', !hasSpecialty);
-      }
-      if (specialtyWrap) specialtyWrap.classList.toggle('is-hidden', !hasSpecialty);
-      if (specialtyLabel && cfg.specialtyLabel) specialtyLabel.textContent = cfg.specialtyLabel;
-      if (specialtySelect) {
-        specialtySelect.innerHTML = '';
-        cfg.specialties.forEach(function (sp) {
-          var opt = document.createElement('option');
-          opt.value = sp;
-          opt.textContent = sp;
-          specialtySelect.appendChild(opt);
-        });
-      }
-
-      if (servicesLabel) servicesLabel.textContent = cfg.servicesLabel;
-      if (servicePillsWrap) {
-        servicePillsWrap.innerHTML = cfg.services.map(function (svc) {
-          return '<label class="service-pill-option"><input type="checkbox" name="services" value="' +
-            escapeHtmlText(svc.label) + '"' + (svc.checked ? ' checked' : '') + ' /><span>' +
-            escapeHtmlText(svc.label) + '</span></label>';
-        }).join('');
-      }
-
-      applyCountryRule(countrySelect ? countrySelect.value : 'India');
-    }
-
-    function applyCountryRule(countryName) {
-      var role = getActiveRole();
-      var rule = countryRulesMap[String(countryName || '').toLowerCase()] || null;
-      var rawCurrencySymbol = (rule && rule.currency_symbol) ? rule.currency_symbol : '';
-      var currencySymbol = rawCurrencySymbol ? cleanCurrencySymbol(rawCurrencySymbol, countryName) : '';
-      var currencyCode = (rule && rule.currency_code) ? rule.currency_code : '';
-
-      if (role === 'Architect') {
-        var title = (rule && rule.license_title) ? rule.license_title : 'Statutory License No. (COA / AIA / RIBA)';
-        var example = (rule && rule.example_code) ? rule.example_code : 'COA/2020/XXXXX';
-        if (licenseLabel) licenseLabel.textContent = title;
-        if (licenseInput) {
-          licenseInput.required = false;
-          licenseInput.placeholder = example;
-        }
-        if (licenseHint) {
-          licenseHint.textContent = 'Optional — enter ' + (rule ? rule.country_name : countryName) + ' license number if available.';
-        }
-      } else {
-        var cfg = ROLE_CONFIGS[role];
-        if (licenseLabel) licenseLabel.textContent = cfg.credLabel;
-        if (licenseInput) {
-          licenseInput.required = false;
-          licenseInput.placeholder = cfg.credPlaceholder;
-        }
-        if (licenseHint) licenseHint.textContent = cfg.credHint;
-      }
-
-      if (licenseReqBadge) {
-        licenseReqBadge.textContent = 'Optional';
-        licenseReqBadge.classList.add('is-optional');
-      }
-      if (feeCurrencyHint) {
-        feeCurrencyHint.textContent = (currencyCode || currencySymbol)
-          ? '(' + [currencyCode, currencySymbol].filter(Boolean).join(' ') + ')'
-          : '';
-      }
-      if (feeInput) {
-        feeInput.placeholder = '150';
-      }
-    }
-
-    function renderTurnstileWidget(attempt) {
-      if (!turnstileConfig.enabled || !turnstileConfig.sitekey || !turnstileSection || !turnstileWrap) return;
-      turnstileSection.classList.remove('is-hidden');
-
-      if (window.turnstile && typeof window.turnstile.render === 'function') {
-        if (turnstileWidgetId !== null) {
-          try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
-          return;
-        }
-        turnstileWrap.innerHTML = '';
-        turnstileWidgetId = window.turnstile.render(turnstileWrap, {
-          sitekey: turnstileConfig.sitekey,
-          theme: turnstileConfig.theme || 'light',
-          action: 'studio_submit',
-          callback: function (token) {
-            turnstileToken = token || '';
-            showFormAlert('');
-          },
-          'expired-callback': function () {
-            turnstileToken = '';
-          },
-          'error-callback': function () {
-            turnstileToken = '';
-          }
-        });
-        return;
-      }
-
-      if ((attempt || 0) < 25) {
-        setTimeout(function () {
-          renderTurnstileWidget((attempt || 0) + 1);
-        }, 200);
-      }
-    }
-
-    function loadRulesAndSecurity() {
-      if (rulesLoaded) {
-        renderTurnstileWidget(0);
-        return Promise.resolve();
-      }
-      if (rulesLoadingPromise) return rulesLoadingPromise;
-
-      rulesLoadingPromise = fetch('/api/public/country-rules')
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          rulesLoaded = true;
-          if (!data) return;
-
-          var countries = Array.isArray(data.countries) ? data.countries : [];
-          if (countries.length && countrySelect) {
-            var currentVal = countrySelect.value || 'India';
-            countrySelect.innerHTML = '';
-            countries.forEach(function (c) {
-              countryRulesMap[String(c.country_name || '').toLowerCase()] = c;
-              var opt = document.createElement('option');
-              opt.value = c.country_name;
-              var currSym = cleanCurrencySymbol(c.currency_symbol, c.country_name);
-              var currLabel = [c.currency_code, currSym].filter(Boolean).join(' ');
-              opt.textContent = currLabel ? (c.country_name + ' (' + currLabel + ')') : c.country_name;
-              countrySelect.appendChild(opt);
-            });
-            if (countryRulesMap[currentVal.toLowerCase()]) {
-              countrySelect.value = countryRulesMap[currentVal.toLowerCase()].country_name;
-            } else if (countryRulesMap['india']) {
-              countrySelect.value = 'India';
-            }
-            applyCountryRule(countrySelect.value);
-          }
-
-          if (data.turnstile && data.turnstile.enabled && data.turnstile.sitekey) {
-            turnstileConfig = data.turnstile;
-            renderTurnstileWidget(0);
-          }
-        })
-        .catch(function () {
-          rulesLoadingPromise = null;
-        });
-
-      return rulesLoadingPromise;
-    }
-
-    function resetModalToForm() {
-      form.reset();
-      if (dpdpCheckbox) dpdpCheckbox.checked = false;
-      turnstileToken = '';
-      clearEmailVerificationState();
-      if (otpCooldownTimer) {
-        clearInterval(otpCooldownTimer);
-        otpCooldownTimer = null;
-      }
-      if (sendOtpBtn) {
-        sendOtpBtn.disabled = false;
-        sendOtpBtn.textContent = 'Send OTP';
-      }
-      if (otpInput) otpInput.value = '';
-      if (otpRow) otpRow.classList.add('is-hidden');
-      setOtpStatus('', '');
-      showFormAlert('');
-      form.classList.remove('is-hidden');
-      if (successBox) successBox.classList.add('is-hidden');
-      if (feeModeSelect) feeModeSelect.value = 'open';
-      applyFeeModeState();
-      applyRoleConfig('Architect');
-      if (turnstileWidgetId !== null && window.turnstile) {
-        try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
-      }
-    }
-
-    function openModal() {
-      modal.classList.remove('is-hidden');
-      document.body.style.overflow = 'hidden';
-      showFormAlert('');
-      loadRulesAndSecurity();
-    }
-
-    function closeModal() {
-      modal.classList.add('is-hidden');
-      document.body.style.overflow = '';
-    }
-
-    if (openBtn) openBtn.addEventListener('click', openModal);
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-    if (doneBtn) {
-      doneBtn.addEventListener('click', function () {
-        resetModalToForm();
-        closeModal();
-      });
-    }
-    if (resetBtn) resetBtn.addEventListener('click', resetModalToForm);
-
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) closeModal();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !modal.classList.contains('is-hidden')) {
-        closeModal();
-      }
-    });
-
-    if (countrySelect) {
-      countrySelect.addEventListener('change', function () {
-        applyCountryRule(countrySelect.value);
-      });
-    }
-
-    Array.prototype.forEach.call(roleTabs, function (tab) {
-      tab.addEventListener('click', function () {
-        applyRoleConfig(tab.getAttribute('data-role') || 'Architect');
-      });
-    });
-
-    if (feeModeSelect) {
-      feeModeSelect.addEventListener('change', applyFeeModeState);
-      applyFeeModeState();
-    }
-
-    if (emailInput) {
-      emailInput.addEventListener('input', function () {
-        var current = emailInput.value.trim().toLowerCase();
-        if (verifiedEmail && current !== verifiedEmail) {
-          clearEmailVerificationState();
-          if (sendOtpBtn && !otpCooldownTimer) sendOtpBtn.textContent = 'Send OTP';
-          setOtpStatus('Email changed — please verify the new email via OTP.', '');
-        }
-      });
-    }
-
-    if (sendOtpBtn) {
-      sendOtpBtn.addEventListener('click', function () {
-        showFormAlert('');
-        var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
-        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-          setOtpStatus('Enter a valid Contact Email first.', 'error');
-          if (emailInput) emailInput.focus();
-          return;
-        }
-
-        clearEmailVerificationState();
-        sendOtpBtn.disabled = true;
-        sendOtpBtn.textContent = 'Sending...';
-        setOtpStatus('Sending 6-digit verification code...', '');
-
-        fetch('/api/public/send-studio-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: emailVal })
-        })
-          .then(function (res) {
-            return res.json().then(function (payload) {
-              return { ok: res.ok, payload: payload };
-            });
-          })
-          .then(function (result) {
-            if (!result.ok || !result.payload || !result.payload.ok) {
-              throw new Error((result.payload && result.payload.error) || 'Failed to send OTP.');
-            }
-            if (otpRow) otpRow.classList.remove('is-hidden');
-            if (otpInput) {
-              otpInput.value = result.payload.devOtp ? result.payload.devOtp : '';
-              otpInput.focus();
-            }
-            var infoMsg = 'OTP sent to ' + (result.payload.maskedEmail || emailVal) + '. Valid for 10 minutes.';
-            if (result.payload.devOtp) {
-              infoMsg += ' (Local OTP: ' + result.payload.devOtp + ')';
-            }
-            setOtpStatus(infoMsg, '');
-            startOtpCooldown(60);
-          })
-          .catch(function (err) {
-            sendOtpBtn.disabled = false;
-            sendOtpBtn.textContent = 'Send OTP';
-            setOtpStatus(err && err.message ? err.message : 'Unable to send OTP.', 'error');
-          });
-      });
-    }
-
-    if (verifyOtpBtn) {
-      verifyOtpBtn.addEventListener('click', function () {
-        showFormAlert('');
-        var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
-        var otpVal = (otpInput ? otpInput.value : '').trim();
-        if (!/^\d{6}$/.test(otpVal)) {
-          setOtpStatus('Enter the 6-digit OTP code from your email.', 'error');
-          if (otpInput) otpInput.focus();
-          return;
-        }
-
-        verifyOtpBtn.disabled = true;
-        verifyOtpBtn.textContent = 'Verifying...';
-
-        fetch('/api/public/verify-studio-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: emailVal, otp: otpVal })
-        })
-          .then(function (res) {
-            return res.json().then(function (payload) {
-              return { ok: res.ok, payload: payload };
-            });
-          })
-          .then(function (result) {
-            if (!result.ok || !result.payload || !result.payload.emailVerificationToken) {
-              throw new Error((result.payload && result.payload.error) || 'OTP verification failed.');
-            }
-            verifiedEmail = result.payload.email || emailVal;
-            emailVerificationToken = result.payload.emailVerificationToken;
-            if (otpCooldownTimer) {
-              clearInterval(otpCooldownTimer);
-              otpCooldownTimer = null;
-            }
-            if (sendOtpBtn) {
-              sendOtpBtn.disabled = true;
-              sendOtpBtn.textContent = 'Verified';
-            }
-            if (otpRow) otpRow.classList.add('is-hidden');
-            if (emailVerifiedBadge) emailVerifiedBadge.classList.remove('is-hidden');
-            setOtpStatus('Email verified! Complete the remaining details and submit.', 'success');
-          })
-          .catch(function (err) {
-            setOtpStatus(err && err.message ? err.message : 'Invalid OTP code.', 'error');
-          })
-          .finally(function () {
-            verifyOtpBtn.disabled = false;
-            verifyOtpBtn.textContent = 'Verify OTP';
-          });
-      });
-    }
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      showFormAlert('');
-
-      var roleVal = getActiveRole();
-      var nameVal = ((document.getElementById('studioNameInput') || {}).value || '').trim();
-      var ownerVal = ((document.getElementById('studioOwnerInput') || {}).value || '').trim();
-      var specialtyVal = (specialtySelect && !specialtyWrap.classList.contains('is-hidden'))
-        ? specialtySelect.value
-        : '';
-      var feeModeVal = (feeModeSelect && feeModeSelect.value === 'ask') ? 'ask' : 'open';
-      var rawFeeVal = feeModeVal === 'ask' ? '' : ((feeInput || {}).value || '').trim();
-      var licenseVal = (licenseInput ? licenseInput.value : '').trim();
-      var countryVal = (countrySelect ? countrySelect.value : 'India').trim();
-      var stateVal = ((document.getElementById('studioStateInput') || {}).value || '').trim();
-      var cityVal = ((document.getElementById('studioCityInput') || {}).value || '').trim();
-      var websiteVal = ((document.getElementById('studioWebsiteInput') || {}).value || '').trim();
-      var emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
-
-      if (!nameVal || !countryVal || !cityVal) {
-        showFormAlert((nameLabel ? nameLabel.textContent : 'Studio / Firm Name') + ', Country, and City are required.');
-        return;
-      }
-      if (websiteVal && !/^https?:\/\//i.test(websiteVal)) {
-        showFormAlert('Official Website URL must start with https:// or http://.');
-        return;
-      }
-      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        showFormAlert('Please enter a valid Contact Email address.');
-        return;
-      }
-      if (!emailVerificationToken || verifiedEmail !== emailVal) {
-        showFormAlert('Please click Send OTP and verify your Contact Email before submitting.');
-        return;
-      }
-      if (turnstileConfig.enabled && !turnstileToken) {
-        showFormAlert('Please complete the human verification check.');
-        return;
-      }
-      if (!dpdpCheckbox || !dpdpCheckbox.checked) {
-        showFormAlert('Please check the DPDP Act 2023 consent box before submitting.');
-        return;
-      }
-
-      var selectedServices = Array.prototype.slice.call(
-        form.querySelectorAll('input[name="services"]:checked')
-      ).map(function (cb) { return cb.value; });
-
-      var feeDisplayVal = feeModeVal === 'ask'
-        ? 'Ask for Price'
-        : (rawFeeVal ? formatStudioFeeDisplay(rawFeeVal, countryVal) : 'Ask for Price');
-
-      var originalText = submitBtn ? submitBtn.textContent : 'Submit Studio for Review';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting...';
-      }
-
-      fetch('/api/public/submit-studio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role: roleVal,
-          name: nameVal,
-          owner_name: ownerVal,
-          specialty: specialtyVal,
-          email: emailVal,
-          emailVerificationToken: emailVerificationToken,
-          website: websiteVal,
-          fee_mode: feeModeVal,
-          fee_display: feeDisplayVal,
-          license_number: licenseVal,
-          country: countryVal,
-          state: stateVal,
-          city: cityVal,
-          services: selectedServices,
-          dpdpConsent: true,
-          turnstileToken: turnstileToken
-        })
-      })
-        .then(function (res) {
-          return res.json().then(function (payload) {
-            return { ok: res.ok, payload: payload };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || !result.payload || !result.payload.ok) {
-            throw new Error((result.payload && result.payload.error) || 'Submission failed. Please check your details.');
-          }
-          if (successRef) successRef.textContent = result.payload.referenceId || 'SUB-PENDING';
-          if (successVersion) successVersion.textContent = result.payload.dpdpConsentVersion || '2026-v1';
-          form.classList.add('is-hidden');
-          if (successBox) successBox.classList.remove('is-hidden');
-          if (turnstileWidgetId !== null && window.turnstile) {
-            try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
-          }
-          turnstileToken = '';
-        })
-        .catch(function (err) {
-          showFormAlert(err && err.message ? err.message : 'Unable to submit right now. Please try again.');
-          if (turnstileWidgetId !== null && window.turnstile) {
-            try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
-          }
-          turnstileToken = '';
-        })
-        .finally(function () {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalText;
-          }
-        });
-    });
-
-    if (window.location.hash === '#submit-studio') {
-      openModal();
-    }
-  }
-
   if (typeof window.renderFrontendShell === 'function') {
     window.renderFrontendShell('explore');
   }
@@ -1823,7 +1177,6 @@
   initInteractiveGlobe();
   initHeroGeolocation();
   loadGlobeCountriesFromBackend();
-  initSubmitStudioModal();
   initMap();
   updateDirectory();
   renderLandingNews();

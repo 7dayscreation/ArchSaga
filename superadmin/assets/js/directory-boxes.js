@@ -153,6 +153,7 @@
       ? ('Agreed (' + (item.dpdp_consent_version || '2026-v1') + ')')
       : '—');
     card.setAttribute('data-dpdp-at', item.dpdp_consent_at || '');
+    card.setAttribute('data-logo-key', item.logo_r2_key || '');
 
     var iconCls = item.role === 'Supplier'
       ? 'fa-boxes-stacked'
@@ -160,10 +161,15 @@
         ? 'fa-couch'
         : 'fa-compass-drafting';
 
+    var logoKey = item.logo_r2_key || '';
+    var brandIconHtml = logoKey
+      ? '<div class="catalog-box-icon has-logo"><img src="/api/media/' + encodeURIComponent(logoKey) + '" alt="' + esc(item.name || 'Logo') + '"></div>'
+      : '<div class="catalog-box-icon"><i class="fas ' + iconCls + '"></i></div>';
+
     card.innerHTML =
       '<div class="catalog-box-top">' +
         '<div class="catalog-box-brand">' +
-          '<div class="catalog-box-icon"><i class="fas ' + iconCls + '"></i></div>' +
+          brandIconHtml +
           '<div>' +
             '<h3 class="catalog-box-title">' + esc(item.name) + '</h3>' +
             '<p class="catalog-box-sub"><i class="fas fa-location-dot"></i> ' + esc((item.city || '') + (item.country ? ', ' + item.country : '')) + '</p>' +
@@ -206,8 +212,78 @@
   var editState = document.getElementById('editEntityState');
   var editCity = document.getElementById('editEntityCity');
   var editStatus = document.getElementById('editEntityStatus');
+  var editLogoFile = document.getElementById('editEntityLogoFile');
+  var editLogoPreview = document.getElementById('editEntityLogoPreview');
+  var editLogoStatus = document.getElementById('editEntityLogoStatus');
+  var clearEditLogoBtn = document.getElementById('clearEditLogoBtn');
+  var pendingEditLogoKey = '';
   var closeEditBtn = document.getElementById('closeEditEntityModal');
   var cancelEditBtn = document.getElementById('cancelEditEntityBtn');
+
+  function uploadAdminLogoFile(file) {
+    if (!file) return Promise.reject(new Error('No file selected.'));
+    var allowed = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+    var ext = allowed[String(file.type || '').toLowerCase()];
+    if (!ext) {
+      return Promise.reject(new Error('Only PNG, JPG, or WEBP logos are allowed.'));
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      return Promise.reject(new Error('Logo size must be 2 MB or smaller.'));
+    }
+    var rand = Math.random().toString(36).slice(2, 8);
+    var key = 'providers/logos/admin-' + Date.now() + '-' + rand + '.' + ext;
+    return apiRequest('/api/media?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'content-type': file.type },
+      body: file
+    }).then(function (res) {
+      return res.key || key;
+    });
+  }
+
+  function renderLogoPreviewEl(previewEl, statusEl, keyOrUrl, statusText) {
+    if (previewEl) {
+      if (keyOrUrl) {
+        var src = keyOrUrl.indexOf('blob:') === 0 || keyOrUrl.indexOf('/api/media/') === 0
+          ? keyOrUrl
+          : ('/api/media/' + encodeURIComponent(keyOrUrl));
+        previewEl.innerHTML = '<img src="' + esc(src) + '" alt="Logo preview">';
+      } else {
+        previewEl.innerHTML = '<i class="fas fa-image"></i>';
+      }
+    }
+    if (statusEl && statusText !== undefined) {
+      statusEl.textContent = statusText;
+    }
+  }
+
+  if (editLogoFile) {
+    editLogoFile.addEventListener('change', function () {
+      var file = editLogoFile.files && editLogoFile.files[0];
+      if (!file) return;
+      var localUrl = URL.createObjectURL(file);
+      renderLogoPreviewEl(editLogoPreview, editLogoStatus, localUrl, 'Uploading logo to R2...');
+      uploadAdminLogoFile(file)
+        .then(function (key) {
+          pendingEditLogoKey = key;
+          renderLogoPreviewEl(editLogoPreview, editLogoStatus, key, 'Logo uploaded. Save Changes to apply.');
+          showToast('Logo uploaded to R2.');
+        })
+        .catch(function (err) {
+          renderLogoPreviewEl(editLogoPreview, editLogoStatus, pendingEditLogoKey, err.message || 'Upload failed.');
+          editLogoFile.value = '';
+          showToast(err.message || 'Logo upload failed.', true);
+        });
+    });
+  }
+
+  if (clearEditLogoBtn) {
+    clearEditLogoBtn.addEventListener('click', function () {
+      pendingEditLogoKey = '';
+      if (editLogoFile) editLogoFile.value = '';
+      renderLogoPreviewEl(editLogoPreview, editLogoStatus, '', 'Logo removed. Save Changes to apply.');
+    });
+  }
 
   var inspectModal = document.getElementById('inspectEntityModal');
   var inspectTitle = document.getElementById('inspectEntityTitle');
@@ -255,6 +331,14 @@
     if (editState) editState.value = card.getAttribute('data-state') || '';
     if (editCity) editCity.value = card.getAttribute('data-city') || '';
     if (editStatus) editStatus.value = card.getAttribute('data-status') || 'Approved';
+    pendingEditLogoKey = card.getAttribute('data-logo-key') || '';
+    if (editLogoFile) editLogoFile.value = '';
+    renderLogoPreviewEl(
+      editLogoPreview,
+      editLogoStatus,
+      pendingEditLogoKey,
+      pendingEditLogoKey ? 'Current logo attached.' : 'PNG, JPG or WEBP up to 2 MB.'
+    );
     updateEditLicenseLabel(specVal || card.getAttribute('data-role') || 'Architect');
     editModal.classList.add('open');
   }
@@ -310,12 +394,16 @@
     var source = card.getAttribute('data-source') || 'admin';
     var dpdpConsent = card.getAttribute('data-dpdp-consent') || '—';
     var dpdpAt = card.getAttribute('data-dpdp-at') || '';
+    var logoKey = card.getAttribute('data-logo-key') || '';
     var emailTrust = getEmailTrustLabel(email, website);
 
     if (inspectTitle) inspectTitle.textContent = name;
     if (inspectSub) inspectSub.textContent = (owner ? owner + ' · ' : '') + [city, state, country].filter(Boolean).join(', ');
     if (inspectBody) {
       inspectBody.innerHTML =
+        (logoKey
+          ? '<div class="inspect-detail-item"><span>Studio / Brand Logo</span><div class="inspect-logo-thumb"><img src="/api/media/' + encodeURIComponent(logoKey) + '" alt="' + esc(name) + '"></div></div>'
+          : '<div class="inspect-detail-item"><span>Studio / Brand Logo</span><strong>— None uploaded —</strong></div>') +
         '<div class="inspect-detail-item"><span>Contact / Principal</span><strong>' + esc(owner || '—') + '</strong></div>' +
         '<div class="inspect-detail-item"><span>Category / Specialty</span><strong>' + esc(specialty || '—') + '</strong></div>' +
         '<div class="inspect-detail-item"><span>Pricing / Rate</span><strong>' + esc(fee || '—') + '</strong></div>' +
@@ -389,7 +477,8 @@
         country: country,
         state: state,
         city: city,
-        status: status
+        status: status,
+        logo_r2_key: pendingEditLogoKey
       };
 
       apiRequest('/api/providers', {
@@ -739,6 +828,40 @@
     var addCategorySelectEl = body.querySelector('.js-category-select');
     var addSpecialtyRowEl = body.querySelector('.js-specialty-row');
     var addSpecialtySelectEl = body.querySelector('.js-specialty-select');
+    var addLogoFileEl = body.querySelector('.js-add-logo-file');
+    var addLogoPreviewEl = body.querySelector('.js-add-logo-preview');
+    var addLogoClearEl = body.querySelector('.js-add-logo-clear');
+    var addLogoStatusEl = body.querySelector('.js-add-logo-status');
+    var uploadedAddLogoKey = '';
+
+    if (addLogoFileEl) {
+      addLogoFileEl.addEventListener('change', function () {
+        var file = addLogoFileEl.files && addLogoFileEl.files[0];
+        if (!file) return;
+        var localUrl = URL.createObjectURL(file);
+        renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, localUrl, 'Uploading logo to R2...');
+        uploadAdminLogoFile(file)
+          .then(function (key) {
+            uploadedAddLogoKey = key;
+            renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, key, 'Logo uploaded and ready.');
+            showToast('Logo uploaded to R2.');
+          })
+          .catch(function (err) {
+            uploadedAddLogoKey = '';
+            addLogoFileEl.value = '';
+            renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, '', err.message || 'Upload failed.');
+            showToast(err.message || 'Logo upload failed.', true);
+          });
+      });
+    }
+
+    if (addLogoClearEl) {
+      addLogoClearEl.addEventListener('click', function () {
+        uploadedAddLogoKey = '';
+        if (addLogoFileEl) addLogoFileEl.value = '';
+        renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, '', 'Shown in homepage spotlight instead of stock photos.');
+      });
+    }
 
     function syncAddFormByCategory(catVal) {
       if (!addCategorySelectEl) return;
@@ -867,11 +990,15 @@
           state: state,
           city: city,
           status: status,
-          services: services
+          services: services,
+          logo_r2_key: uploadedAddLogoKey
         })
       })
         .then(function () {
           allTextInputs.forEach(function (inp) { inp.value = ''; inp.disabled = false; });
+          uploadedAddLogoKey = '';
+          if (addLogoFileEl) addLogoFileEl.value = '';
+          renderLogoPreviewEl(addLogoPreviewEl, addLogoStatusEl, '', 'Shown in homepage spotlight instead of stock photos.');
           if (feeModeSelectEl) feeModeSelectEl.value = 'open';
           if (feeGridEl) feeGridEl.classList.remove('is-ask-only');
           if (!fixedRole && addCategorySelectEl) {

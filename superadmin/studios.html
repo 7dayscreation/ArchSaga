@@ -299,6 +299,17 @@
                   </div>
                 </div>
                 <div class="form-row">
+                  <label class="form-label">Studio / Brand Logo (Optional · PNG/JPG/WEBP, max 2 MB)</label>
+                  <div class="admin-logo-upload-row">
+                    <div class="admin-logo-preview js-add-logo-preview"><i class="fas fa-image"></i></div>
+                    <div class="admin-logo-controls">
+                      <input type="file" class="admin-logo-file-input js-add-logo-file" accept="image/png,image/jpeg,image/webp">
+                      <button type="button" class="btn-test btn-toolbar js-add-logo-clear">Clear</button>
+                      <span class="admin-logo-status js-add-logo-status">Shown in homepage spotlight instead of stock photos.</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
                   <label class="form-label js-services-label">Services Offered</label>
                   <div class="checkbox-group js-services-group">
                     <label class="checkbox-item"><input type="checkbox" checked> Architectural Design</label>
@@ -625,6 +636,17 @@
             <div class="form-row">
               <label class="form-label" for="editEntityCity">City</label>
               <input type="text" class="form-input" id="editEntityCity" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="editEntityLogoFile">Studio / Brand Logo (Optional)</label>
+            <div class="admin-logo-upload-row">
+              <div class="admin-logo-preview" id="editEntityLogoPreview"><i class="fas fa-image"></i></div>
+              <div class="admin-logo-controls">
+                <input type="file" class="admin-logo-file-input" id="editEntityLogoFile" accept="image/png,image/jpeg,image/webp">
+                <button type="button" class="btn-test btn-toolbar" id="clearEditLogoBtn">Remove</button>
+                <span class="admin-logo-status" id="editEntityLogoStatus">PNG, JPG or WEBP up to 2 MB.</span>
+              </div>
             </div>
           </div>
           <div class="form-row">

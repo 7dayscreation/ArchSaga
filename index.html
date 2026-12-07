@@ -16,7 +16,6 @@
   <!-- ArchSaga Core & Page CSS -->
   <link rel="stylesheet" href="assets/css/design-system.css" />
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body class="coming-soon-page">
 
@@ -53,9 +52,9 @@
           </p>
 
           <div class="hero-cta-row">
-            <button type="button" class="hero-cta-btn hero-cta-primary" id="openSubmitStudioBtn">
+            <a href="submit-studio.html" class="hero-cta-btn hero-cta-primary" id="openSubmitStudioBtn">
               <span>Submit Your Studio</span>
-            </button>
+            </a>
             <button type="button" class="hero-cta-btn hero-cta-secondary" id="cycleSpotlightBtn">
               <span>Preview Studios &#8635;</span>
             </button>
@@ -95,157 +94,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- ======================================================================
-       SUBMIT YOUR STUDIO MODAL (DPDP ACT 2023 + TURNSTILE + R2)
-       ====================================================================== -->
-  <div class="studio-modal-backdrop is-hidden" id="submitStudioModal" role="dialog" aria-modal="true" aria-labelledby="submitStudioTitle">
-    <div class="studio-modal-card">
-      <div class="studio-modal-header">
-        <div>
-          <span class="studio-modal-eyebrow">Early Access Onboarding</span>
-          <h2 class="studio-modal-title" id="submitStudioTitle">Submit Your Studio</h2>
-          <p class="studio-modal-sub">Register your practice ahead of our global directory launch. Verified before publishing.</p>
-        </div>
-        <button type="button" class="studio-modal-close" id="closeSubmitStudioBtn" aria-label="Close modal">&times;</button>
-      </div>
-
-      <form id="submitStudioForm" class="studio-modal-form" novalidate>
-        <div class="studio-role-switch" role="tablist" aria-label="Practice Category">
-          <button type="button" class="studio-role-tab is-active" data-role="Architect" role="tab" aria-selected="true">Architect</button>
-          <button type="button" class="studio-role-tab" data-role="Interior" role="tab" aria-selected="false">Interior Designer</button>
-          <button type="button" class="studio-role-tab" data-role="Supplier" role="tab" aria-selected="false">Supplier</button>
-        </div>
-        <input type="hidden" id="studioRoleInput" name="role" value="Architect" />
-
-        <div class="studio-form-grid studio-form-grid-2">
-          <div class="studio-field">
-            <label for="studioNameInput"><span id="studioNameLabel">Studio / Firm Name</span> <span class="req-star">*</span></label>
-            <input type="text" id="studioNameInput" name="name" placeholder="e.g. Atelier Horizon Architects" required maxlength="120" />
-          </div>
-          <div class="studio-field">
-            <label for="studioOwnerInput" id="studioOwnerLabel">Principal Architect / Contact Name</label>
-            <input type="text" id="studioOwnerInput" name="owner_name" placeholder="e.g. Ar. Vikramaditya Rao" maxlength="100" />
-          </div>
-        </div>
-
-        <div class="studio-form-grid studio-form-grid-2" id="studioMetaGrid">
-          <div class="studio-field is-hidden" id="studioSpecialtyWrap">
-            <label for="studioSpecialtySelect" id="studioSpecialtyLabel">Specialty</label>
-            <select id="studioSpecialtySelect" name="specialty"></select>
-          </div>
-          <div class="studio-field">
-            <label for="studioFeeModeSelect">
-              Pricing <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
-            </label>
-            <div class="studio-fee-row">
-              <select id="studioFeeModeSelect" name="fee_mode">
-                <option value="open" selected>Open Rate (/ sq.ft)</option>
-                <option value="ask">Ask for Price</option>
-              </select>
-              <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
-            </div>
-            <p class="studio-help-text is-hidden" id="studioAskPriceNote">Public listing will display <strong>Ask for Price</strong>.</p>
-          </div>
-          <div class="studio-field">
-            <label for="studioLicenseInput">
-              <span id="studioLicenseLabel">Statutory License No. (COA / AIA / RIBA)</span>
-              <span class="studio-req-badge is-optional" id="studioLicenseReqBadge">Optional</span>
-            </label>
-            <input type="text" id="studioLicenseInput" name="license_number" placeholder="COA/2020/XXXXX" maxlength="140" />
-            <p class="studio-help-text" id="studioLicenseHint">Optional &mdash; helps verify statutory credentials faster.</p>
-          </div>
-        </div>
-
-        <div class="studio-form-grid studio-form-grid-3">
-          <div class="studio-field">
-            <label for="studioCountrySelect">Country <span class="req-star">*</span></label>
-            <select id="studioCountrySelect" name="country" required>
-              <option value="India" selected>India (INR &#8377;)</option>
-            </select>
-          </div>
-          <div class="studio-field">
-            <label for="studioStateInput">State / Region</label>
-            <input type="text" id="studioStateInput" name="state" placeholder="Gujarat" maxlength="80" />
-          </div>
-          <div class="studio-field">
-            <label for="studioCityInput">City <span class="req-star">*</span></label>
-            <input type="text" id="studioCityInput" name="city" placeholder="Ahmedabad" required maxlength="80" />
-          </div>
-        </div>
-
-        <div class="studio-form-grid studio-form-grid-2">
-          <div class="studio-field">
-            <label for="studioWebsiteInput">Official Website</label>
-            <input type="url" id="studioWebsiteInput" name="website" placeholder="https://studiohorizon.in" maxlength="200" />
-          </div>
-          <div class="studio-field">
-            <label for="studioEmailInput">
-              <span>Contact Email <span class="req-star">*</span></span>
-              <span class="studio-verified-pill is-hidden" id="studioEmailVerifiedBadge">Verified &#10003;</span>
-            </label>
-            <div class="studio-email-row">
-              <input type="email" id="studioEmailInput" name="email" placeholder="contact@studiohorizon.in" required maxlength="140" />
-              <button type="button" class="studio-otp-btn" id="studioSendOtpBtn">Send OTP</button>
-            </div>
-            <div class="studio-otp-row is-hidden" id="studioOtpRow">
-              <input type="text" id="studioOtpInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" />
-              <button type="button" class="studio-otp-btn studio-otp-verify-btn" id="studioVerifyOtpBtn">Verify OTP</button>
-            </div>
-            <p class="studio-otp-status is-hidden" id="studioOtpStatus"></p>
-          </div>
-        </div>
-
-        <div class="studio-field">
-          <span class="studio-group-label" id="studioServicesLabel">Services Offered</span>
-          <div class="studio-service-pills" id="studioServicePills">
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Architectural Design" checked /><span>Architectural Design</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Architecture" checked /><span>Interior Architecture</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Urban Planning" /><span>Urban Planning</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Turnkey Execution" /><span>Turnkey Execution</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="Landscape Design" /><span>Landscape Design</span></label>
-            <label class="service-pill-option"><input type="checkbox" name="services" value="3D BIM Modeling" /><span>3D BIM Modeling</span></label>
-          </div>
-        </div>
-
-        <div class="studio-turnstile-section is-hidden" id="studioTurnstileSection">
-          <div id="studioTurnstileWrap"></div>
-        </div>
-
-        <div class="dpdp-consent-box">
-          <label class="dpdp-consent-label" for="dpdpConsentCheckbox">
-            <input type="checkbox" id="dpdpConsentCheckbox" name="dpdpConsent" required />
-            <span>
-              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details and statutory registration number for directory listing approval, and I agree to the
-              <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and
-              <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.
-            </span>
-          </label>
-        </div>
-
-        <div class="studio-form-alert is-hidden" id="studioFormAlert" role="alert"></div>
-
-        <div class="studio-modal-actions">
-          <button type="button" class="btn btn-secondary" id="cancelSubmitStudioBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="submitStudioBtn">Submit Studio for Review</button>
-        </div>
-      </form>
-
-      <div class="studio-submit-success is-hidden" id="submitStudioSuccess">
-        <div class="studio-success-badge" aria-hidden="true">&#10003;</div>
-        <h3>Studio Submitted for Verification</h3>
-        <p class="studio-success-ref">Reference ID: <strong id="studioSuccessRef">SUB-0</strong></p>
-        <p class="studio-success-note">
-          Thank you for submitting your practice. Your profile is marked <strong>Pending</strong> under DPDP Consent
-          <span id="studioSuccessVersion">2026-v1</span> and will appear on the global ArchSaga directory after our verification team completes review. A confirmation email has been dispatched if configured.
-        </p>
-        <div class="studio-modal-actions">
-          <button type="button" class="btn btn-secondary" id="resetSubmitStudioBtn">Submit Another</button>
-          <button type="button" class="btn btn-primary" id="doneSubmitStudioBtn">Done</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- ======================================================================
        SCRIPTS (VENDOR + CORE + PAGE CONTROLLER)

@@ -2770,3 +2770,94 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Studio / Brand Logo Upload & Preview (Superadmin) */
+.catalog-box-icon.has-logo {
+  background: #ffffff;
+  border: 1px solid var(--dash-border);
+  padding: 4px;
+  overflow: hidden;
+}
+
+.catalog-box-icon.has-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.admin-logo-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--dash-border);
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.admin-logo-preview {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--dash-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  color: var(--dash-text-tertiary);
+  font-size: 16px;
+}
+
+.admin-logo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+  display: block;
+}
+
+.admin-logo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-logo-file-input {
+  font-family: var(--dash-font);
+  font-size: 12.5px;
+  color: var(--dash-text-secondary);
+  max-width: 100%;
+}
+
+.admin-logo-status {
+  width: 100%;
+  font-size: 11.5px;
+  color: var(--dash-text-tertiary);
+}
+
+.inspect-logo-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.inspect-logo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+  display: block;
+}

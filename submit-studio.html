@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Your Studio — ArchSaga Architects Directory</title>
+  <meta name="description" content="Register your architecture practice, interior design studio, or material supply firm on ArchSaga Architects Directory." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body class="legal-page submit-page">
+
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a href="index.html" class="legal-brand-link" aria-label="ArchSaga Home">
+        <img src="assets/images/archsaga.svg" alt="ArchSaga" class="legal-logo" />
+      </a>
+      <div class="legal-header-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">&larr; Back to Globe</a>
+        <a href="privacy-policy.html" class="btn btn-secondary btn-sm">Privacy Policy</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="submit-page-main">
+    <div class="submit-page-card" id="submitStudioCard">
+      <div class="submit-page-head">
+        <span class="studio-modal-eyebrow">Early Access Onboarding</span>
+        <h1 class="submit-page-title">Submit Your Studio</h1>
+        <p class="studio-modal-sub">
+          Register your practice for ArchSaga Architects Directory. Submissions remain <strong>Pending</strong> until our verification team approves your profile.
+        </p>
+      </div>
+
+      <form id="submitStudioForm" class="studio-modal-form" novalidate>
+        <div class="studio-role-switch" role="tablist" aria-label="Practice Category">
+          <button type="button" class="studio-role-tab is-active" data-role="Architect" role="tab" aria-selected="true">Architect</button>
+          <button type="button" class="studio-role-tab" data-role="Interior" role="tab" aria-selected="false">Interior Designer</button>
+          <button type="button" class="studio-role-tab" data-role="Supplier" role="tab" aria-selected="false">Supplier</button>
+        </div>
+        <input type="hidden" id="studioRoleInput" name="role" value="Architect" />
+
+        <!-- Studio Logo Upload -->
+        <div class="studio-logo-upload-card">
+          <div class="studio-logo-preview-box" id="studioLogoPreviewBox">
+            <img id="studioLogoPreviewImg" class="is-hidden" alt="Studio Logo Preview" />
+            <span class="studio-logo-placeholder" id="studioLogoPlaceholder">LOGO</span>
+          </div>
+          <div class="studio-logo-upload-info">
+            <label for="studioLogoFile" class="studio-logo-upload-title">Studio / Brand Logo <span class="studio-field-hint">(Optional &bull; PNG, JPG, WEBP max 2 MB)</span></label>
+            <p class="studio-help-text">Displayed on your directory profile card beside the global globe.</p>
+            <div class="studio-logo-upload-actions">
+              <input type="file" id="studioLogoFile" accept="image/png,image/jpeg,image/webp" class="studio-file-input" />
+              <button type="button" class="studio-otp-btn" id="studioLogoBrowseBtn">Upload Logo</button>
+              <button type="button" class="btn btn-secondary btn-sm is-hidden" id="studioLogoClearBtn">Remove</button>
+            </div>
+            <p class="studio-upload-status" id="studioLogoStatus">Recommended square PNG or JPG logo</p>
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioNameInput"><span id="studioNameLabel">Studio / Firm Name</span> <span class="req-star">*</span></label>
+            <input type="text" id="studioNameInput" name="name" placeholder="e.g. Atelier Horizon Architects" required maxlength="120" />
+          </div>
+          <div class="studio-field">
+            <label for="studioOwnerInput" id="studioOwnerLabel">Principal Architect / Contact Name</label>
+            <input type="text" id="studioOwnerInput" name="owner_name" placeholder="e.g. Ar. Vikramaditya Rao" maxlength="100" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2" id="studioMetaGrid">
+          <div class="studio-field is-hidden" id="studioSpecialtyWrap">
+            <label for="studioSpecialtySelect" id="studioSpecialtyLabel">Specialty</label>
+            <select id="studioSpecialtySelect" name="specialty"></select>
+          </div>
+          <div class="studio-field">
+            <label for="studioFeeModeSelect">
+              Pricing <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
+            </label>
+            <div class="studio-fee-row">
+              <select id="studioFeeModeSelect" name="fee_mode">
+                <option value="open" selected>Open Rate (/ sq.ft)</option>
+                <option value="ask">Ask for Price</option>
+              </select>
+              <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
+            </div>
+            <p class="studio-help-text is-hidden" id="studioAskPriceNote">Public listing will display <strong>Ask for Price</strong>.</p>
+          </div>
+          <div class="studio-field">
+            <label for="studioLicenseInput">
+              <span id="studioLicenseLabel">Statutory License No. (COA / AIA / RIBA)</span>
+              <span class="studio-req-badge is-optional" id="studioLicenseReqBadge">Optional</span>
+            </label>
+            <input type="text" id="studioLicenseInput" name="license_number" placeholder="COA/2020/XXXXX" maxlength="140" />
+            <p class="studio-help-text" id="studioLicenseHint">Optional &mdash; helps verify statutory credentials faster.</p>
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-3">
+          <div class="studio-field">
+            <label for="studioCountrySelect">Country <span class="req-star">*</span></label>
+            <select id="studioCountrySelect" name="country" required>
+              <option value="India" selected>India (INR &#8377;)</option>
+            </select>
+          </div>
+          <div class="studio-field">
+            <label for="studioStateInput">State / Region</label>
+            <input type="text" id="studioStateInput" name="state" placeholder="Gujarat" maxlength="80" />
+          </div>
+          <div class="studio-field">
+            <label for="studioCityInput">City <span class="req-star">*</span></label>
+            <input type="text" id="studioCityInput" name="city" placeholder="Ahmedabad" required maxlength="80" />
+          </div>
+        </div>
+
+        <div class="studio-form-grid studio-form-grid-2">
+          <div class="studio-field">
+            <label for="studioWebsiteInput">Official Website</label>
+            <input type="url" id="studioWebsiteInput" name="website" placeholder="https://studiohorizon.in" maxlength="200" />
+          </div>
+          <div class="studio-field">
+            <label for="studioEmailInput">
+              <span>Contact Email <span class="req-star">*</span></span>
+              <span class="studio-verified-pill is-hidden" id="studioEmailVerifiedBadge">Verified &#10003;</span>
+            </label>
+            <div class="studio-email-row">
+              <input type="email" id="studioEmailInput" name="email" placeholder="contact@studiohorizon.in" required maxlength="140" />
+              <button type="button" class="studio-otp-btn" id="studioSendOtpBtn">Send OTP</button>
+            </div>
+            <div class="studio-otp-row is-hidden" id="studioOtpRow">
+              <input type="text" id="studioOtpInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" />
+              <button type="button" class="studio-otp-btn studio-otp-verify-btn" id="studioVerifyOtpBtn">Verify OTP</button>
+            </div>
+            <p class="studio-otp-status is-hidden" id="studioOtpStatus"></p>
+          </div>
+        </div>
+
+        <div class="studio-field">
+          <span class="studio-group-label" id="studioServicesLabel">Services Offered</span>
+          <div class="studio-service-pills" id="studioServicePills">
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Architectural Design" checked /><span>Architectural Design</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Architecture" checked /><span>Interior Architecture</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Urban Planning" /><span>Urban Planning</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Turnkey Execution" /><span>Turnkey Execution</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="Landscape Design" /><span>Landscape Design</span></label>
+            <label class="service-pill-option"><input type="checkbox" name="services" value="3D BIM Modeling" /><span>3D BIM Modeling</span></label>
+          </div>
+        </div>
+
+        <div class="studio-turnstile-section is-hidden" id="studioTurnstileSection">
+          <div id="studioTurnstileWrap"></div>
+        </div>
+
+        <div class="dpdp-consent-box">
+          <label class="dpdp-consent-label" for="dpdpConsentCheckbox">
+            <input type="checkbox" id="dpdpConsentCheckbox" name="dpdpConsent" required />
+            <span>
+              I give my explicit consent under India&rsquo;s <strong>DPDP Act, 2023</strong> for ArchSaga to store and verify my studio details, optional logo, and statutory registration number for directory listing approval, and I agree to the
+              <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and
+              <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.
+            </span>
+          </label>
+        </div>
+
+        <div class="studio-form-alert is-hidden" id="studioFormAlert" role="alert"></div>
+
+        <div class="studio-modal-actions">
+          <a href="index.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary" id="submitStudioBtn">Submit Studio for Review</button>
+        </div>
+      </form>
+
+      <div class="studio-submit-success is-hidden" id="submitStudioSuccess">
+        <div class="studio-success-badge" aria-hidden="true">&#10003;</div>
+        <h3>Studio Submitted for Verification</h3>
+        <p class="studio-success-ref">Reference ID: <strong id="studioSuccessRef">SUB-0</strong></p>
+        <p class="studio-success-note">
+          Thank you for submitting your practice. Your profile is marked <strong>Pending</strong> under DPDP Consent
+          <span id="studioSuccessVersion">2026-v1</span> and will appear on ArchSaga Architects Directory once verified. A welcome confirmation email has been sent to your verified email.
+        </p>
+        <div class="studio-modal-actions">
+          <button type="button" class="btn btn-secondary" id="resetSubmitStudioBtn">Submit Another</button>
+          <a href="index.html" class="btn btn-primary">Back to Homepage</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="coming-soon-footer">
+    <div class="coming-soon-footer-inner">
+      <p class="footer-tagline">&copy; 2026 ArchSaga Architects Directory, Managed by 7 Days Creation.</p>
+      <div class="footer-meta-links">
+        <a href="terms-and-conditions.html" class="footer-legal-link">Terms and Conditions</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="privacy-policy.html" class="footer-legal-link">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/submit-studio.js"></script>
+</body>
+</html>
