@@ -759,7 +759,7 @@ async function handlePublicGlobeCountries(request, env) {
       if (!entry.topStudio) {
         entry.topStudio = studioObj;
       }
-      if (studios.length < 20) {
+      if (studios.length < 50) {
         studios.push(studioObj);
       }
     }

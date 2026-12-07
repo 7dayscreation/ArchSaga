@@ -308,6 +308,17 @@
   }
 
   // 3. Spotlight Country Dock (Real D1 Database Entries & Client Logo Only — No Stock Photos)
+  function shuffleStudiosList(list) {
+    var arr = Array.isArray(list) ? list.slice() : [];
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
   function getStudioInitials(name) {
     var words = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (!words.length) return 'AS';
@@ -450,10 +461,16 @@
     }
 
     if (targetCountry && !(countryOrHub && typeof countryOrHub === 'object' && countryOrHub._fromCycle)) {
-      var foundIdx = slides.findIndex(function (s) {
-        return s.country.toLowerCase() === targetCountry.toLowerCase();
+      var matchIndices = [];
+      slides.forEach(function (s, idx) {
+        if (s.country.toLowerCase() === targetCountry.toLowerCase()) matchIndices.push(idx);
       });
-      if (foundIdx >= 0) spotlightCycleIndex = foundIdx;
+      if (matchIndices.length > 0) {
+        var candidates = matchIndices.length > 1
+          ? matchIndices.filter(function (idx) { return idx !== spotlightCycleIndex; })
+          : matchIndices;
+        spotlightCycleIndex = candidates[Math.floor(Math.random() * candidates.length)];
+      }
     }
 
     if (spotlightCycleIndex >= slides.length) spotlightCycleIndex = 0;
@@ -550,7 +567,7 @@
         }
 
         var rawCountries = Array.isArray(data.countries) ? data.countries : [];
-        globeStudios = Array.isArray(data.studios) ? data.studios : [];
+        globeStudios = shuffleStudiosList(data.studios);
         globeTotalArchitects = Number(data.totalArchitects || 0);
 
         globeHubs = rawCountries.map(function (item) {
@@ -570,11 +587,11 @@
         }).filter(Boolean);
 
         if (globeHubs.length > 0) {
-          var preferred = detectedGeoCountry
-            ? globeHubs.find(function (h) { return h.country.toLowerCase() === detectedGeoCountry.toLowerCase(); })
-            : null;
-          var initialHub = preferred || globeHubs[0];
-          activateGlobeCountry(initialHub.country);
+          var initialCountry = (globeStudios.length > 0 && globeStudios[0].country)
+            ? globeStudios[0].country
+            : (globeHubs[Math.floor(Math.random() * globeHubs.length)].country);
+          spotlightCycleIndex = -1;
+          activateGlobeCountry(initialCountry);
         } else {
           activeGlobeCountry = '';
           renderHeroSpotlight(null);
