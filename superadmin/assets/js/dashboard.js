@@ -86,7 +86,7 @@
   Chart.defaults.global.tooltips.displayColors = false;
 
   var rootStyles = getComputedStyle(document.documentElement);
-  var primaryColor = rootStyles.getPropertyValue('--dash-primary').trim() || '#E96E28';
+  var primaryColor = rootStyles.getPropertyValue('--dash-primary').trim() || '#4A5D4E';
   var secondaryColor = rootStyles.getPropertyValue('--dash-secondary').trim() || '#1a1a1a';
 
   // =============================================
@@ -152,8 +152,8 @@
 
     // Gradient fill for 2025 line
     var gradient2025 = ctx2.createLinearGradient(0, 0, 0, 200);
-    gradient2025.addColorStop(0, 'rgba(233, 110, 40, 0.16)');
-    gradient2025.addColorStop(1, 'rgba(233, 110, 40, 0)');
+    gradient2025.addColorStop(0, 'rgba(74, 93, 78, 0.16)');
+    gradient2025.addColorStop(1, 'rgba(74, 93, 78, 0)');
 
     new Chart(ctx2, {
       type: 'line',

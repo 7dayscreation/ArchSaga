@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Cities Hub — ArchSaga Architects Directory</title>
+  <meta name="description" content="Explore all Indian and global city directories on ArchSaga — Ahmedabad, Surat, Vadodara, Pune, Bengaluru, Hyderabad, Mumbai, Jaipur, and more." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+  <!-- <link rel="stylesheet" href="https://use.typekit.net/YOUR_ADOBE_KIT_ID.css" /> -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="assets/css/archsaga-01.css" />
+</head>
+<body>
+
+  <!-- Shared Header Component (components/header.html) -->
+  <div id="site-header-mount" data-component="components/header.html"></div>
+
+  <main id="top">
+    <section class="subpage-hero subpage-hero--compact" data-nav-theme="dark">
+      <div class="shell">
+        <div class="breadcrumb-row">
+          <a href="archsaga-01.html">Home</a>
+          <span>/</span>
+          <span>All Cities &amp; Directory Pages</span>
+        </div>
+        <h1>Explore Architects &amp; Studios by City</h1>
+        <p class="subpage-hero-lead">
+          Select any Indian metro, Tier-2 architectural hub, or global city to inspect all local Licensed Architects, Interior Designers, Furniture Stores, and Suppliers on one dedicated filter page.
+        </p>
+      </div>
+    </section>
+
+    <section class="section editorial-section" data-nav-theme="light" style="padding-top:64px;">
+      <div class="shell">
+        <div class="directory-filter-layout">
+          <!-- Left Sticky Side Panel -->
+          <aside class="directory-sidebar" aria-label="Cities hub filters and quick navigation">
+            <div>
+              <span class="eyebrow">Explore City Hubs</span>
+              <h2 style="font-size:26px;line-height:1.2;letter-spacing:-0.03em;margin-top:6px;">Filter Cities &amp; Regions</h2>
+            </div>
+
+            <search>
+              <form id="cityHubFilterForm" style="display:flex;flex-direction:column;gap:18px;">
+                <div class="field-group">
+                  <label for="cityHubSearch">Search City, State or Locality</label>
+                  <input id="cityHubSearch" name="search" type="search" placeholder="e.g. Surat, Bodakdev, Jaipur, UAE..." />
+                </div>
+
+                <div class="field-group">
+                  <label for="cityHubCountry">Country / Market</label>
+                  <select id="cityHubCountry" name="country">
+                    <option value="ALL">All Markets (India &amp; Global)</option>
+                    <option value="India">India Metro &amp; Tier-2</option>
+                    <option value="Global">International Hubs</option>
+                  </select>
+                </div>
+
+                <fieldset class="light-fieldset">
+                  <legend class="light-legend">Region / State Zone</legend>
+                  <div class="light-pill-group">
+                    <label class="light-radio-pill"><input type="radio" name="region" value="ALL" checked /><span>All</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="region" value="Gujarat" /><span>Gujarat</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="region" value="West &amp; Central" /><span>West &amp; Central</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="region" value="South &amp; East" /><span>South &amp; East</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="region" value="North &amp; Rajasthan" /><span>North &amp; Rajasthan</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="region" value="Global" /><span>Global</span></label>
+                  </div>
+                </fieldset>
+
+                <button type="button" id="cityHubResetBtn" class="split-button outline-btn" style="width:100%;justify-content:space-between;">
+                  <span>Reset Filters</span>
+                  <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+              </form>
+            </search>
+
+            <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:10px;">
+              <span class="eyebrow">Quick Links</span>
+              <a href="directory.html?city=ALL" class="split-button dark-btn" style="width:100%;justify-content:space-between;">
+                <span>Open Full Studio Filter</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <a href="registration.html" class="split-button outline-btn" style="width:100%;justify-content:space-between;">
+                <span>Register Your Practice</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+            </div>
+          </aside>
+
+          <!-- Right City Hubs Grid -->
+          <div>
+            <div class="directory-toolbar">
+              <div>
+                <span class="eyebrow">(01) City Directories</span>
+                <h2 id="cityHubCount" style="font-size:28px;line-height:1.2;letter-spacing:-0.03em;margin-top:4px;">Showing 18 City &amp; Global Hubs</h2>
+              </div>
+              <span style="font-size:13.5px;color:var(--muted);">Select a city to filter local Architects, IDs &amp; Suppliers</span>
+            </div>
+
+            <div class="city-directory-grid city-directory-grid--with-sidebar" id="cityHubGrid">
+              <a href="directory.html?city=Ahmedabad" class="city-hub-card" data-city-card data-country="India" data-region="Gujarat" data-search="ahmedabad gujarat bodakdev ambli sindhu bhavan thaltej sg highway">
+                <div>
+                  <span class="eyebrow">Gujarat</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Ahmedabad</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Bodakdev, Ambli, Sindhu Bhavan, Thaltej &amp; SG Highway</p>
+                </div>
+                <div class="case-link-footer"><span>Open Ahmedabad Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Surat" class="city-hub-card" data-city-card data-country="India" data-region="Gujarat" data-search="surat gujarat vesu piplod adajan city light dumas">
+                <div>
+                  <span class="eyebrow">Gujarat</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Surat</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Vesu, Piplod, Adajan &amp; City Light</p>
+                </div>
+                <div class="case-link-footer"><span>Open Surat Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Vadodara" class="city-hub-card" data-city-card data-country="India" data-region="Gujarat" data-search="vadodara gujarat alkapuri gotri akota furniture suppliers">
+                <div>
+                  <span class="eyebrow">Gujarat</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Vadodara</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Alkapuri, Gotri, Akota &amp; Furniture Suppliers</p>
+                </div>
+                <div class="case-link-footer"><span>Open Vadodara Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Rajkot" class="city-hub-card" data-city-card data-country="India" data-region="Gujarat" data-search="rajkot gujarat kalawad road university road race course">
+                <div>
+                  <span class="eyebrow">Gujarat</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Rajkot</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Kalawad Road, University Road &amp; Race Course</p>
+                </div>
+                <div class="case-link-footer"><span>Open Rajkot Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Gandhinagar" class="city-hub-card" data-city-card data-country="India" data-region="Gujarat" data-search="gandhinagar gujarat gift city kudasan sargasan sector 21">
+                <div>
+                  <span class="eyebrow">Gujarat</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Gandhinagar</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">GIFT City, Kudasan, Sargasan &amp; Sector Zones</p>
+                </div>
+                <div class="case-link-footer"><span>Open Gandhinagar Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Pune" class="city-hub-card" data-city-card data-country="India" data-region="West &amp; Central" data-search="pune maharashtra koregaon park baner kothrud">
+                <div>
+                  <span class="eyebrow">Maharashtra</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Pune</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Koregaon Park, Baner &amp; Kothrud</p>
+                </div>
+                <div class="case-link-footer"><span>Open Pune Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Mumbai" class="city-hub-card" data-city-card data-country="India" data-region="West &amp; Central" data-search="mumbai maharashtra bandra worli juhu lower parel fort">
+                <div>
+                  <span class="eyebrow">Maharashtra</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Mumbai</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Bandra, Worli, Lower Parel &amp; Fort</p>
+                </div>
+                <div class="case-link-footer"><span>Open Mumbai Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Nashik" class="city-hub-card" data-city-card data-country="India" data-region="West &amp; Central" data-search="nashik nasik maharashtra gangapur road college road indira nagar">
+                <div>
+                  <span class="eyebrow">Maharashtra</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Nashik</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Gangapur Road, College Road &amp; Indira Nagar</p>
+                </div>
+                <div class="case-link-footer"><span>Open Nashik Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Ratlam" class="city-hub-card" data-city-card data-country="India" data-region="West &amp; Central" data-search="ratlam madhya pradesh alka puri station road">
+                <div>
+                  <span class="eyebrow">Madhya Pradesh</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Ratlam</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Alkapuri, Station Road &amp; Commercial Zones</p>
+                </div>
+                <div class="case-link-footer"><span>Open Ratlam Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Bengaluru" class="city-hub-card" data-city-card data-country="India" data-region="South &amp; East" data-search="bengaluru bangalore karnataka indiranagar koramangala whitefield">
+                <div>
+                  <span class="eyebrow">Karnataka</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Bengaluru</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Indiranagar, Koramangala &amp; Whitefield</p>
+                </div>
+                <div class="case-link-footer"><span>Open Bengaluru Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Hyderabad" class="city-hub-card" data-city-card data-country="India" data-region="South &amp; East" data-search="hyderabad telangana jubilee hills banjara hills gachibowli">
+                <div>
+                  <span class="eyebrow">Telangana</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Hyderabad</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Jubilee Hills, Banjara Hills &amp; Gachibowli</p>
+                </div>
+                <div class="case-link-footer"><span>Open Hyderabad Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Chennai" class="city-hub-card" data-city-card data-country="India" data-region="South &amp; East" data-search="chennai tamil nadu alwarpet adyar boat club omr">
+                <div>
+                  <span class="eyebrow">Tamil Nadu</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Chennai</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Alwarpet, Adyar &amp; Boat Club Road</p>
+                </div>
+                <div class="case-link-footer"><span>Open Chennai Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Kolkata" class="city-hub-card" data-city-card data-country="India" data-region="South &amp; East" data-search="kolkata west bengal ballygunge salt lake new town park street">
+                <div>
+                  <span class="eyebrow">West Bengal</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Kolkata</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Ballygunge, Salt Lake &amp; New Town</p>
+                </div>
+                <div class="case-link-footer"><span>Open Kolkata Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Jaipur" class="city-hub-card" data-city-card data-country="India" data-region="North &amp; Rajasthan" data-search="jaipur rajasthan c scheme vaishali nagar malviya nagar">
+                <div>
+                  <span class="eyebrow">Rajasthan</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Jaipur</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">C-Scheme, Vaishali Nagar &amp; Malviya Nagar</p>
+                </div>
+                <div class="case-link-footer"><span>Open Jaipur Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Udaipur" class="city-hub-card" data-city-card data-country="India" data-region="North &amp; Rajasthan" data-search="udaipur rajasthan fateh sagar shobhagpura heritage villas">
+                <div>
+                  <span class="eyebrow">Rajasthan</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Udaipur</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Fateh Sagar, Shobhagpura &amp; Heritage Villas</p>
+                </div>
+                <div class="case-link-footer"><span>Open Udaipur Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Jodhpur" class="city-hub-card" data-city-card data-country="India" data-region="North &amp; Rajasthan" data-search="jodhpur rajasthan sardarpura shastri nagar ratanada">
+                <div>
+                  <span class="eyebrow">Rajasthan</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Jodhpur</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Sardarpura, Shastri Nagar &amp; Ratanada</p>
+                </div>
+                <div class="case-link-footer"><span>Open Jodhpur Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=Chandigarh" class="city-hub-card" data-city-card data-country="India" data-region="North &amp; Rajasthan" data-search="chandigarh punjab haryana sector 17 sector 8 mohali panchkula">
+                <div>
+                  <span class="eyebrow">Chandigarh Tricity</span>
+                  <h3 style="font-size:24px;margin-top:8px;">Chandigarh</h3>
+                  <p class="muted" style="font-size:14px;margin-top:6px;">Sector 8, Sector 17, Mohali &amp; Panchkula</p>
+                </div>
+                <div class="case-link-footer"><span>Open Chandigarh Filter</span><span class="case-link-arrow">&rarr;</span></div>
+              </a>
+
+              <a href="directory.html?city=ALL" class="city-hub-card is-dark" data-city-card data-country="Global" data-region="Global" data-search="global international dubai uae london uk new york usa singapore all cities">
+                <div>
+                  <span class="eyebrow">Global Network</span>
+                  <h3 style="font-size:24px;margin-top:8px;">All India &amp; Global</h3>
+                  <p class="city-hub-sub" style="font-size:14px;margin-top:6px;">Dubai (UAE), London (UK), Singapore, New York (USA) &amp; 20+ Indian Cities</p>
+                </div>
+                <div class="case-link-footer"><span>Browse All Studios</span><span>&rarr;</span></div>
+              </a>
+            </div>
+
+            <div class="directory-empty" id="cityHubEmpty" hidden style="margin-top:16px;">
+              <h3>No city hubs match that filter</h3>
+              <p class="muted" style="margin-top:6px;">Try clearing the search query or switching to All Regions.</p>
+              <button type="button" id="cityHubEmptyReset" class="split-button dark-btn" style="margin-top:16px;">
+                <span>Show All Cities</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (components/footer.html) -->
+  <div id="site-footer-mount" data-component="components/footer.html"></div>
+
+  <script src="assets/js/archsaga-01.js"></script>
+  <script src="assets/js/archsaga-pages.js"></script>
+</body>
+</html>

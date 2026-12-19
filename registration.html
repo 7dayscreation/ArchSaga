@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register Your Studio &mdash; ArchSaga Architects Directory</title>
+  <meta name="description"
+    content="Register your architecture practice, interior design studio, or material & furniture store on ArchSaga Architects Directory." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="assets/css/archsaga-01.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+
+<body class="auth-page">
+
+  <main class="auth-shell" aria-label="Studio Registration">
+    <!-- Left Half: Sticky Curved Random Architectural Image Panel -->
+    <section class="auth-visual-panel auth-visual-panel--sticky" aria-label="Registration steps">
+      <img id="authRandomBg" class="auth-visual-bg"
+        src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
+        alt="Modern architectural residence" />
+      <div class="auth-visual-scrim" aria-hidden="true"></div>
+
+      <div class="auth-visual-top">
+        <a href="archsaga-01.html" class="auth-brand-link" aria-label="ArchSaga Architects Directory Home">
+          <img src="assets/images/archsaga.svg" alt="ArchSaga Logo" />
+        </a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="archsaga-01.html" class="auth-back-pill">&larr; Directory</a>
+          <a href="auth.html" class="auth-back-pill">Sign In</a>
+        </div>
+      </div>
+
+      <div class="auth-visual-bottom">
+        <div class="auth-visual-copy">
+          <span class="auth-visual-pill">Global Practice Onboarding</span>
+          <h1 style="margin-top:16px;">Register Your Studio</h1>
+          <p>List your architectural practice, interior design firm, or furniture &amp; material store. Submissions stay
+            pending until verified.</p>
+        </div>
+
+        <div class="auth-step-grid" aria-label="Onboarding steps">
+          <div class="auth-step-card is-active" data-auth-step="1">
+            <span class="auth-step-num">1</span>
+            <strong>Add studio &amp; brand logo</strong>
+          </div>
+          <div class="auth-step-card" data-auth-step="2">
+            <span class="auth-step-num">2</span>
+            <strong>Verify email via OTP</strong>
+          </div>
+          <div class="auth-step-card" data-auth-step="3">
+            <span class="auth-step-num">3</span>
+            <strong>Get reviewed &amp; go live</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Half: Full Curved White Registration Panel (All submit-studio fields) -->
+    <section class="auth-form-panel auth-form-panel--reg" aria-label="Registration Form">
+      <div class="auth-form-inner auth-form-inner--reg">
+        <div class="auth-form-head">
+          <h2>Submit Your Practice</h2>
+          <p>Register your studio for ArchSaga Architects Directory. Profiles are reviewed before publishing.</p>
+        </div>
+
+        <button type="button" id="regGoogleBtn" class="auth-google-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.02c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.96H1.28v3.12A12 12 0 0 0 12 24Z" />
+            <path fill="#FBBC05" d="M5.29 14.27A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.27V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4.01-3.12Z" />
+            <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.12c.94-2.85 3.59-4.96 6.71-4.96Z" />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div id="regGoogleStatus" class="auth-status-box" role="status" aria-live="polite" hidden></div>
+
+        <div class="auth-divider"><span>or register with studio email</span></div>
+
+        <form id="submitStudioForm" class="studio-modal-form" novalidate>
+          <div class="studio-role-switch" role="tablist" aria-label="Practice Category">
+            <button type="button" class="studio-role-tab is-active" data-role="Architect" role="tab"
+              aria-selected="true">Architect</button>
+            <button type="button" class="studio-role-tab" data-role="Interior" role="tab"
+              aria-selected="false">Interior Designer</button>
+            <button type="button" class="studio-role-tab" data-role="Supplier" role="tab"
+              aria-selected="false">Supplier</button>
+          </div>
+          <input type="hidden" id="studioRoleInput" name="role" value="Architect" />
+
+          <div class="studio-form-grid studio-form-grid-2">
+            <div class="studio-field">
+              <label for="studioNameInput"><span id="studioNameLabel">Studio / Firm Name</span> <span
+                  class="req-star">*</span></label>
+              <input type="text" id="studioNameInput" name="name" placeholder="e.g. Atelier Horizon Architects" required
+                maxlength="120" />
+            </div>
+            <div class="studio-field">
+              <label for="studioOwnerInput" id="studioOwnerLabel">Principal Architect / Contact Name</label>
+              <input type="text" id="studioOwnerInput" name="owner_name" placeholder="e.g. Ar. Vikramaditya Rao"
+                maxlength="100" />
+            </div>
+          </div>
+
+          <div class="studio-form-grid studio-form-grid-2" id="studioMetaGrid">
+            <div class="studio-field is-hidden" id="studioSpecialtyWrap">
+              <label for="studioSpecialtySelect" id="studioSpecialtyLabel">Specialty</label>
+              <select id="studioSpecialtySelect" name="specialty"></select>
+            </div>
+            <div class="studio-field is-span-2" id="studioLicenseField">
+              <label for="studioLicenseInput">
+                <span id="studioLicenseLabel">Statutory License No. (COA / AIA / RIBA)</span>
+                <span class="studio-req-badge" id="studioLicenseReqBadge">Optional</span>
+              </label>
+              <input type="text" id="studioLicenseInput" name="license_number" placeholder="COA/2020/XXXXX"
+                maxlength="140" />
+              <p class="studio-help-text" id="studioLicenseHint">Optional &mdash; helps verify statutory credentials faster.
+              </p>
+            </div>
+          </div>
+
+          <div class="studio-form-grid studio-form-grid-2" id="studioPricingGrid">
+            <div class="studio-field">
+              <label for="studioFeeModeSelect">
+                Pricing <span class="studio-field-hint" id="studioFeeCurrencyHint"></span>
+              </label>
+              <select id="studioFeeModeSelect" name="fee_mode">
+                <option value="open" selected>Open Rate (/ sq.ft)</option>
+                <option value="ask">Ask for Price</option>
+              </select>
+            </div>
+            <div class="studio-field" id="studioFeeAmountField">
+              <label for="studioFeeInput" id="studioFeeRateLabel">Rate per Sq.ft</label>
+              <input type="number" id="studioFeeInput" name="fee_display" placeholder="150" min="0" step="any" />
+              <p class="studio-help-text studio-ask-note is-hidden" id="studioAskPriceNote">Public listing will display
+                <strong>Ask for Price</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="studio-form-grid studio-form-grid-2">
+            <div class="studio-field">
+              <label for="studioCountrySelect">Country <span class="req-star">*</span></label>
+              <select id="studioCountrySelect" name="country" required>
+                <option value="India" selected>India (INR &#8377;)</option>
+              </select>
+            </div>
+            <div class="studio-field">
+              <label for="studioStateInput">State / Region</label>
+              <input type="text" id="studioStateInput" name="state" placeholder="Gujarat" maxlength="80" />
+            </div>
+          </div>
+
+          <div class="studio-form-grid studio-form-grid-2">
+            <div class="studio-field">
+              <label for="studioCityInput">City <span class="req-star">*</span></label>
+              <input type="text" id="studioCityInput" name="city" placeholder="Ahmedabad" required maxlength="80" />
+            </div>
+            <div class="studio-field">
+              <label for="studioWebsiteInput">Official Website</label>
+              <input type="url" id="studioWebsiteInput" name="website" placeholder="https://studiohorizon.in"
+                maxlength="200" />
+            </div>
+          </div>
+
+          <div class="studio-field">
+            <label for="studioEmailInput">
+              <span>Contact Email <span class="req-star">*</span></span>
+              <span class="studio-verified-pill is-hidden" id="regGoogleVerifiedBadge">Verified via Google &#10003;</span>
+              <button type="button" id="regClearGoogleBtn" class="auth-text-btn is-hidden" style="margin-left:auto;">Change
+                email</button>
+            </label>
+            <input type="email" id="studioEmailInput" name="email" placeholder="contact@studiohorizon.com" required
+              maxlength="140" autocomplete="email" />
+          </div>
+
+          <div class="studio-field">
+            <span class="studio-group-label" id="studioServicesLabel">Services Offered</span>
+            <div class="studio-service-pills" id="studioServicePills">
+              <label class="service-pill-option"><input type="checkbox" name="services" value="Architectural Design"
+                  checked /><span>Architectural Design</span></label>
+              <label class="service-pill-option"><input type="checkbox" name="services" value="Interior Architecture"
+                  checked /><span>Interior Architecture</span></label>
+              <label class="service-pill-option"><input type="checkbox" name="services" value="Urban Planning" /><span>Urban
+                  Planning</span></label>
+              <label class="service-pill-option"><input type="checkbox" name="services"
+                  value="Turnkey Execution" /><span>Turnkey Execution</span></label>
+              <label class="service-pill-option"><input type="checkbox" name="services"
+                  value="Landscape Design" /><span>Landscape Design</span></label>
+              <label class="service-pill-option"><input type="checkbox" name="services"
+                  value="3D BIM Modeling" /><span>3D BIM Modeling</span></label>
+            </div>
+          </div>
+
+          <!-- Studio Logo Upload (Last Field) -->
+          <div class="studio-logo-upload-card">
+            <div class="studio-logo-preview-box" id="studioLogoPreviewBox">
+              <img id="studioLogoPreviewImg" class="is-hidden" alt="Studio Logo Preview" />
+              <span class="studio-logo-placeholder" id="studioLogoPlaceholder">LOGO</span>
+            </div>
+            <div class="studio-logo-upload-info">
+              <label for="studioLogoFile" class="studio-logo-upload-title">
+                Studio / Brand Logo <span class="req-star">*</span>
+                <span class="studio-req-badge">Required</span>
+                <span class="studio-field-hint">(PNG, JPG, or WEBP)</span>
+              </label>
+              <p class="studio-help-text">Displayed in directory cards and hero spotlight (auto-resized to crisp WebP).</p>
+              <div class="studio-logo-upload-actions">
+                <input type="file" id="studioLogoFile" accept="image/png,image/jpeg,image/webp"
+                  class="studio-file-input" />
+                <button type="button" class="studio-otp-btn" id="studioLogoBrowseBtn">Upload Logo</button>
+                <button type="button" class="studio-clear-btn is-hidden" id="studioLogoClearBtn">Remove</button>
+              </div>
+              <p class="studio-upload-status" id="studioLogoStatus">Required &bull; Horizontal logo (600 &times; 300 px max,
+                auto-optimized to WebP)</p>
+            </div>
+          </div>
+
+          <div class="studio-turnstile-section is-hidden" id="studioTurnstileSection">
+            <div id="studioTurnstileWrap"></div>
+          </div>
+
+          <div class="dpdp-consent-box">
+            <label class="dpdp-consent-label" for="dpdpConsentCheckbox">
+              <input type="checkbox" id="dpdpConsentCheckbox" name="dpdpConsent" required />
+              <span>
+                I consent to ArchSaga Architects Directory collecting, verifying, and storing my practice details,
+                brand logo, and optional registration info under our <strong>Universal Data Policy</strong>, and I
+                agree to the
+                <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and
+                <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.
+              </span>
+            </label>
+          </div>
+
+          <div class="studio-form-alert is-hidden" id="studioFormAlert" role="alert"></div>
+
+          <div class="studio-modal-actions">
+            <a href="archsaga-01.html" class="split-button outline-btn">
+              <span>Cancel</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M12.5 8H3.5M3.5 8L7.5 4M3.5 8L7.5 12" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </a>
+            <button type="submit" id="submitStudioBtn" class="split-button dark-btn">
+              <span>Continue to Verify Email</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Step 2: Final OTP Verification Screen (Matching auth.html Login Pattern) -->
+        <form id="regOtpStepForm" class="auth-form" hidden novalidate>
+          <div class="auth-otp-meta">
+            <span>Code sent to <strong id="regOtpEmailLabel"></strong></span>
+            <button type="button" id="regBackToFormBtn" class="auth-text-btn">Edit Details</button>
+          </div>
+
+          <div class="auth-field">
+            <label for="regOtpInput">6-Digit Email Verification Code</label>
+            <input type="text" id="regOtpInput" class="auth-otp-input" inputmode="numeric" pattern="[0-9]{6}"
+              maxlength="6" placeholder="000000" required autocomplete="one-time-code" />
+          </div>
+
+          <button type="submit" id="regVerifySubmitBtn" class="split-button dark-btn"
+            style="width:100%;justify-content:space-between;">
+            <span>Verify &amp; Submit Studio</span>
+            <span class="arrow-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+            <span class="muted" id="regOtpTimerText">Resend available in 30s</span>
+            <button type="button" id="regResendOtpBtn" class="auth-text-btn" disabled>Resend OTP</button>
+          </div>
+
+          <div id="regOtpStatusBox" class="auth-status-box" role="status" aria-live="polite" hidden></div>
+        </form>
+
+        <div class="studio-submit-success is-hidden" id="submitStudioSuccess">
+          <div class="studio-success-badge" aria-hidden="true">&#10003;</div>
+          <h3>Studio Submitted for Verification</h3>
+          <p class="studio-success-ref">Reference ID: <strong id="studioSuccessRef">SUB-0</strong></p>
+          <p class="studio-success-note">
+            Thank you for submitting your practice. Your profile is marked <strong>Pending Verification</strong> under
+            Universal Data Policy (<span id="studioSuccessVersion">2026-v1</span>) and will appear on ArchSaga
+            Architects Directory once reviewed.
+          </p>
+          <div class="studio-modal-actions" style="justify-content:center;">
+            <button type="button" class="split-button outline-btn" id="resetSubmitStudioBtn">
+              <span>Submit Another</span>
+            </button>
+            <a href="archsaga-01.html" class="split-button dark-btn">
+              <span>Back to Directory</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <p class="auth-legal-note">
+          Already listed on ArchSaga? <a href="auth.html">Sign in with your studio email &rarr;</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/auth-page.js"></script>
+  <script src="assets/js/registration-page.js"></script>
+</body>
+
+</html>

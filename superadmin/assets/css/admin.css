@@ -10,21 +10,21 @@
    ============================================= */
 :root {
   /* Primary Palette */
-  --admin-primary: #E96E28;
-  --admin-primary-dark: #cf5b1b;
-  --admin-primary-light: #f18a4f;
-  --admin-primary-lighter: #fcd3bd;
-  --admin-primary-ghost: #fdf5f0;
+  --admin-primary: #4A5D4E;
+  --admin-primary-dark: #3B4B3F;
+  --admin-primary-light: #667D6B;
+  --admin-primary-lighter: #C9D4CB;
+  --admin-primary-ghost: #F4F7F4;
   
   /* Secondary / Accent */
-  --admin-secondary: #ff8c42;
-  --admin-accent: #ea580c;
-  --admin-accent-light: #fef3c7;
+  --admin-secondary: #667D6B;
+  --admin-accent: #354539;
+  --admin-accent-light: #E6ECE7;
   
   /* Gradient */
-  --admin-gradient: linear-gradient(135deg, #E96E28 0%, #ff8c42 50%, #fcd3bd 100%);
-  --admin-gradient-2: linear-gradient(135deg, #cf5b1b 0%, #ff8c42 100%);
-  --admin-gradient-subtle: linear-gradient(135deg, #fdf5f0 0%, #fbe8dc 100%);
+  --admin-gradient: linear-gradient(135deg, #354539 0%, #4A5D4E 55%, #667D6B 100%);
+  --admin-gradient-2: linear-gradient(135deg, #3B4B3F 0%, #667D6B 100%);
+  --admin-gradient-subtle: linear-gradient(135deg, #F4F7F4 0%, #E6ECE7 100%);
   
   /* Surfaces */
   --admin-bg: #f8fafc;
@@ -60,7 +60,7 @@
   --admin-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --admin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   --admin-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  --admin-shadow-primary: 0 10px 30px -5px rgba(233, 110, 40, 0.35);
+  --admin-shadow-primary: 0 10px 30px -5px rgba(74, 93, 78, 0.35);
   
   /* Transitions */
   --admin-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -86,7 +86,7 @@ html {
 }
 
 body.admin-auth-page {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'satoshi', 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 15px;
   font-weight: 400;
   color: var(--admin-text);
@@ -533,7 +533,7 @@ body.admin-auth-page {
   padding: 0 48px 0 46px;
   border: 1.5px solid var(--admin-border);
   border-radius: var(--admin-radius);
-  font-family: 'Inter', sans-serif;
+  font-family: 'satoshi', 'Satoshi', sans-serif;
   font-size: 15px;
   font-weight: 400;
   color: var(--admin-text);
@@ -553,7 +553,7 @@ body.admin-auth-page {
 
 .input-wrapper input:focus {
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 4px rgba(233, 110, 40, 0.1);
+  box-shadow: 0 0 0 4px rgba(74, 93, 78, 0.1);
 }
 
 .input-wrapper input:focus ~ .input-icon,
@@ -717,7 +717,7 @@ body.admin-auth-page {
   color: var(--admin-text-on-primary);
   border: none;
   border-radius: var(--admin-radius);
-  font-family: 'Inter', sans-serif;
+  font-family: 'satoshi', 'Satoshi', sans-serif;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -811,7 +811,7 @@ body.admin-auth-page {
   border: 1.5px solid var(--admin-border);
   border-radius: var(--admin-radius);
   background: var(--admin-surface);
-  font-family: 'Inter', sans-serif;
+  font-family: 'satoshi', 'Satoshi', sans-serif;
   font-size: 14px;
   font-weight: 500;
   color: var(--admin-text);
@@ -916,7 +916,7 @@ body.admin-auth-page {
   width: 54px;
   height: 60px;
   text-align: center;
-  font-family: 'Inter', sans-serif;
+  font-family: 'satoshi', 'Satoshi', sans-serif;
   font-size: 24px;
   font-weight: 600;
   color: var(--admin-text);
@@ -934,7 +934,7 @@ body.admin-auth-page {
 
 .otp-input:focus {
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 4px rgba(233, 110, 40, 0.1);
+  box-shadow: 0 0 0 4px rgba(74, 93, 78, 0.1);
   transform: translateY(-2px);
 }
 
@@ -965,7 +965,7 @@ body.admin-auth-page {
   background: none;
   border: none;
   color: var(--admin-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: 'satoshi', 'Satoshi', sans-serif;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1240,8 +1240,8 @@ body.admin-auth-page {
 }
 
 @keyframes pulse-ring {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 110, 40, 0.15); }
-  50% { box-shadow: 0 0 0 12px rgba(233, 110, 40, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 93, 78, 0.15); }
+  50% { box-shadow: 0 0 0 12px rgba(74, 93, 78, 0); }
 }
 
 @keyframes spin-slow {

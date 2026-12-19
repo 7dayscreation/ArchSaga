@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Directory &amp; Filter — ArchSaga Architects Directory</title>
+  <meta name="description" content="Explore all verified architects, interior designers, and furniture &amp; material suppliers in Ahmedabad and across cities on ArchSaga." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+  <!-- <link rel="stylesheet" href="https://use.typekit.net/YOUR_ADOBE_KIT_ID.css" /> -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="assets/css/archsaga-01.css" />
+</head>
+<body>
+
+  <!-- Shared Header Component (components/header.html) -->
+  <div id="site-header-mount" data-component="components/header.html"></div>
+
+  <main id="top">
+    <!-- City Hero & Macro Overview (Plain Dark Header, No Hero Image) -->
+    <section class="subpage-hero subpage-hero--compact" data-nav-theme="dark">
+      <div class="shell">
+        <div class="breadcrumb-row">
+          <a href="archsaga-01.html">Home</a>
+          <span>/</span>
+          <a href="cities.html">Cities</a>
+          <span>/</span>
+          <span>City Directory Filter</span>
+        </div>
+
+        <h1 id="dirCityTitle">Architects, Interior Designers &amp; Suppliers in Ahmedabad</h1>
+        <p class="subpage-hero-lead" id="dirCityLead">
+          Discover verified COA Architects, IIID Interior Designers, Furniture Stores &amp; Material Suppliers across Bodakdev, Ambli, Sindhu Bhavan, Thaltej &amp; SG Highway.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Filter & Results Section -->
+    <section class="section editorial-section" data-nav-theme="light" style="padding-top:64px;">
+      <div class="shell">
+        <div class="directory-filter-layout">
+          <!-- Left Sticky Filter Panel -->
+          <aside class="directory-sidebar" aria-label="Directory filters">
+            <div>
+              <span class="eyebrow">Filter City Practices</span>
+              <h2 style="font-size:26px;line-height:1.2;letter-spacing:-0.03em;font-weight:500;margin-top:6px;">Refine by Discipline, Zone &amp; Fee</h2>
+            </div>
+
+            <search>
+              <form id="cityDirectoryFilterForm" style="display:flex;flex-direction:column;gap:18px;">
+                <div class="field-group">
+                  <label for="dirSearch">Search Studio, Locality or Builder</label>
+                  <input id="dirSearch" name="search" type="search" placeholder="e.g. Bodakdev, Courtyard, Furniture..." />
+                </div>
+
+                <div class="field-group">
+                  <label for="dirCity">City Hub</label>
+                  <select id="dirCity" name="city">
+                    <option value="Ahmedabad">Ahmedabad</option>
+                    <option value="Surat">Surat</option>
+                    <option value="Vadodara">Vadodara</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="ALL">All Sample Cities</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="dirLocality">Micro-Market / Locality</label>
+                  <select id="dirLocality" name="locality">
+                    <option value="ALL">All Localities</option>
+                  </select>
+                </div>
+
+                <fieldset class="light-fieldset">
+                  <legend class="light-legend">Category</legend>
+                  <div class="light-pill-group">
+                    <label class="light-radio-pill"><input type="radio" name="category" value="ALL" checked /><span>All</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="category" value="Architect" /><span>Architects</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="category" value="Interior Designer" /><span>Interiors</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="category" value="Supplier" /><span>Suppliers &amp; Furniture</span></label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="light-fieldset">
+                  <legend class="light-legend">Pricing Model</legend>
+                  <div class="light-pill-group">
+                    <label class="light-radio-pill"><input type="radio" name="pricing" value="ALL" checked /><span>All</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="pricing" value="Open Rate" /><span>Open Rate</span></label>
+                    <label class="light-radio-pill"><input type="radio" name="pricing" value="Ask for Price" /><span>Ask for Price</span></label>
+                  </div>
+                </fieldset>
+
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <button type="submit" class="split-button dark-btn" style="width:100%;justify-content:space-between;">
+                    <span>Update Results</span>
+                    <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </button>
+                  <button type="button" id="dirResetBtn" class="split-button outline-btn" style="width:100%;justify-content:space-between;">
+                    <span>Reset Filters</span>
+                    <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </button>
+                </div>
+              </form>
+            </search>
+
+            <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:10px;">
+              <span class="eyebrow">Explore Network</span>
+              <a href="cities.html" class="split-button outline-btn" style="width:100%;justify-content:space-between;">
+                <span>All Cities Hub</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <a href="registration.html" class="split-button outline-btn" style="width:100%;justify-content:space-between;">
+                <span>Register Your Practice</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+            </div>
+          </aside>
+
+          <!-- Right Results Grid -->
+          <div>
+            <div class="directory-toolbar">
+              <div>
+                <span class="eyebrow">(01) Verified Studios</span>
+                <h2 id="dirMatchCount" style="font-size:28px;line-height:1.25;letter-spacing:-0.03em;font-weight:500;margin-top:4px;">Showing 4 practices in Ahmedabad</h2>
+                <p class="muted" style="font-size:14px;margin-top:4px;">Verified credentials checked by ArchSaga admin &mdash; click any studio card for full portfolio &amp; direct brief.</p>
+              </div>
+              <div class="field-group" style="min-width:210px;">
+                <label for="dirSort" class="sr-only">Sort practices</label>
+                <select id="dirSort" name="sort">
+                  <option value="featured">Sort: Featured First</option>
+                  <option value="open-first">Sort: Open Rate First</option>
+                  <option value="rate-asc">Sort: Rate (Low to High)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="cityDirectoryGrid" class="directory-cards-grid"></div>
+            <nav id="dirPagination" class="directory-pagination" aria-label="Directory results pagination" hidden></nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (components/footer.html) -->
+  <div id="site-footer-mount" data-component="components/footer.html"></div>
+
+  <script src="assets/js/archsaga-01.js"></script>
+  <script src="assets/js/archsaga-pages.js"></script>
+</body>
+</html>

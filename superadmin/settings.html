@@ -11,8 +11,7 @@
   <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
   <link rel="stylesheet" href="assets/css/settings.css">
@@ -527,6 +526,70 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 <button type="button" class="btn-save">Save Razorpay</button>
               </div>
             </div>
+
+            <!-- Project Media Add-on Pricing (Per Country) -->
+            <div class="settings-card" data-setting-card="media_pricing_rules" style="margin-top:20px;">
+              <div class="settings-card-header">
+                <h3>Project Media Add-on Pricing (Per Country)</h3>
+                <p>Configure per-country charges in the Studio Dashboard for adding 10 Extra Project Images or 1 Walkthrough Video beyond the 1 free cover image.</p>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="toggle-input" checked>
+                    <span class="toggle-track"></span>
+                    <div>
+                      <span class="toggle-label">Enable Paid Extra Images &amp; Video Add-ons</span>
+                      <span class="toggle-description">Each project includes 1 Cover Image free; studios pay the configured country rate to unlock 10 extra gallery images or 1 video.</span>
+                    </div>
+                  </label>
+                </div>
+                <hr class="section-divider">
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">India — 10 Extra Images (INR ₹)</label>
+                    <input type="number" class="form-input" value="85" min="0" step="1">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">India — 1 Project Video (INR ₹)</label>
+                    <input type="number" class="form-input" value="85" min="0" step="1">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">Global / United States — 10 Extra Images (USD $)</label>
+                    <input type="number" class="form-input" value="1" min="0" step="0.5">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Global / United States — 1 Project Video (USD $)</label>
+                    <input type="number" class="form-input" value="1" min="0" step="0.5">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">UAE — 10 Extra Images (AED)</label>
+                    <input type="number" class="form-input" value="4" min="0" step="1">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">UAE — 1 Project Video (AED)</label>
+                    <input type="number" class="form-input" value="4" min="0" step="1">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label class="form-label">United Kingdom — 10 Extra Images (GBP £)</label>
+                    <input type="number" class="form-input" value="1" min="0" step="0.5">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">United Kingdom — 1 Project Video (GBP £)</label>
+                    <input type="number" class="form-input" value="1" min="0" step="0.5">
+                  </div>
+                </div>
+              </div>
+              <div class="settings-card-footer">
+                <button type="button" class="btn-save">Save Media Pricing</button>
+              </div>
+            </div>
           </div>
 
 
@@ -825,8 +888,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Primary Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#E96E28">
-                      <input type="text" class="form-input color-hex-input" value="#E96E28" maxlength="7">
+                      <input type="color" class="color-input" value="#4A5D4E">
+                      <input type="text" class="form-input color-hex-input" value="#4A5D4E" maxlength="7">
                     </div>
                   </div>
                   <div class="form-row">
@@ -839,8 +902,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Accent Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#ff8c42">
-                      <input type="text" class="form-input color-hex-input" value="#ff8c42" maxlength="7">
+                      <input type="color" class="color-input" value="#667D6B">
+                      <input type="text" class="form-input color-hex-input" value="#667D6B" maxlength="7">
                     </div>
                   </div>
                 </div>
@@ -862,8 +925,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Link Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#E96E28">
-                      <input type="text" class="form-input color-hex-input" value="#E96E28" maxlength="7">
+                      <input type="color" class="color-input" value="#4A5D4E">
+                      <input type="text" class="form-input color-hex-input" value="#4A5D4E" maxlength="7">
                     </div>
                   </div>
                 </div>

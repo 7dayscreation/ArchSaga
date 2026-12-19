@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shortlisted Studios &amp; Projects — ArchSaga Architects Directory</title>
+  <meta name="description" content="Compare your shortlisted Architects, Interior Designers, and Suppliers side-by-side and submit a unified brief directly to selected practices." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="assets/css/archsaga-01.css" />
+</head>
+<body>
+
+  <!-- Shared Header Component (components/header.html) -->
+  <div id="site-header-mount" data-component="components/header.html"></div>
+
+  <main id="top">
+    <!-- Same Clean Plain Dark Header -->
+    <section class="subpage-hero subpage-hero--compact" data-nav-theme="dark">
+      <div class="shell">
+        <div class="breadcrumb-row">
+          <a href="archsaga-01.html">Home</a>
+          <span>/</span>
+          <a href="directory.html">City Filter</a>
+          <span>/</span>
+          <span>Shortlisted</span>
+        </div>
+
+        <div class="shortlist-hero-row">
+          <div>
+            <h1>Your Shortlisted Projects &amp; Studios</h1>
+            <p class="subpage-hero-lead">
+              Review your top 3&ndash;4 shortlisted Architects, Interior Designers, and Suppliers side by side — then submit one verified requirement brief below.
+            </p>
+          </div>
+          <div class="shortlist-hero-pill" id="shortlistCountBadge">4 Shortlisted Picks</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Creative Shortlist Section -->
+    <section class="section editorial-section" data-nav-theme="light" style="padding-top:64px;">
+      <div class="shell">
+        <div class="shortlist-workspace" id="shortlistWorkspace">
+          <svg class="shortlist-wire-svg" id="shortlistWireSvg" aria-hidden="true"></svg>
+
+          <!-- 1. Centered 3 or 4 Shortlisted Projects Showcase -->
+          <div class="shortlist-stage">
+          <div class="shortlist-stage-head">
+            <div>
+              <span class="eyebrow">(01) Selected Shortlist &bull; Max 4</span>
+              <h2>Compare Shortlisted Work</h2>
+            </div>
+            <a href="directory.html?city=ALL" class="split-button outline-btn">
+              <span>Browse More Studios</span>
+              <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+          </div>
+
+          <div class="shortlist-grid" id="shortlistCardsGrid" aria-live="polite"></div>
+
+          <div class="directory-empty" id="shortlistEmptyState" hidden style="text-align:center;max-width:560px;margin:28px auto 0;">
+            <h3>Your shortlist is currently empty</h3>
+            <p class="muted" style="margin-top:8px;">Save up to 4 Architects, Interior Designers, or Suppliers from the directory or studio profiles to compare them here.</p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px;">
+              <a href="directory.html?city=Ahmedabad" class="split-button dark-btn">
+                <span>Explore Directory</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <button type="button" class="split-button outline-btn" id="shortlistRestoreDemoBtn">
+                <span>Load Sample Shortlist</span>
+                <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Center Generous Whitespace Band -->
+        <div class="shortlist-center-space" aria-hidden="false">
+          <div class="shortlist-space-rule"></div>
+          <p class="shortlist-space-note">
+            <span class="eyebrow">(02) Drag to Connect</span>
+            <strong>Drag any card's bottom node dot down to the form socket below to connect your brief &mdash; zero lead auctions, zero spam calls.</strong>
+          </p>
+          <div class="shortlist-space-rule"></div>
+        </div>
+
+        <!-- 3. Centered Client Submission Form -->
+        <div class="shortlist-form-wrap">
+          <form class="audit-form audit-form--surface shortlist-form-card" id="shortlistClientForm">
+            <div class="shortlist-form-port" id="shortlistFormTarget" role="region" aria-label="Brief target socket. Drop studio wire here to connect." title="Drop wire here to connect studio">
+              <span class="shortlist-form-port-dot" aria-hidden="true"></span>
+              <span class="shortlist-form-port-label">Drop wire to connect</span>
+            </div>
+            <div class="shortlist-form-head">
+              <div>
+                <span class="eyebrow">Direct Shortlist Brief</span>
+                <h2>Send Requirement to Shortlisted Practices</h2>
+              </div>
+              <span class="studio-badge-verified" id="shortlistFormCountPill">Sending to 4 Practices</span>
+            </div>
+
+            <div class="shortlist-recipients-strip" id="shortlistRecipientsStrip"></div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="slName">Your Full Name <span aria-hidden="true">*</span></label>
+                <input id="slName" name="name" type="text" autocomplete="name" placeholder="Aarav Patel" required />
+              </div>
+
+              <div class="field-group">
+                <label for="slEmail">Email Address <span aria-hidden="true">*</span></label>
+                <input id="slEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="aarav@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="slCity">Project City &amp; Locality <span aria-hidden="true">*</span></label>
+                <input id="slCity" name="city" type="text" placeholder="Ambli-Bopal, Ahmedabad" required />
+              </div>
+
+              <div class="field-group">
+                <label for="slTypology">Project Scope / Typology</label>
+                <select id="slTypology" name="typology">
+                  <option value="Residential Villa / Bungalow">Residential Villa / Bungalow</option>
+                  <option value="Apartment Interior Architecture">Apartment Interior Architecture</option>
+                  <option value="Commercial / Office Workspace">Commercial / Office Workspace</option>
+                  <option value="Turnkey Furniture &amp; Material Supply">Turnkey Furniture &amp; Material Supply</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="slArea">Estimated Area (Sq.ft)</label>
+                <input id="slArea" name="area" type="number" min="0" step="100" inputmode="numeric" placeholder="3800" />
+              </div>
+
+              <div class="field-group">
+                <label for="slTimeline">Target Start Timeline</label>
+                <select id="slTimeline" name="timeline">
+                  <option value="Immediate (Within 30 Days)">Immediate (Within 30 Days)</option>
+                  <option value="Within 2–3 Months">Within 2&ndash;3 Months</option>
+                  <option value="Planning / Land Acquisition Stage">Planning / Land Acquisition Stage</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="slNotes">Project Brief &amp; Specific Expectations <span aria-hidden="true">*</span></label>
+              <textarea id="slNotes" name="notes" rows="4" placeholder="Describe your plot/space, aesthetic direction, budget comfort, and preferred meeting availability..." required></textarea>
+            </div>
+
+            <div class="dpdp-consent-box">
+              <label class="dpdp-consent-label" for="slTermsCheck">
+                <input type="checkbox" id="slTermsCheck" required />
+                <span>I confirm this brief is for my genuine project and accept ArchSaga&rsquo;s <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Policy</a> &amp; <a href="privacy-policy.html" target="_blank" rel="noopener">Universal Data Policy</a>.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="split-button dark-btn" style="width:100%;justify-content:space-between;">
+              <span>Submit Brief to Shortlisted Practices</span>
+              <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+
+            <div id="shortlistBriefStatus" class="form-preview-result" hidden role="status" aria-live="polite"></div>
+          </form>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (components/footer.html) -->
+  <div id="site-footer-mount" data-component="components/footer.html"></div>
+
+  <script src="assets/js/archsaga-01.js"></script>
+  <script src="assets/js/archsaga-pages.js"></script>
+</body>
+</html>

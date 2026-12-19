@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArchSaga Architects Directory — Global Directory for Licensed Architects, Interior Designers &amp; Suppliers
+  </title>
+  <meta name="description"
+    content="ArchSaga Architects Directory is a global lead generation platform connecting clients with verified architects, interior designers, and material &amp; furniture suppliers." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+
+  <!-- Satoshi Typography (Active via workspace fonts.css fallback; replace YOUR_ADOBE_KIT_ID with your Adobe Fonts kit ID) -->
+  <!-- <link rel="stylesheet" href="https://use.typekit.net/YOUR_ADOBE_KIT_ID.css" /> -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="assets/css/archsaga-01.css" />
+</head>
+
+<body>
+
+  <!-- Shared Header Component (components/header.html) -->
+  <div id="site-header-mount" data-component="components/header.html"></div>
+
+  <main id="top">
+
+    <!-- 0. Edge-to-Edge Solid Black Hero + Centered 60% 3D Globe -->
+    <section class="hero" data-nav-theme="dark" aria-label="Hero">
+      <div class="hero-content">
+        <h1>Verified Architects in <span id="heroGeoCity">Ahmedabad</span>.</h1>
+        <p>ArchSaga is a global lead generation platform that helps people find the right architects and interior
+          designers for their projects.</p>
+        <div class="hero-actions">
+          <a href="#match-studio" class="split-button">
+            <span>Find Matching Studios</span>
+            <span class="arrow-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+          <a href="submit-studio.html" class="split-button"
+            style="background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(255,255,255,0.28);backdrop-filter:blur(10px);">
+            <span>Submit Your Studio</span>
+            <span class="arrow-box" style="background:#ffffff;color:#111111;" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3D Interactive Global Directory Globe (Centered 60% Screen) -->
+      <div class="hero-globe-wrap" id="globeWrap">
+        <canvas id="archGlobeCanvas" aria-label="Interactive 3D global studio network globe"></canvas>
+        <div class="globe-hint-pill">
+          <span class="globe-dot globe-dot-active" aria-hidden="true"></span>
+          <span>Active Country</span>
+          <span class="globe-dot globe-dot-hub" aria-hidden="true"></span>
+          <span>Global Hub &bull; Drag to Rotate</span>
+        </div>
+      </div>
+
+      <!-- Right-Side 2-Box Spotlight: 1. Studio Logo Box | 2. Studio Name & Location Box -->
+      <a href="architect.html" class="hero-case" id="heroSpotlightCard" aria-label="Studio Saransh, Ahmedabad, India">
+        <div class="media contain" id="spotlightLogoSlot">
+          <img src="assets/logos/Saransh-Black.png" alt="Studio Saransh logo" />
+        </div>
+        <div class="case-label">
+          <div class="case-title" id="spotlightStudioName">Studio Saransh</div>
+          <div class="case-sub" id="spotlightStudioLocation">Ahmedabad, India</div>
+        </div>
+      </a>
+    </section>
+
+    <!-- (01) The Ecosystem + Metric Cards -->
+    <section id="overview" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(01) The Ecosystem</span>
+          <p class="intro-statement">
+            Architects, interior designers, and trusted suppliers together in one place &mdash; <span class="soft">only leads, no
+              spam calls, no fake profiles.</span>
+          </p>
+        </div>
+
+        <div class="overview-grid reveal">
+          <div class="overview-visual-card">
+            <img
+              src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              alt="Modern concrete and timber home" />
+            <div class="caption">
+              <strong>20+ Cities &amp; 12+ Countries</strong> &mdash; connecting homeowners and builders with local
+              architects and studios across the world.
+            </div>
+          </div>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">01 &bull; Architects</span>
+              <span class="metric-dot" aria-hidden="true"></span>
+            </div>
+            <div>
+              <strong id="metricArchitectsCount" data-count="214">214</strong>
+              <p>Registered architects you can hire for homes, villas, and commercial projects &mdash; including work
+                with verified builders.</p>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">02 &bull; Interior Designers</span>
+              <span class="metric-dot" aria-hidden="true"></span>
+            </div>
+            <div>
+              <strong id="metricInteriorsCount" data-count="0">0</strong>
+              <p>Registered interior designers and studios ready for home interiors, apartments, offices, and turnkey
+                projects.</p>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">03 &bull; Verified Suppliers</span>
+              <span class="metric-dot" aria-hidden="true"></span>
+            </div>
+            <div>
+              <strong id="metricSuppliersCount" data-count="2">2</strong>
+              <p>Registered suppliers and furniture stores for stone, facades, lighting, and custom furniture for your
+                build.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Architects Logo Band -->
+    <section class="logo-band editorial-section" data-nav-theme="light" aria-label="Verified architects logo strip">
+      <div class="shell">
+        <div class="logo-band-inner reveal">
+          <p class="logo-band-caption">Projects and collaborations from verified architects across private homes and
+            major real estate developments.</p>
+          <div class="logo-grid">
+            <a href="architect.html" class="logo-tile" aria-label="ARUR Architects">
+              <img class="logo-tile-img logo-tile-img--tone" src="assets/logos/arur.png" alt="ARUR Architects logo" />
+            </a>
+            <a href="architect.html" class="logo-tile" aria-label="OIA Architects">
+              <img class="logo-tile-img" src="assets/logos/OIA-Black.png" alt="OIA Architects logo" />
+            </a>
+            <a href="architect.html" class="logo-tile" aria-label="Studio Saransh">
+              <img class="logo-tile-img" src="assets/logos/Saransh-Black.png" alt="Studio Saransh logo" />
+            </a>
+            <a href="architect.html" class="logo-tile" aria-label="Studio Horizon Architects">
+              <span class="logo-wordmark">STUDIO HORIZON</span>
+            </a>
+            <a href="architect.html" class="logo-tile" aria-label="Atelier Navrang">
+              <span class="logo-wordmark logo-wordmark--serif">Atelier Navrang</span>
+            </a>
+            <a href="architect.html" class="logo-tile" aria-label="HCA Architects">
+              <span class="logo-wordmark">HCA &bull; ARCH</span>
+            </a>
+            <a href="interior-designer.html" class="logo-tile" aria-label="Design Dopamine">
+              <span class="logo-wordmark">DESIGN DOPAMINE</span>
+            </a>
+            <a href="directory.html?city=Ahmedabad" class="logo-tile stat-tile">
+              <span>Explore Directory</span>
+              <div>214+ Verified Studios &rarr;</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (02) Directory Categories (Who Can Register) -->
+    <section id="services" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(02) Directory Categories</span>
+          <div>
+            <h2>Who can register and get listed on ArchSaga</h2>
+            <p class="muted" style="font-size:19px;line-height:1.5;max-width:640px;margin-top:20px;">
+              We keep our global directory straightforward. Whether you design buildings, shape interiors, or supply
+              materials, check who is eligible to apply below.
+            </p>
+          </div>
+        </div>
+
+        <div class="service-list reveal">
+          <article class="service-row">
+            <div class="service-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
+              </svg>
+            </div>
+            <h3>Architects Studio</h3>
+            <p>Independent architects and design studios holding a valid, authorised architectural license or national
+              registration in their country — taking on homes, commercial spaces, or developer projects.</p>
+            <div class="service-tags">
+              <span class="service-tag">Authorised License</span>
+              <span class="service-tag">Studios &amp; Firms</span>
+            </div>
+          </article>
+
+          <article class="service-row">
+            <div class="service-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 9h18M9 21V9" />
+              </svg>
+            </div>
+            <h3>Interior Designers</h3>
+            <p>Interior design studios, turnkey execution teams, and workspace planners. You can register with a
+              recognised design membership or share a real portfolio showing completed projects.</p>
+            <div class="service-tags">
+              <span class="service-tag">Membership or Portfolio</span>
+              <span class="service-tag">Homes &amp; Workspaces</span>
+            </div>
+          </article>
+
+          <article class="service-row">
+            <div class="service-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2" />
+                <path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z" />
+                <path d="M4 18v2M20 18v2" />
+              </svg>
+            </div>
+            <h3>Suppliers</h3>
+            <p>Furniture showrooms, stone and tile dealers, glass and facade teams, and lighting stores. Share your
+              store details and optional local business tax ID so architects and homeowners can reach you directly.</p>
+            <div class="service-tags">
+              <span class="service-tag">Furniture Stores</span>
+              <span class="service-tag">Showrooms &amp; Vendors</span>
+            </div>
+          </article>
+        </div>
+
+        <div style="margin-top:40px;display:flex;flex-wrap:wrap;gap:14px;" class="reveal">
+          <a href="submit-studio.html" class="split-button dark-btn">
+            <span>Register Your Studio or Store</span>
+            <span class="arrow-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+          <a href="#match-studio" class="split-button outline-btn">
+            <span>Filter by Category</span>
+            <span class="arrow-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+	
+	<!-- (03) Dark Contrast Panel — Country & City Requirement Filter Workbench -->
+    <section id="match-studio" class="section dark-section" data-nav-theme="dark">
+      <div class="shell">
+        <div class="section-header reveal" style="margin-bottom:32px;">
+          <span class="eyebrow">(03) Smart Requirement Filter</span>
+          <div class="product-headline-row" style="margin-bottom:0;">
+            <h2>Find the right studio or store by country and city.</h2>
+            <p class="product-subcopy">
+              Pick whether you need architects, interior designers, or suppliers, choose your country and city, and
+              preview verified matches before sharing your details.
+            </p>
+          </div>
+        </div>
+
+        <div class="dark-filter-workbench reveal">
+          <!-- Left Filter Form -->
+          <search class="dark-filter-col">
+            <div class="dark-match-header">
+              <div>
+                <h3 style="font-size:22px;font-weight:500;">Set Your Preferences</h3>
+                <p style="font-size:13.5px;color:rgba(255,255,255,0.62);margin-top:4px;">Choose discipline, country,
+                  city, and area.</p>
+              </div>
+            </div>
+
+            <form id="smartFilterForm" class="dark-filter-panel"
+              aria-label="Filter verified studios by country and city">
+              <div class="dark-field">
+                <label for="filterCategory">Who Do You Need?</label>
+                <select id="filterCategory" name="category">
+                  <option value="Architect" selected>Architects</option>
+                  <option value="Interior Designer">Interior Designers</option>
+                  <option value="Supplier">Only Suppliers</option>
+                </select>
+              </div>
+
+              <div class="dark-field">
+                <label for="filterCountry">Country</label>
+                <select id="filterCountry" name="country">
+                  <option value="ALL">All Countries</option>
+                  <option value="India">India</option>
+                  <option value="United Arab Emirates">United Arab Emirates</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="United States">United States</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Japan">Japan</option>
+                </select>
+              </div>
+
+              <div class="dark-field">
+                <label for="filterCity">City</label>
+                <select id="filterCity" name="city">
+                  <option value="ALL">All Cities</option>
+                  <option value="Ahmedabad">Ahmedabad</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Surat">Surat</option>
+                  <option value="Vadodara">Vadodara</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Dubai">Dubai</option>
+                  <option value="London">London</option>
+                  <option value="New York">New York</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Tokyo">Tokyo</option>
+                </select>
+              </div>
+
+              <div class="dark-field">
+                <label for="filterArea">Approx. Project Area (sq.ft)</label>
+                <input id="filterArea" name="area" type="text" inputmode="numeric" pattern="[0-9]+" value="3000" />
+              </div>
+
+              <a href="directory.html?category=Architect" id="smartFilterSearchBtn" class="split-button"
+                style="width:100%;justify-content:space-between;">
+                <span>Search Full Directory</span>
+                <span class="arrow-box" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </a>
+
+              <button type="button" class="dark-text-link" data-open-dialog="brief-guide-lightbox">
+                See brief format example
+              </button>
+            </form>
+          </search>
+
+          <!-- Right Live Studio Results -->
+          <div>
+            <div class="dark-match-header">
+              <div>
+                <h3 style="font-size:22px;font-weight:500;">Live Matched Practices</h3>
+                <p style="font-size:13.5px;color:rgba(255,255,255,0.62);margin-top:4px;">Select a match to prefill your
+                  project inquiry below.</p>
+              </div>
+              <span class="trailer-badge" id="smartMatchCount">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="smartMatchCountText">Matched studios</span>
+              </span>
+            </div>
+
+            <div id="smartMatchGrid" class="dark-match-grid"></div>
+            <div id="smartMatchNote" class="dark-status-note" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+	
+	<!-- (04) Featured Studios -->
+    <section id="cases" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(04) Featured Studios</span>
+          <div>
+            <h2>Registered architects in <span id="sec02City">Ahmedabad</span></h2>
+            <p class="muted" style="font-size:19px;line-height:1.5;max-width:640px;margin-top:18px;">
+              Every firm listed below is checked for an active architect license and real practice details in <span
+                id="sec02SubCity">Ahmedabad</span> before appearing here.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-4 reveal" id="featuredCityStudiosGrid" aria-live="polite"></div>
+
+        <div class="featured-studios-footer reveal">
+          <a href="directory.html?city=Ahmedabad" class="split-button dark-btn" id="sec02DirectoryBtn">
+            <span>View All Architects in <span id="sec02FooterCity">Ahmedabad</span></span>
+            <span class="arrow-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- (05) User / Client Benefits (Mission Layout) -->
+    <section id="benefits" class="section white-panel-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(05) Client Benefits</span>
+          <div class="mission-grid">
+            <div class="mission-copy-col">
+              <div>
+                <p class="intro-statement">
+                  Finding a good architect shouldn’t take weeks of trial and error. <span class="soft">ArchSaga lets
+                    homeowners and builders see real licenses, open fees or custom quotes, and connect directly with the
+                    right people.</span>
+                </p>
+                <div style="margin-top:36px;">
+                  <a href="#contact" class="split-button dark-btn">
+                    <span>Submit Your Project Brief</span>
+                    <span class="arrow-box" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                          stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="mission-quote-card">
+                <img
+                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&amp;fit=crop&amp;w=300&amp;q=80"
+                  alt="Principal Architect quote portrait" />
+                <div>
+                  <blockquote>“Clients arrive with plot size, city, and typology already structured — so our first
+                    meeting starts directly on architecture.”</blockquote>
+                  <cite>Registered COA Practice &mdash; Ahmedabad Directory Member</cite>
+                </div>
+              </div>
+            </div>
+
+            <div class="mission-portrait">
+              <img
+                src="https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+                alt="Double-height minimalist glass courtyard villa" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (06) How We Work (4-Step Process) -->
+    <section id="process" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(06) How We Work</span>
+          <h2>Four simple steps from your idea to the first meeting</h2>
+        </div>
+
+        <div class="process-layout reveal">
+          <div class="process-steps">
+            <article class="process-step-card">
+              <div class="process-step-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+              </div>
+              <div>
+                <h3>Tell Us About Your Project</h3>
+                <p>Pick whether you need an Architect, Interior Designer, or Supplier, plus your city, size in sq.ft,
+                  and rough budget.</p>
+              </div>
+              <span class="process-step-num">STEP 01</span>
+            </article>
+
+            <article class="process-step-card">
+              <div class="process-step-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+              </div>
+              <div>
+                <h3>Filter Studios in Your City</h3>
+                <p>Browse only the teams working in your area that match your project type and fee comfort.</p>
+              </div>
+              <span class="process-step-num">STEP 02</span>
+            </article>
+
+            <article class="process-step-card">
+              <div class="process-step-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                </svg>
+              </div>
+              <div>
+                <h3>Check Licenses &amp; Past Work</h3>
+                <p>See studio logos, COA or IIID details, builder project credits, and whether they share an open rate.
+                </p>
+              </div>
+              <span class="process-step-num">STEP 03</span>
+            </article>
+
+            <article class="process-step-card">
+              <div class="process-step-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 2 11 13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </div>
+              <div>
+                <h3>Message Studios Directly</h3>
+                <p>Send your brief straight to the studio you like &mdash; no middlemen and no spam calls.</p>
+              </div>
+              <span class="process-step-num">STEP 04</span>
+            </article>
+          </div>
+
+          <div class="process-visual-panel">
+            <img
+              src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              alt="Minimalist timber and concrete architectural courtyard" />
+            <div class="process-visual-overlay">
+              <span class="eyebrow" style="color:rgba(255,255,255,0.72);">ArchSaga Match Methodology</span>
+              <p>Structured briefs empower architects and clients to begin conversations with clarity on site, scope,
+                and fees.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (07) Listing Terms & Policy (4 Pillar Cards) -->
+    <section id="why-choose-us" class="section white-panel-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(07) Listing Terms &amp; Policy</span>
+          <div>
+            <h2>Simple, fair rules for every listing worldwide</h2>
+            <p class="muted" style="font-size:19px;line-height:1.5;max-width:640px;margin-top:20px;">
+              Whether you join from India, Europe, the Middle East, or anywhere else, every profile on ArchSaga follows
+              the same straightforward listing policy.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-4 reveal">
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h3>Website &amp; Credential Checks</h3>
+              <p>We review your official studio or store website along with your submitted license, membership, or tax
+                details before approving any listing.</p>
+            </div>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
+            </div>
+            <div>
+              <h3>Open Rate or Ask for Price</h3>
+              <p>Architects and Interior Designers choose how to share pricing — show an open per-unit fee or keep
+                listings set to Ask for Price.</p>
+            </div>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </div>
+            <div>
+              <h3>Zero Spam Calls &mdash; Email Only</h3>
+              <p>ArchSaga never makes telemarketing calls or hands your number to random callers. All project inquiries
+                and support happen directly by email.</p>
+            </div>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </div>
+            <div>
+              <h3>Builder &amp; Project Credit</h3>
+              <p>Architects, Interior Designers, and Suppliers can tag their completed work directly against builders and
+                developments already listed in our directory.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+	
+	<!-- (08) Editorial Planning Guides -->
+    <section id="insights" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal" style="margin-bottom:32px;">
+          <span class="eyebrow">(08) Project Guides</span>
+          <div class="insights-top-bar" style="margin-bottom:0;">
+            <div>
+              <h2>Architecture planning &amp; hiring briefings</h2>
+              <p class="muted" style="font-size:18px;line-height:1.5;margin-top:12px;">
+                Practical guides helping homeowners prepare clearer briefs and understand licensing before hiring a
+                studio.
+              </p>
+            </div>
+            <a href="news.html" class="split-button outline-btn">
+              <span>View All Guides</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-4 reveal">
+          <a href="news.html" class="insight-card">
+            <div class="media">
+              <img
+                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+                alt="COA Licensed Architect Hiring Guide" />
+            </div>
+            <div class="insight-card-body">
+              <div>
+                <span class="eyebrow">Licensing Guide</span>
+                <h3 style="margin-top:8px;">How to Verify a COA or RIBA Architect Before Signing</h3>
+                <p>Understanding statutory registration numbers, architectural scope vs. contractor execution, and clear
+                  milestone deliverables.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read briefing</span>
+                <span class="case-link-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"
+                    fill="none">
+                    <path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg></span>
+              </div>
+            </div>
+          </a>
+
+          <a href="news.html" class="insight-card">
+            <div class="media">
+              <img
+                src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+                alt="Interior Design Fee Comparison" />
+            </div>
+            <div class="insight-card-body">
+              <div>
+                <span class="eyebrow">Fee Models</span>
+                <h3 style="margin-top:8px;">Open Per-Sq.Ft Fees vs. Custom Project Quotes Explained</h3>
+                <p>When per-sq.ft design benchmarks work best versus custom Ask-for-Price proposals for bespoke villas
+                  and commercial interiors.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read briefing</span>
+                <span class="case-link-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"
+                    fill="none">
+                    <path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg></span>
+              </div>
+            </div>
+          </a>
+
+          <a href="news.html" class="insight-card">
+            <div class="media">
+              <img
+                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                alt="Coordinating Architects and Furniture Suppliers" />
+            </div>
+            <div class="insight-card-body">
+              <div>
+                <span class="eyebrow">Ecosystem</span>
+                <h3 style="margin-top:8px;">Sourcing Architects, Interiors &amp; Furniture Stores Together</h3>
+                <p>How coordinating bespoke furniture stores and surface suppliers early prevents site delays and budget
+                  overruns.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read briefing</span>
+                <span class="case-link-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"
+                    fill="none">
+                    <path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg></span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- (09) FAQ Section -->
+    <section id="faq" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="faq-layout reveal">
+          <div>
+            <span class="eyebrow">(09) FAQ</span>
+            <h2 style="margin-top:16px;">Questions clients &amp; studios ask</h2>
+            <p class="muted" style="font-size:18px;line-height:1.5;margin-top:16px;">
+              Clear answers on how ArchSaga verifies practices, protects user privacy, and structures project
+              requirements.
+            </p>
+          </div>
+
+          <div class="faq-list" data-accordion data-exclusive>
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="true" aria-controls="faq-panel-1">
+                <span>How does ArchSaga verify Architects, Interior Designers, and Suppliers?</span>
+                <span class="accordion-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"
+                    fill="none">
+                    <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg></span>
+              </button>
+              <div id="faq-panel-1" class="accordion-panel">
+                Licensed Architects provide statutory credentials (such as COA in India, AIA in the US, or RIBA in the
+                UK), Interior Designers share IIID membership or live portfolio proof, and Suppliers including Furniture
+                Stores list optional Govt Tax IDs and verified email OTPs before Super Admin approval.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-2">
+                <span>Why do some studios show Open Rate while others show Ask for Price?</span>
+                <span class="accordion-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"
+                    fill="none">
+                    <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg></span>
+              </button>
+              <div id="faq-panel-2" class="accordion-panel" hidden>
+                Many boutique studios prefer scoping custom briefs before quoting fees, while others publish open
+                per-sq.ft design pricing. ArchSaga supports both transparently so neither clients nor studios waste
+                time.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-3">
+                <span>Is submitting a project requirement free for clients?</span>
+                <span class="accordion-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"
+                    fill="none">
+                    <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg></span>
+              </button>
+              <div id="faq-panel-3" class="accordion-panel" hidden>
+                Yes. Homeowners, commercial investors, and developers can filter studios and submit structured project
+                requirements completely free of charge.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-4">
+                <span>Will I receive spam calls after filling my requirement?</span>
+                <span class="accordion-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"
+                    fill="none">
+                    <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg></span>
+              </button>
+              <div id="faq-panel-4" class="accordion-panel" hidden>
+                No. Unlike generic lead-auction sites, your inquiry is routed strictly to matched or shortlisted
+                verified studios aligned with your city and project typology.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-5">
+                <span>Can Furniture Stores and Material Suppliers join ArchSaga?</span>
+                <span class="accordion-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"
+                    fill="none">
+                    <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg></span>
+              </button>
+              <div id="faq-panel-5" class="accordion-panel" hidden>
+                Yes. Our Supplier category explicitly includes Furniture Stores alongside architectural stone, facade,
+                timber, glass, and lighting vendors so both designers and end clients can source verified products.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-6">
+                <span>How does a studio upload its logo and join the directory?</span>
+                <span class="accordion-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"
+                    fill="none">
+                    <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg></span>
+              </button>
+              <div id="faq-panel-6" class="accordion-panel" hidden>
+                Visit the Submit Your Studio page, upload your horizontal brand logo (auto-converted cleanly to crisp
+                WebP), complete OTP email verification, and submit your credentials for review.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (10) Client Project Requirement Conversion Panel -->
+    <section id="contact" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="conversion-panel reveal">
+          <div>
+            <span class="eyebrow">(10) Start Your Project Brief</span>
+            <h2 id="req-brief-heading" style="margin-top:16px;">Share your requirement. Match with the right studio.</h2>
+            <p class="lead">
+              Fill out your project city, built-up area, and preferred discipline. ArchSaga prepares a clean
+              specification brief for verified architects, interior designers, or furniture &amp; material suppliers.
+            </p>
+          </div>
+
+          <form class="audit-form" id="requirement-preview-form" aria-labelledby="req-brief-heading" novalidate>
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="req-name">Your Full Name <span aria-hidden="true">*</span></label>
+                <input id="req-name" name="name" type="text" autocomplete="name" placeholder="Aarav Patel" required aria-invalid="false" />
+              </div>
+
+              <div class="field-group">
+                <label for="req-email">Email Address <span aria-hidden="true">*</span></label>
+                <input id="req-email" name="email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none"
+                  spellcheck="false" placeholder="aarav@example.com" required aria-invalid="false" />
+              </div>
+            </div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="req-city">Project City &amp; Locality <span aria-hidden="true">*</span></label>
+                <input id="req-city" name="city" type="text" placeholder="Ambli-Bopal, Ahmedabad" required aria-invalid="false" />
+              </div>
+
+              <div class="field-group">
+                <label for="req-typology">Project Scope / Typology</label>
+                <select id="req-typology" name="typology">
+                  <option value="Residential Villa / Bungalow">Residential Villa / Bungalow</option>
+                  <option value="Apartment Interior Architecture">Apartment Interior Architecture</option>
+                  <option value="Commercial / Office Workspace">Commercial / Office Workspace</option>
+                  <option value="Turnkey Furniture &amp; Material Supply">Turnkey Furniture &amp; Material Supply</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="req-area">Estimated Area (Sq.ft)</label>
+                <input id="req-area" name="area" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="3800" aria-invalid="false" />
+              </div>
+
+              <div class="field-group">
+                <label for="req-timeline">Target Start Timeline</label>
+                <select id="req-timeline" name="timeline">
+                  <option value="Immediate (Within 30 Days)">Immediate (Within 30 Days)</option>
+                  <option value="Within 2–3 Months">Within 2&ndash;3 Months</option>
+                  <option value="Planning / Land Acquisition Stage">Planning / Land Acquisition Stage</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="req-notes">Project Brief &amp; Specific Expectations <span aria-hidden="true">*</span></label>
+              <textarea id="req-notes" name="notes" rows="4"
+                placeholder="Describe your plot/space, aesthetic direction, budget comfort, and preferred meeting availability..."
+                required aria-invalid="false"></textarea>
+            </div>
+
+            <div class="dpdp-consent-box">
+              <label class="dpdp-consent-label" for="req-terms-check">
+                <input type="checkbox" id="req-terms-check" required aria-invalid="false" />
+                <span>I confirm this brief is for my genuine project and accept ArchSaga&rsquo;s <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Policy</a> &amp; <a href="privacy-policy.html" target="_blank" rel="noopener">Universal Data Policy</a>.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="split-button dark-btn" style="width:100%;justify-content:space-between;">
+              <span>Submit Project Brief</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </button>
+
+            <div id="requirement-preview-output" class="form-preview-result" hidden role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (components/footer.html) -->
+  <div id="site-footer-mount" data-component="components/footer.html"></div>
+
+  <!-- Client Brief Checklist Dialog -->
+  <dialog id="brief-guide-lightbox" class="lightbox" aria-label="ArchSaga Structured Client Brief Preview">
+    <div class="lightbox-bar">
+      <span class="eyebrow" style="color:rgba(255,255,255,0.75);">ArchSaga Architects Directory &mdash; Structured Brief
+        Sample</span>
+      <button type="button" class="lightbox-close" data-close-dialog aria-label="Close brief preview">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div
+      style="background:#18181b;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:24px;display:grid;gap:14px;">
+      <div
+        style="display:grid;grid-template-columns:160px 1fr;gap:12px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+        <span class="eyebrow">Discipline</span><strong>Licensed Architect (COA Verified)</strong>
+      </div>
+      <div
+        style="display:grid;grid-template-columns:160px 1fr;gap:12px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+        <span class="eyebrow">Location</span><strong>Ahmedabad, Gujarat, India</strong>
+      </div>
+      <div
+        style="display:grid;grid-template-columns:160px 1fr;gap:12px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+        <span class="eyebrow">Scope &amp; Area</span><strong>Villa / Bungalow &bull; 3,200 sq.ft Built-up</strong>
+      </div>
+      <div style="display:grid;grid-template-columns:160px 1fr;gap:12px;">
+        <span class="eyebrow">Fee Fit</span><strong>Open Rate (INR 160/sq.ft) or Ask for Price Proposal</strong>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="assets/js/archsaga-01.js"></script>
+</body>
+
+</html>

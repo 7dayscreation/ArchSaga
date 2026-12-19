@@ -31,3 +31,6 @@ Read and enforce these non-negotiable rules across every session and file edit:
 6. **Security & Compliance:**
    - Super Admin authentication always follows the 3-step sequence: Master Credentials → 6-digit Email OTP → 6-digit TOTP Authenticator 2FA, with immutable audit logging.
    - Never modify main application pages during documentation/foundation-only phases without explicit user approval.
+
+7. **Windows Shell Verification:**
+   - Use PowerShell `Select-String` instead of multi-file `rg` inside Windows verification commands so background tasks never hang waiting on completion.

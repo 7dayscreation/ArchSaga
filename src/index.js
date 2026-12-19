@@ -7,7 +7,7 @@
  */
 
 const SESSION_COOKIE_NAME = 'archsaga_admin_session';
-const GLOBE_CACHE_KEY = 'globe:countries:v3';
+const GLOBE_CACHE_KEY = 'globe:countries:v4';
 
 const GLOBE_COUNTRY_META = {
   India: { country: 'India', code: 'IN', coords: [78.96, 20.59] },
@@ -704,7 +704,7 @@ async function handlePublicGlobeCountries(request, env) {
   }
 
   if (!payload) {
-    const [countRows, studioRows] = await Promise.all([
+    const [countRows, studioRows, roleCountRows] = await Promise.all([
       env.DB.prepare(
         `SELECT country, COUNT(*) AS architect_count
          FROM providers
@@ -716,8 +716,23 @@ async function handlePublicGlobeCountries(request, env) {
          FROM providers
          WHERE role = 'Architect' AND status = 'Approved'
          ORDER BY rating DESC, projects_count DESC, id ASC`
+      ).all(),
+      env.DB.prepare(
+        `SELECT role, COUNT(*) AS total_count
+         FROM providers
+         WHERE status IN ('Approved', 'Pending')
+         GROUP BY role`
       ).all()
     ]);
+
+    const registeredCounts = { architects: 0, interiorDesigners: 0, suppliers: 0 };
+    for (const r of roleCountRows?.results || []) {
+      const roleStr = String(r.role || '').trim().toLowerCase();
+      const cnt = Number(r.total_count || 0);
+      if (roleStr === 'architect') registeredCounts.architects += cnt;
+      else if (roleStr === 'interior designer') registeredCounts.interiorDesigners += cnt;
+      else if (roleStr === 'supplier') registeredCounts.suppliers += cnt;
+    }
 
     const byCountry = new Map();
     for (const row of countRows?.results || []) {
@@ -773,6 +788,7 @@ async function handlePublicGlobeCountries(request, env) {
       countries,
       studios,
       totalArchitects,
+      registeredCounts,
       updatedAt: new Date().toISOString()
     };
 
@@ -2083,7 +2099,8 @@ const ALL_SETTING_KEYS = [
   'social_config',
   'sla_policy',
   'notification_prefs',
-  'builder_linking_rules'
+  'builder_linking_rules',
+  'media_pricing_rules'
 ];
 
 async function handleProfile(request, url, env, auth) {

@@ -1100,7 +1100,7 @@
 .settings-search-wrap:focus-within {
   width: 280px;
   border-color: var(--dash-primary);
-  box-shadow: 0 4px 12px rgba(233, 110, 40, 0.08);
+  box-shadow: 0 4px 12px rgba(74, 93, 78, 0.08);
 }
 
 .settings-search-wrap:focus-within i {

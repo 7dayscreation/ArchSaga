@@ -1,0 +1,3694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Systhems® — Enterprise Cybersecurity &amp; Threat Protection</title>
+  <style>
+    @font-face{font-family:"Geist Mono";src:url("https://fonts.gstatic.com/s/geistmono/v6/or3lQ6H-1_WfwkMZI_qYFrItmBvj.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Geist Mono";src:url("https://fonts.gstatic.com/s/geistmono/v6/or3lQ6H-1_WfwkMZI_qYFrItmBvj.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Geist Mono";src:url("https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Geist Mono";src:url("https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/GrgcKwrN6d3Uz8EwcLHZxwEfC4.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/iwWTDc49ENF2tCHbqlNARXw6Ug.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/qITWJ2WdG0wrgQPDb8lvnYnTXDg.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/MzumQQZJQBC6KM1omtmwOtsogtI.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/RkMAGv2iAm3rw7tZzs7FaZf0rM.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/bHYNJqzTyl2lqvmMiRRS6Y16Es.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/syRNPWzAMIrcJ3wIlPIP43KjQs.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/ia3uin3hQWqDrVloC1zEtYHWw.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/pKRFNWFoZl77qYCAIp84lN1h944.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/rZ5DdENNqIdFTIyQQiP5isO7M.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/gcnfba68tfm7qAyrWRCf9r34jg.woff2") format("woff2");font-weight:900;font-style:italic;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("https://framerusercontent.com/assets/yDtI2UI8XcEg1W2je9XPN3Noo.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/PfdOpgzFf7N2Uye9JX7xRKYTgSc.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter Display";src:url("https://framerusercontent.com/assets/e3ySEnhUUpItjJUo5buJawUl4Y.woff2") format("woff2");font-weight:600;font-style:italic;font-display:swap;}
+
+    :root {
+      --bg: #f7f7f7;
+      --fg: #111111;
+      --panel: #ffffff;
+      --muted: #777777;
+      --accent: #111111;
+      --line: #00000018;
+      --sans: "Inter Display", "Inter", sans-serif;
+      --body: "Inter", sans-serif;
+      --mono: "Geist Mono", monospace;
+      --max: 1600px;
+      --gutter: 40px;
+      --section-space: 120px;
+      --radius: 24px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: #f7f7f7;
+      color: #111111;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.menu-open {
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img, video, svg, canvas {
+      display: block;
+    }
+
+    img, video {
+      max-width: 100%;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 64px;
+      line-height: 76.8px;
+      letter-spacing: -2.56px;
+      font-weight: 500;
+    }
+
+    h2 {
+      font-size: 64px;
+      line-height: 76.8px;
+      letter-spacing: -3.84px;
+      font-weight: 500;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .shell {
+      width: min(var(--max), calc(100% - 2 * var(--gutter)));
+      margin-inline: auto;
+    }
+
+    .section {
+      position: relative;
+      padding-block: var(--section-space);
+      scroll-margin-top: 90px;
+    }
+
+    .grid {
+      display: grid;
+      gap: var(--gap, 24px);
+    }
+
+    .grid > * {
+      min-width: 0;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      font: 500 13px/1.4 var(--mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .media {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .media > img,
+    .media > video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media.contain > img,
+    .media.contain > video {
+      object-fit: contain;
+    }
+
+    .surface {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    /* Split Button with separate square arrow compartment */
+    .split-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      border-radius: 12px;
+      padding: 4px 4px 4px 20px;
+      background: #ffffff;
+      color: #111111;
+      min-height: 52px;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      border: 1px solid transparent;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, border-color 0.2s;
+    }
+
+    .split-button .arrow-box {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      align-self: stretch;
+      border-radius: 9px;
+      background: #111111;
+      color: #ffffff;
+      flex-shrink: 0;
+      transition: background-color 0.2s, transform 0.25s;
+    }
+
+    .split-button .arrow-box svg {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .split-button:hover .arrow-box svg {
+      transform: translateX(3px);
+    }
+
+    .split-button.dark-btn {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .split-button.dark-btn .arrow-box {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .split-button.outline-btn {
+      background: #ffffff;
+      color: #111111;
+      border-color: #00000018;
+    }
+
+    .split-button.outline-btn .arrow-box {
+      background: #f2f2f2;
+      color: #111111;
+    }
+
+    .split-button.outline-btn:hover .arrow-box {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    /* Navigation */
+    .site-nav {
+      position: fixed;
+      z-index: 60;
+      inset: 28px 44px auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+      transition: color 0.3s ease;
+      pointer-events: none;
+    }
+
+    .site-nav > * {
+      pointer-events: auto;
+    }
+
+    .site-nav.is-light {
+      color: #111111;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+    }
+
+    .brand-logo img {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      transition: filter 0.3s ease;
+    }
+
+    .site-nav.is-light .brand-logo img {
+      filter: invert(1);
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(17, 17, 17, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .site-nav.is-light .nav-pill {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: rgba(17, 17, 17, 0.1);
+    }
+
+    .nav-pill a {
+      position: relative;
+      padding-block: 2px;
+      transition: opacity 0.2s;
+    }
+
+    .nav-pill a:hover {
+      opacity: 0.7;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 4px 4px 16px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #111111;
+      font-size: 14px;
+      font-weight: 500;
+      min-height: 42px;
+      border: 1px solid transparent;
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+
+    .nav-cta .arrow-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: #111111;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .site-nav.is-light .nav-cta {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .site-nav.is-light .nav-cta .arrow-box {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(17, 17, 17, 0.45);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+    }
+
+    .site-nav.is-light .menu-toggle {
+      background: #ffffff;
+      color: #111111;
+      border-color: rgba(17, 17, 17, 0.14);
+    }
+
+    /* Mobile Menu Drawer */
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #111111;
+      color: #ffffff;
+      padding: 28px var(--gutter) 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: auto;
+    }
+
+    .mobile-menu[hidden],
+    [hidden] {
+      display: none !important;
+    }
+
+    .mobile-menu-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-menu-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .menu-links {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-block: 40px;
+    }
+
+    .menu-links a {
+      font-size: 36px;
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+      font-weight: 500;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      min-height: calc(100svh - 8px);
+      margin: 4px;
+      border-radius: 24px;
+      overflow: hidden;
+      color: #ffffff;
+      padding: 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      isolation: isolate;
+      background: #0d1211;
+    }
+
+    .hero video,
+    .hero-shade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    .hero-shade {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.65) 100%),
+                  linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 60%);
+      z-index: -1;
+    }
+
+    .hero-content {
+      max-width: 660px;
+      min-width: 0;
+    }
+
+    .hero h1 {
+      font-size: 64px;
+      line-height: 76.8px;
+      letter-spacing: -2.56px;
+      font-weight: 500;
+    }
+
+    .hero p {
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: -0.6px;
+      font-weight: 500;
+      max-width: 420px;
+      margin-top: 24px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero .split-button {
+      margin-top: 36px;
+    }
+
+    .hero-case {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+      width: 408px;
+      flex-shrink: 0;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-case:hover {
+      transform: translateY(-3px);
+    }
+
+    .hero-case .media {
+      width: 164px;
+      min-height: 148px;
+      border-radius: 24px;
+      background: #181818;
+      flex-shrink: 0;
+    }
+
+    .hero-case .case-label {
+      background: #ffffff;
+      color: #111111;
+      flex: 1;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-case .case-tag {
+      font: 500 11px/1.3 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #777777;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-case .case-title {
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+    }
+
+    /* Editorial Sections */
+    .editorial-section {
+      background: #f7f7f7;
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 40px;
+      margin-bottom: 64px;
+      align-items: start;
+    }
+
+    .section-header .eyebrow {
+      font-family: var(--sans);
+      text-transform: none;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: #777777;
+      padding-top: 8px;
+    }
+
+    .intro-statement {
+      font-size: 48px;
+      line-height: 57.6px;
+      letter-spacing: -1.92px;
+      font-weight: 500;
+    }
+
+    .intro-statement .soft {
+      color: #888888;
+    }
+
+    /* Overview & Metric Cards */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .overview-visual-card {
+      background: #111111;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 300px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #ffffff;
+    }
+
+    .overview-visual-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .overview-visual-card .caption {
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .metric-card .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-card .metric-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #111111;
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 56px;
+      line-height: 1.05;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      margin-bottom: 12px;
+    }
+
+    .metric-card p {
+      font-size: 16px;
+      line-height: 1.45;
+      color: #777777;
+    }
+
+    /* Client Logo Band */
+    .logo-band {
+      padding-top: 40px;
+      padding-bottom: 80px;
+    }
+
+    .logo-band-inner {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .logo-band-caption {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #777777;
+    }
+
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .logo-tile {
+      background: #ffffff;
+      border-radius: 20px;
+      height: 96px;
+      padding: 20px 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .logo-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.14);
+    }
+
+    .logo-tile img {
+      max-height: 36px;
+      width: auto;
+      max-width: 150px;
+      object-fit: contain;
+    }
+
+    .logo-tile.stat-tile {
+      background: #111111;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    /* Three Case-Study Cards */
+    .case-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.12);
+    }
+
+    .case-card .media {
+      aspect-ratio: 1.18;
+      border-radius: 20px;
+      background: #141414;
+    }
+
+    .case-card .media img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .case-card:hover .media img {
+      transform: scale(1.04);
+    }
+
+    .case-card .copy {
+      padding: 24px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 20px;
+    }
+
+    .case-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 500 12px/1.4 var(--mono);
+      color: #777777;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .case-card h3 {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+    }
+
+    .case-card p {
+      color: #777777;
+      margin-top: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .case-link-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .case-link-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #f5f5f5;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s, color 0.2s, transform 0.2s;
+    }
+
+    .case-card:hover .case-link-arrow {
+      background: #111111;
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    /* Services Section */
+    .service-list {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .service-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 1.1fr auto;
+      gap: 32px;
+      align-items: center;
+      padding: 40px 0;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .service-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: grid;
+      place-items: center;
+      padding: 14px;
+    }
+
+    .service-icon-box img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .service-row h3 {
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+    }
+
+    .service-row p {
+      font-size: 17px;
+      line-height: 1.5;
+      color: #666666;
+    }
+
+    .service-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .service-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font: 500 12px/1.3 var(--mono);
+      color: #444444;
+    }
+
+    /* Dark Product Trailer Section (Nebula®) */
+    .dark-section {
+      background: #111111;
+      color: #ffffff;
+      --fg: #ffffff;
+      --bg: #111111;
+      --line: rgba(255, 255, 255, 0.14);
+      --panel: #191919;
+      border-radius: 32px;
+      margin-inline: 4px;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .product-bg-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .dark-section .section-header .eyebrow {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .product-headline-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .product-headline-row h2 {
+      max-width: 840px;
+    }
+
+    .product-subcopy {
+      max-width: 440px;
+      font-size: 18px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .product-trailer {
+      position: relative;
+      aspect-ratio: 16 / 9.5;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .product-trailer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .trailer-controls {
+      position: absolute;
+      inset: auto 24px 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      z-index: 2;
+    }
+
+    .trailer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(17, 17, 17, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font: 500 12px/1.3 var(--mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 12px #34d399;
+    }
+
+    .trailer-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trailer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111111;
+      border: 0;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .trailer-btn.secondary-glass {
+      background: rgba(17, 17, 17, 0.75);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+    }
+
+    .trailer-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Mission Statement Section */
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: stretch;
+    }
+
+    .mission-copy-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .mission-quote-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 32px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .mission-quote-card img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .mission-quote-card blockquote {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+    }
+
+    .mission-quote-card cite {
+      font-style: normal;
+      font-size: 14px;
+      color: #777777;
+    }
+
+    .mission-portrait {
+      border-radius: 28px;
+      overflow: hidden;
+      background: #141414;
+      min-height: 520px;
+    }
+
+    .mission-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Capability Categories */
+    .capability-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .capability-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 0, 0, 0.14);
+    }
+
+    .capability-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #f7f7f7;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .capability-icon img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .capability-card h3 {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .capability-card p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #777777;
+    }
+
+    /* Testimonials & Security Results */
+    .testimonials-layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 32px;
+    }
+
+    .rating-summary-card {
+      background: #111111;
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rating-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .rating-summary-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .rating-score {
+      font-size: 56px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 500;
+    }
+
+    .avatar-trail {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .avatar-trail img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #111111;
+    }
+
+    .testimonial-carousel-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .carousel {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .testimonial-slide {
+      scroll-snap-align: start;
+      flex: 0 0 380px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+      gap: 24px;
+    }
+
+    .testimonial-slide blockquote {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.4;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .testimonial-author img {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .testimonial-author strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .testimonial-author span {
+      display: block;
+      font-size: 13px;
+      color: #777777;
+    }
+
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .carousel-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .carousel-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .carousel-btn:hover {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .results-band {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .result-stat-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .result-stat-card strong {
+      display: block;
+      font-size: 40px;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .result-stat-card span {
+      font-size: 15px;
+      color: #777777;
+    }
+
+    /* Four-Step Process */
+    .process-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .process-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .process-step-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .process-step-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #f7f7f7;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .process-step-icon img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .process-step-card h3 {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .process-step-card p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #777777;
+    }
+
+    .process-step-num {
+      font: 500 13px/1 var(--mono);
+      color: #888888;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f7f7f7;
+    }
+
+    .process-visual-panel {
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      min-height: 440px;
+      background: #102424;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px;
+      color: #ffffff;
+    }
+
+    .process-visual-panel img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .process-visual-overlay {
+      position: relative;
+      z-index: 1;
+      background: rgba(17, 17, 17, 0.68);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .process-visual-overlay p {
+      font-size: 18px;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+
+    /* Team Section */
+    .team-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .team-card .media {
+      aspect-ratio: 3 / 3.7;
+      border-radius: 18px;
+      background: #161616;
+    }
+
+    .team-card-info {
+      padding: 20px 12px 10px;
+    }
+
+    .team-card-info h3 {
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+    }
+
+    .team-card-info p {
+      font-size: 14px;
+      color: #777777;
+      margin-top: 4px;
+    }
+
+    /* Pricing Section */
+    .pricing-header-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .billing-switch {
+      display: inline-flex;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #ffffff;
+      padding: 5px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .billing-switch button {
+      border: 0;
+      background: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .billing-switch button[aria-pressed="true"] {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .pricing-card {
+      padding: 32px;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .pricing-card.featured {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .pricing-card.featured .muted,
+    .pricing-card.featured .billing-note {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .pricing-tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pricing-tier-name {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .pricing-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font: 500 11px/1.2 var(--mono);
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .pricing-price-block {
+      margin-top: 20px;
+    }
+
+    .pricing-card strong {
+      display: block;
+      font-size: 46px;
+      line-height: 1.08;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+    }
+
+    .billing-note {
+      display: block;
+      font-size: 13px;
+      color: #777777;
+      margin-top: 6px;
+    }
+
+    .pricing-desc {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #777777;
+      margin-top: 16px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin: 0;
+      padding: 20px 0 0;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 15px;
+    }
+
+    .pricing-card.featured .pricing-features {
+      border-top-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pricing-card .split-button {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    /* Editorial / Insights Cards */
+    .insights-top-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .insight-card {
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .insight-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.12);
+    }
+
+    .insight-card .media {
+      aspect-ratio: 1.3;
+      border-radius: 18px;
+      background: #141414;
+    }
+
+    .insight-card-body {
+      padding: 22px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 16px;
+    }
+
+    .insight-card h3 {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+    }
+
+    .insight-card p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #777777;
+      margin-top: 8px;
+    }
+
+    /* FAQ Section */
+    .faq-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .faq-list {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 8px 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .accordion-item {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+    }
+
+    .accordion-item:last-child {
+      border-bottom: 0;
+    }
+
+    .accordion-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 20px;
+      padding: 26px 0;
+      background: none;
+      border: 0;
+      text-align: left;
+      font-size: 20px;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+    }
+
+    .accordion-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #f5f5f5;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .accordion-trigger[aria-expanded="true"] .accordion-icon {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .accordion-trigger svg {
+      transition: transform 0.25s ease;
+    }
+
+    .accordion-trigger[aria-expanded="true"] svg {
+      transform: rotate(45deg);
+    }
+
+    .accordion-panel {
+      padding: 0 0 26px;
+      max-width: 65ch;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #666666;
+    }
+
+    /* Contact Conversion Section */
+    .conversion-panel {
+      background: #ffffff;
+      border-radius: 32px;
+      padding: 56px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .conversion-panel h2 {
+      margin-bottom: 20px;
+    }
+
+    .conversion-panel .lead {
+      font-size: 19px;
+      line-height: 1.5;
+      color: #666666;
+      max-width: 480px;
+    }
+
+    .audit-form {
+      background: #f7f7f7;
+      border-radius: 24px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-notice {
+      font: 500 11px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #666666;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #333333;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #ffffff;
+      color: #111111;
+      font-size: 15px;
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: #b91c1c;
+      min-height: 16px;
+    }
+
+    .form-preview-result {
+      padding: 16px;
+      border-radius: 14px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Large Footer */
+    .site-footer {
+      background: #111111;
+      color: #ffffff;
+      border-radius: 32px 32px 0 0;
+      margin: 0 4px;
+      padding: 80px 0 40px;
+    }
+
+    .footer-top-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 40px;
+      padding-bottom: 64px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .footer-col h4 {
+      font: 500 12px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 16px;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.85);
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+
+    .footer-wordmark-wrap {
+      padding-block: 48px 32px;
+    }
+
+    .footer-wordmark-wrap img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Dialog Lightbox */
+    .lightbox {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #111111;
+      color: #ffffff;
+      width: min(1040px, calc(100vw - 32px));
+      padding: 16px;
+      border-radius: 24px;
+    }
+
+    .lightbox::backdrop {
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(12px);
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding-inline: 4px;
+    }
+
+    .lightbox-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      background: #000000;
+    }
+
+    /* Reveal Animations */
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-ready .reveal[data-pending] {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    /* Tablet Breakpoint: 810px through 1439.98px */
+    @media (min-width: 810px) and (max-width: 1439.98px) {
+      .hero h1 {
+        font-size: 54px;
+        line-height: 64.8px;
+      }
+
+      .hero-content {
+        max-width: 540px;
+      }
+
+      .hero-case {
+        width: 320px;
+      }
+
+      .hero-case .media {
+        width: 124px;
+      }
+
+      .overview-grid,
+      .results-band,
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .logo-band-inner,
+      .section-header,
+      .mission-grid,
+      .process-layout,
+      .faq-layout,
+      .conversion-panel {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .service-row {
+        grid-template-columns: 64px 1fr;
+        gap: 20px;
+      }
+
+      .service-row p,
+      .service-tags {
+        grid-column: 2;
+        justify-content: flex-start;
+      }
+
+      .testimonials-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-top-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Phone Breakpoint: below 810px */
+    @media (max-width: 809.98px) {
+      :root {
+        --gutter: 20px;
+        --section-space: 72px;
+      }
+
+      h1, h2 {
+        font-size: 40px;
+        line-height: 48px;
+        letter-spacing: -1.6px;
+      }
+
+      .site-nav {
+        inset: 20px 20px auto;
+      }
+
+      .nav-pill,
+      .nav-cta {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding: 108px 20px 24px;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+        gap: 28px;
+        min-height: calc(100svh - 8px);
+      }
+
+      .hero h1 {
+        font-size: 40px;
+        line-height: 48px;
+        letter-spacing: -1.6px;
+      }
+
+      .hero p {
+        font-size: 18px;
+        line-height: 25px;
+      }
+
+      .hero-case {
+        width: 100%;
+      }
+
+      .hero-case .media {
+        width: 112px;
+        min-height: 112px;
+      }
+
+      .hero-case .case-title {
+        font-size: 16px;
+      }
+
+      .section-header,
+      .logo-band-inner,
+      .mission-grid,
+      .process-layout,
+      .faq-layout,
+      .conversion-panel {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .intro-statement {
+        font-size: 32px;
+        line-height: 38.4px;
+        letter-spacing: -1.28px;
+      }
+
+      .overview-grid,
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .results-band,
+      .logo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .logo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric-card {
+        min-height: 200px;
+        padding: 24px;
+      }
+
+      .metric-card strong {
+        font-size: 44px;
+      }
+
+      .service-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 28px 0;
+      }
+
+      .service-tags {
+        justify-content: flex-start;
+      }
+
+      .dark-section {
+        border-radius: 24px;
+      }
+
+      .product-trailer {
+        aspect-ratio: 1.15;
+      }
+
+      .trailer-controls {
+        inset: auto 14px 14px 14px;
+      }
+
+      .testimonials-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .testimonial-slide {
+        flex-basis: min(84vw, 340px);
+        padding: 24px;
+      }
+
+      .process-step-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 24px;
+      }
+
+      .process-step-num {
+        justify-self: start;
+      }
+
+      .mission-portrait {
+        min-height: 360px;
+      }
+
+      .mission-quote-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+      }
+
+      .faq-list {
+        padding: 4px 20px;
+      }
+
+      .accordion-trigger {
+        font-size: 18px;
+      }
+
+      .conversion-panel {
+        padding: 28px 20px;
+      }
+
+      .audit-form {
+        padding: 20px;
+      }
+
+      .footer-top-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js-ready .reveal[data-pending] {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Adaptive Navigation -->
+  <header class="site-nav" aria-label="Primary navigation">
+    <a href="#top" class="brand-logo" aria-label="Systhems Home">
+      <img src="https://framerusercontent.com/images/NjNCgrQweDl5fNgtUoxiTDSO5VI.png?width=3949&height=755" alt="Systhems Logo" />
+    </a>
+
+    <nav class="nav-pill" aria-label="Section links">
+      <a href="#overview">About</a>
+      <a href="#cases">Cases</a>
+      <a href="#services">Services</a>
+      <a href="#nebula">Nebula™</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#insights">Insights</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="#contact" class="nav-cta" data-magnetic>
+        <span>Schedule audit</span>
+        <span class="arrow-box" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-controls="mobile-nav-drawer" aria-expanded="false" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6.5H17M3 13.5H17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-nav-drawer" class="mobile-menu" hidden>
+    <div class="mobile-menu-top">
+      <a href="#top" class="brand-logo" aria-label="Systhems Home">
+        <img src="https://framerusercontent.com/images/NjNCgrQweDl5fNgtUoxiTDSO5VI.png?width=3949&height=755" alt="Systhems Logo" />
+      </a>
+      <button type="button" class="mobile-menu-close" data-menu-close aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <nav class="menu-links" aria-label="Mobile section links">
+      <a href="#overview">About</a>
+      <a href="#cases">Cases</a>
+      <a href="#services">Services</a>
+      <a href="#nebula">Nebula™</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#insights">Insights</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div>
+      <a href="#contact" class="split-button" style="width:100%;justify-content:space-between;">
+        <span>Schedule security audit</span>
+        <span class="arrow-box" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- 1. Cinematic Flower-Video Hero -->
+    <section class="hero" data-nav-theme="dark" aria-label="Hero">
+      <video data-ambient muted playsinline loop autoplay preload="metadata" aria-hidden="true">
+        <source src="https://framerusercontent.com/assets/80PIIOMpqB8591cYrjxdDeoXkwE.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-shade" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h1>Enterprise protection built for modern threats</h1>
+        <p>Helping organizations detect vulnerabilities, prevent breaches, and maintain compliance in increasingly complex digital environments.</p>
+        <a href="#contact" class="split-button" data-magnetic>
+          <span>Work with us</span>
+          <span class="arrow-box" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <!-- Featured Case Teaser (Off-page link) -->
+      <a href="https://systhems.framer.ai/cases/global-banking-infrastructure-security" target="_blank" rel="noopener noreferrer" class="hero-case" aria-label="Featured case study: Global Banking Infrastructure Security">
+        <div class="media">
+          <img src="https://framerusercontent.com/images/wV9XIeJWIZFaZsuAp1755d3clv0.png?width=1402&height=1122" alt="Global Banking Infrastructure Security preview" />
+        </div>
+        <div class="case-label">
+          <span class="case-tag">
+            <span>Featured case</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="case-title">Global Banking Infrastructure Security</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- 2. Company Overview & Three Metric Cards -->
+    <section id="overview" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(01) Overview</span>
+          <p class="intro-statement">
+            Helping organizations detect vulnerabilities, prevent breaches, and maintain compliance <span class="soft">in increasingly complex digital environments.</span>
+          </p>
+        </div>
+
+        <div class="overview-grid reveal">
+          <div class="overview-visual-card">
+            <img src="https://framerusercontent.com/images/C0mPEWR1f64pJhL5Nbx45PcpMdU.png?width=960&height=1200" alt="Systhems security infrastructure defense" />
+            <div class="caption">
+              <strong>4,200+</strong> security incidents prevented annually across global organizations.
+            </div>
+          </div>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">Mitigated impact</span>
+              <span class="metric-dot" aria-hidden="true"></span>
+            </div>
+            <div>
+              <strong>$<span data-count="78">78</span>M</strong>
+              <p>Potential losses prevented through proactive threat detection and incident response.</p>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">Active coverage</span>
+              <span class="metric-dot" aria-hidden="true"></span>
+            </div>
+            <div>
+              <strong data-count="18400">18,400</strong>
+              <p>Protected endpoints across enterprise environments.</p>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">Precision rate</span>
+              <span class="metric-dot" aria-hidden="true"></span>
+            </div>
+            <div>
+              <strong data-count="99.98" data-decimals="2" data-suffix="%">99.98%</strong>
+              <p>Threat detection accuracy with continuous autonomous telemetry.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Client-Logo Band -->
+    <section class="logo-band editorial-section" data-nav-theme="light" aria-label="Trusted enterprise partners">
+      <div class="shell">
+        <div class="logo-band-inner reveal">
+          <p class="logo-band-caption">Trusted by security teams, financial institutions, and regulated enterprises worldwide.</p>
+          <div class="logo-grid">
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/YRSXm3SJogiRQ17ySIiaEsikb9I.png?width=777&height=189" alt="Enterprise partner logo 1" />
+            </div>
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/7jVenDYVITtlv5vXcIJgyNiQQw.png?width=640&height=224" alt="Enterprise partner logo 2" />
+            </div>
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/N64pdSUMS5VZEO1NpAYU9YLCXI.png?width=640&height=224" alt="Enterprise partner logo 3" />
+            </div>
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/dryKnzSeJwf1SZE0UbIvCcJxD84.png?width=640&height=224" alt="Enterprise partner logo 4" />
+            </div>
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/KraH5WLWKVmKnVkz092fap15ps.png?width=640&height=224" alt="Enterprise partner logo 5" />
+            </div>
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/7fcC8jUGl1vaGR98F4zeA8SRbv0.png?width=640&height=224" alt="Enterprise partner logo 6" />
+            </div>
+            <div class="logo-tile">
+              <img src="https://framerusercontent.com/images/71O7mejMrQMGkLd9CXo3jO1CM5w.png?width=640&height=224" alt="Enterprise partner logo 7" />
+            </div>
+            <div class="logo-tile stat-tile">
+              100+ Global Enterprise Clients
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Three Case-Study Cards -->
+    <section id="cases" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(02) Case studies</span>
+          <h2>Proven defense in high-stakes environments</h2>
+        </div>
+
+        <div class="grid grid-3 reveal">
+          <a href="https://systhems.framer.ai/cases/global-banking-infrastructure-security" target="_blank" rel="noopener noreferrer" class="case-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/wV9XIeJWIZFaZsuAp1755d3clv0.png?width=1402&height=1122" alt="Global Banking Infrastructure Security" />
+            </div>
+            <div class="copy">
+              <div>
+                <div class="case-card-meta">
+                  <span>Financial Services</span>
+                  <span>Zero-Trust Core</span>
+                </div>
+                <h3>Global Banking Infrastructure Security</h3>
+                <p>Protecting financial institutions from cyber threats across multi-region transaction rails.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read case study</span>
+                <span class="case-link-arrow" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a href="https://systhems.framer.ai/cases/healthcare-data-compliance" target="_blank" rel="noopener noreferrer" class="case-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/JhEmaWNXRQINcqaZW4k2kPI0hto.png?width=1200&height=673" alt="Healthcare Data Compliance" />
+            </div>
+            <div class="copy">
+              <div>
+                <div class="case-card-meta">
+                  <span>Healthcare Network</span>
+                  <span>HIPAA &amp; ISO 27001</span>
+                </div>
+                <h3>Healthcare Data Compliance</h3>
+                <p>Ensuring patient data protection and regulatory readiness across clinical systems.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read case study</span>
+                <span class="case-link-arrow" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a href="https://systhems.framer.ai/cases/cloud-infrastructure-hardening" target="_blank" rel="noopener noreferrer" class="case-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/TejgOVGwxT1BZRj4A1zFwMrYc9g.png?width=1597&height=985" alt="Cloud Infrastructure Hardening" />
+            </div>
+            <div class="copy">
+              <div>
+                <div class="case-card-meta">
+                  <span>Enterprise SaaS</span>
+                  <span>Multi-Cloud Mesh</span>
+                </div>
+                <h3>Cloud Infrastructure Hardening</h3>
+                <p>Securing cloud platforms for enterprise operations with automated posture enforcement.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read case study</span>
+                <span class="case-link-arrow" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Services Section -->
+    <section id="services" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(03) Services</span>
+          <div>
+            <h2>Enterprise protection built for modern threats</h2>
+            <p class="muted" style="font-size:19px;line-height:1.5;max-width:640px;margin-top:20px;">
+              Our cybersecurity specialists combine advanced tooling, threat intelligence, and strategic expertise to defend critical infrastructure and sensitive digital assets.
+            </p>
+          </div>
+        </div>
+
+        <div class="service-list reveal">
+          <article class="service-row">
+            <div class="service-icon-box">
+              <img src="https://framerusercontent.com/images/2xT725ab96Z7RHCzuD2wAO4YAw.png?width=96&height=96" alt="" />
+            </div>
+            <h3>Building and Optimizing Cloud Security</h3>
+            <p>Secure AWS, Azure, and hybrid environments with hardened identity boundaries, workload isolation, and continuous configuration posture monitoring.</p>
+            <div class="service-tags">
+              <span class="service-tag">AWS / Azure</span>
+              <span class="service-tag">Zero Trust</span>
+            </div>
+          </article>
+
+          <article class="service-row">
+            <div class="service-icon-box">
+              <img src="https://framerusercontent.com/images/Il1mvSWpHN6qgeINn5PDDTGzIs.png?width=96&height=96" alt="" />
+            </div>
+            <h3>Managed Security Operations Center (SOC)</h3>
+            <p>24/7 monitoring, threat detection, and incident response led by senior analysts with sub-15-minute triage and containment SLAs.</p>
+            <div class="service-tags">
+              <span class="service-tag">24/7 MDR</span>
+              <span class="service-tag">Rapid Containment</span>
+            </div>
+          </article>
+
+          <article class="service-row">
+            <div class="service-icon-box">
+              <img src="https://framerusercontent.com/images/K6KIoemWHyxxs3IQgMgbiI7URFw.png?width=96&height=96" alt="" />
+            </div>
+            <h3>Finding and Eliminating Threat Intelligence</h3>
+            <p>Actionable insights on emerging risks and adversary activity, combining dark-web telemetry, vulnerability research, and proactive hunting.</p>
+            <div class="service-tags">
+              <span class="service-tag">Threat Hunting</span>
+              <span class="service-tag">Adversary Intel</span>
+            </div>
+          </article>
+        </div>
+
+        <div style="margin-top:40px;" class="reveal">
+          <a href="#contact" class="split-button dark-btn">
+            <span>Work with us</span>
+            <span class="arrow-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Product-Trailer Section (Dark Panel — Nebula®) -->
+    <section id="nebula" class="section dark-section" data-nav-theme="dark">
+      <img class="product-bg-art" src="https://framerusercontent.com/images/VkIgD0m56xO7pzqdNRoB45aFCXQ.png?width=2880&height=1800" alt="A dark, moody black-and-white abstract landscape of misty, rolling waves in an atmospheric gradient." />
+
+      <div class="shell">
+        <div class="section-header reveal" style="margin-bottom:32px;">
+          <span class="eyebrow">(04) Nebula® Platform</span>
+          <div class="product-headline-row" style="margin-bottom:0;">
+            <h2>Experience Systhems™ Nebula®</h2>
+            <p class="product-subcopy">
+              Defending organizations through proactive security architecture, continuous monitoring, and intelligent threat response.
+            </p>
+          </div>
+        </div>
+
+        <div class="product-trailer reveal">
+          <video
+            id="nebula-inline-video"
+            data-ambient
+            muted
+            playsinline
+            loop
+            autoplay
+            preload="metadata"
+            poster="https://framerusercontent.com/images/if0J6eRLya5VvqDzYm4XCds48.png?width=1200&height=904"
+          >
+            <source src="https://framerusercontent.com/assets/G0NwzP4bivPvK55b3ubxNslUs.mp4" type="video/mp4" />
+          </video>
+
+          <div class="trailer-controls">
+            <span class="trailer-badge">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Nebula® Telemetry Engine · Live Preview</span>
+            </span>
+
+            <div class="trailer-buttons">
+              <button type="button" class="trailer-btn secondary-glass" data-trailer-toggle aria-controls="nebula-inline-video" aria-pressed="true">
+                <span>Pause / Play</span>
+              </button>
+              <button type="button" class="trailer-btn" data-open-dialog="nebula-lightbox">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 2.5L11.5 7L3 11.5V2.5Z" fill="currentColor"/></svg>
+                <span>Experience Nebula</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Mission Statement Section -->
+    <section id="mission" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(05) Our mission</span>
+          <div class="mission-grid">
+            <div class="mission-copy-col">
+              <div>
+                <p class="intro-statement">
+                  We believe cybersecurity should empower organizations, not slow them down. <span class="soft">By combining security expertise with operational efficiency, we help organizations stay protected while maintaining business agility and innovation.</span>
+                </p>
+                <div style="margin-top:36px;">
+                  <a href="#contact" class="split-button dark-btn">
+                    <span>Schedule audit</span>
+                    <span class="arrow-box" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="mission-quote-card">
+                <img src="https://framerusercontent.com/images/AuwFg1mWVa5cGWsPeAZ6b2gYMCI.png?width=1500&height=1875" alt="Jan Oblak, Chief Information Security Officer" />
+                <div>
+                  <blockquote>“Their team reduced our attack surface significantly while improving our security posture across every department.”</blockquote>
+                  <cite>Jan Oblak — Chief Information Security Officer</cite>
+                </div>
+              </div>
+            </div>
+
+            <div class="mission-portrait">
+              <img src="https://framerusercontent.com/images/nV2uLreTMzczMi9lmXqkZnSR0xk.png?width=2520&height=3280" alt="Black and white portrait of a bearded Black man wearing a cap and hoodie, styled with a motion blur effect." />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Capability Categories -->
+    <section id="capabilities" class="section editorial-section" data-nav-theme="light" style="padding-top:0;">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(06) Capabilities</span>
+          <h2>Full-spectrum defense across every layer</h2>
+        </div>
+
+        <div class="grid grid-4 reveal">
+          <article class="capability-card">
+            <div class="capability-icon">
+              <img src="https://framerusercontent.com/images/PuBS4TBOxtDpuU2rl8b4uY44DVs.png?width=96&height=96" alt="" />
+            </div>
+            <div>
+              <h3>Penetration Testing</h3>
+              <p>Identify vulnerabilities before attackers do through adversarial red-teaming and application audits.</p>
+            </div>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon">
+              <img src="https://framerusercontent.com/images/ySX9amtU1DsCzh38dJ1sBHctk0.png?width=96&height=96" alt="" />
+            </div>
+            <div>
+              <h3>Security Monitoring</h3>
+              <p>Continuous visibility across networks, endpoints, and cloud infrastructure with real-time alerting.</p>
+            </div>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon">
+              <img src="https://framerusercontent.com/images/VSYev6upzvJvlU191TIH5FAgr0A.png?width=96&height=96" alt="" />
+            </div>
+            <div>
+              <h3>Incident Response</h3>
+              <p>Rapid containment, forensic investigation, and recovery from cyber events 24/7.</p>
+            </div>
+          </article>
+
+          <article class="capability-card">
+            <div class="capability-icon">
+              <img src="https://framerusercontent.com/images/XOxCLusFQWnZzBuAapswR16egG4.png?width=96&height=96" alt="" />
+            </div>
+            <div>
+              <h3>Compliance &amp; Governance</h3>
+              <p>Navigate complex regulatory requirements including SOC 2, ISO 27001, HIPAA, and GDPR with confidence.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Testimonials and Security Results -->
+    <section id="testimonies" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(07) Testimonies</span>
+          <h2>We’ve delivered 56+ projects that help companies generate real results</h2>
+        </div>
+
+        <div class="testimonials-layout reveal">
+          <div class="rating-summary-card">
+            <img class="rating-bg-photo" src="https://framerusercontent.com/images/Ji7XFp3W1nyvXA8VVzaUO6ayo.png?width=904&height=1200" alt="" />
+            <div>
+              <span class="eyebrow" style="color:rgba(255,255,255,0.65);">Verified client score</span>
+              <div class="rating-score" style="margin-top:12px;">4.9<span style="font-size:28px;color:rgba(255,255,255,0.5);">/5.0</span></div>
+              <p style="margin-top:12px;color:rgba(255,255,255,0.75);font-size:15px;">100+ Trusted by Clients worldwide across finance, healthcare, and cloud SaaS.</p>
+            </div>
+
+            <div>
+              <div class="avatar-trail" aria-label="Client leadership portraits">
+                <img src="https://framerusercontent.com/images/y5XQeARobgSKJAD8zzctVnsRmxk.png?width=900&height=1200" alt="David Morgan" />
+                <img src="https://framerusercontent.com/images/u0B81jijFIydlgGQtIaB5jDsg.png?width=900&height=1200" alt="Sarah Mitchell" />
+                <img src="https://framerusercontent.com/images/L7HmWh0s7dpO7W2eu70fQ0sEoWw.jpg?width=784&height=1168" alt="Marcus Reed" />
+                <img src="https://framerusercontent.com/images/QDs0qwStPGGLg35uYA9nOTRPEs.png?width=900&height=1200" alt="Jennifer Collins" />
+                <img src="https://framerusercontent.com/images/cUvM0uDvadllHupMZ41z0acH3A.jpg?width=784&height=1168" alt="Michael Turner" />
+                <img src="https://framerusercontent.com/images/FybuXFy1WuKYNWvyQd9fohmnqA.jpg?width=784&height=1168" alt="Olivia Carter" />
+                <img src="https://framerusercontent.com/images/P1SpjBMVjimxFrIeByTBwHhDzdY.jpg?width=784&height=1168" alt="Daniel Brooks" />
+                <img src="https://framerusercontent.com/images/Rx0hRelM1ANmrC00txptDSQjQYE.jpg?width=784&height=1168" alt="Emma Richardson" />
+                <img src="https://framerusercontent.com/images/ag4chZBqJeZ9ABt4QnsWJOYA0i8.jpg?width=784&height=1168" alt="James Walker" />
+                <img src="https://framerusercontent.com/images/QKicam7O8q8RTYN1LX5pqPbubjk.jpg?width=784&height=1168" alt="Sophia Bennett" />
+                <img src="https://framerusercontent.com/images/IXY2cgjpj7wWLMvB6Z6JY4ZvnU.jpg?width=784&height=1168" alt="Enterprise security executive" />
+              </div>
+
+              <button type="button" class="split-button" style="margin-top:24px;width:100%;justify-content:space-between;" data-open-dialog="nebula-lightbox">
+                <span>Play client showcase</span>
+                <span class="arrow-box" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2.5L11.5 7L3 11.5V2.5Z" fill="currentColor"/></svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="testimonial-carousel-wrap" data-carousel>
+            <div class="carousel" role="region" aria-label="Client testimonials">
+              <article class="testimonial-slide">
+                <blockquote>“Their security team became an extension of ours. The visibility and protection they delivered transformed our security operations.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/y5XQeARobgSKJAD8zzctVnsRmxk.png?width=900&height=1200" alt="David Morgan" />
+                  <div>
+                    <strong>David Morgan</strong>
+                    <span>Chief Technology Officer</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“The penetration testing engagement uncovered critical issues our internal team had missed.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/u0B81jijFIydlgGQtIaB5jDsg.png?width=900&height=1200" alt="Sarah Mitchell" />
+                  <div>
+                    <strong>Sarah Mitchell</strong>
+                    <span>Head of Infrastructure</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“Their incident response team helped us contain and recover from a ransomware event with minimal disruption.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/L7HmWh0s7dpO7W2eu70fQ0sEoWw.jpg?width=784&height=1168" alt="Marcus Reed" />
+                  <div>
+                    <strong>Marcus Reed</strong>
+                    <span>Chief Information Security Officer</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“The managed detection service gave us confidence that threats would be identified before they became problems.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/QDs0qwStPGGLg35uYA9nOTRPEs.png?width=900&height=1200" alt="Jennifer Collins" />
+                  <div>
+                    <strong>Jennifer Collins</strong>
+                    <span>Director of IT Operations</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“From onboarding to execution, the process was seamless and the results exceeded expectations.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/cUvM0uDvadllHupMZ41z0acH3A.jpg?width=784&height=1168" alt="Michael Turner" />
+                  <div>
+                    <strong>Michael Turner</strong>
+                    <span>VP of Technology</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“Their expertise helped us strengthen compliance and pass audits with far less effort than expected.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/FybuXFy1WuKYNWvyQd9fohmnqA.jpg?width=784&height=1168" alt="Olivia Carter" />
+                  <div>
+                    <strong>Olivia Carter</strong>
+                    <span>Compliance Manager</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“We finally gained complete visibility across our infrastructure and reduced security blind spots.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/P1SpjBMVjimxFrIeByTBwHhDzdY.jpg?width=784&height=1168" alt="Daniel Brooks" />
+                  <div>
+                    <strong>Daniel Brooks</strong>
+                    <span>Head of Cybersecurity</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“Their proactive approach prevented multiple incidents and saved us significant operational costs.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/Rx0hRelM1ANmrC00txptDSQjQYE.jpg?width=784&height=1168" alt="Emma Richardson" />
+                  <div>
+                    <strong>Emma Richardson</strong>
+                    <span>Operations Director</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“The team communicated clearly, moved quickly, and delivered measurable improvements across our environment.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/ag4chZBqJeZ9ABt4QnsWJOYA0i8.jpg?width=784&height=1168" alt="James Walker" />
+                  <div>
+                    <strong>James Walker</strong>
+                    <span>Chief Operating Officer</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="testimonial-slide">
+                <blockquote>“Working with them felt like adding a world-class security department without hiring an internal team.”</blockquote>
+                <div class="testimonial-author">
+                  <img src="https://framerusercontent.com/images/QKicam7O8q8RTYN1LX5pqPbubjk.jpg?width=784&height=1168" alt="Sophia Bennett" />
+                  <div>
+                    <strong>Sophia Bennett</strong>
+                    <span>Managing Director</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel-nav">
+              <span class="eyebrow">Swipe or use arrows to browse 10 client reviews</span>
+              <div class="carousel-buttons">
+                <button type="button" class="carousel-btn" data-prev aria-label="Previous testimonial">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9L11 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="carousel-btn" data-next aria-label="Next testimonial">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 4L12 9L7 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Results Strip -->
+        <div class="results-band reveal">
+          <div class="result-stat-card">
+            <strong data-count="3.2" data-decimals="1" data-suffix="M+">3.2M+</strong>
+            <span>Endpoints actively monitored</span>
+          </div>
+          <div class="result-stat-card">
+            <strong data-count="99.97" data-decimals="2" data-suffix="%">99.97%</strong>
+            <span>Anomalies automatically detected</span>
+          </div>
+          <div class="result-stat-card">
+            <strong>$<span data-count="120">120</span>M</strong>
+            <span>Potential risk mitigated for clients</span>
+          </div>
+          <div class="result-stat-card">
+            <strong data-count="56" data-suffix="+">56+</strong>
+            <span>Enterprise deployments successfully</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Four-Step Process -->
+    <section id="process" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(08) Our process</span>
+          <h2>Proven results for every project, with a focus on achieving perfect continuous protection</h2>
+        </div>
+
+        <div class="process-layout reveal">
+          <div class="process-steps">
+            <article class="process-step-card">
+              <div class="process-step-icon">
+                <img src="https://framerusercontent.com/images/qOotKPyPb5cz61gGzl1TWcgjGI.png?width=96&height=96" alt="" />
+              </div>
+              <div>
+                <h3>Security Assessment</h3>
+                <p>Evaluate infrastructure, identify vulnerabilities, and establish security priorities.</p>
+              </div>
+              <span class="process-step-num">STEP 01</span>
+            </article>
+
+            <article class="process-step-card">
+              <div class="process-step-icon">
+                <img src="https://framerusercontent.com/images/W10WZZLnOl6SVNY5mlHsIqJyH8.png?width=96&height=96" alt="" />
+              </div>
+              <div>
+                <h3>Security Architecture</h3>
+                <p>Design scalable protection strategies aligned with business objectives.</p>
+              </div>
+              <span class="process-step-num">STEP 02</span>
+            </article>
+
+            <article class="process-step-card">
+              <div class="process-step-icon">
+                <img src="https://framerusercontent.com/images/OTTpg3FQkFafcwga3iZl69A7wA.png?width=96&height=96" alt="" />
+              </div>
+              <div>
+                <h3>Implementation &amp; Hardening</h3>
+                <p>Deploy controls, secure systems, and reduce attack surfaces.</p>
+              </div>
+              <span class="process-step-num">STEP 03</span>
+            </article>
+
+            <article class="process-step-card">
+              <div class="process-step-icon">
+                <img src="https://framerusercontent.com/images/P3tmqbUodHqpdZOoROBBi4hu6g.png?width=96&height=96" alt="" />
+              </div>
+              <div>
+                <h3>Continuous Monitoring</h3>
+                <p>Maintain ongoing visibility and rapid response capabilities.</p>
+              </div>
+              <span class="process-step-num">STEP 04</span>
+            </article>
+          </div>
+
+          <div class="process-visual-panel">
+            <img src="https://framerusercontent.com/images/nr7JQffAkKy6gWx9LPbW48.png?width=976&height=944" alt="Soft-focus orange flower bathed in warm light against a dark teal background." />
+            <div class="process-visual-overlay">
+              <span class="eyebrow" style="color:rgba(255,255,255,0.7);">Systhems™ Methodology</span>
+              <p>Structured, repeatable defense engineering tailored to zero-downtime enterprise environments.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Team Section -->
+    <section id="team" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal">
+          <span class="eyebrow">(09) Our team</span>
+          <div>
+            <h2>Systhems™ leadership</h2>
+            <p class="muted" style="font-size:19px;line-height:1.5;max-width:640px;margin-top:16px;">
+              Our multidisciplinary team works at the intersection of cybersecurity, infrastructure, risk management, and business continuity.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-4 reveal">
+          <article class="team-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/KQSbdI76iYzSi1qm9J8Cr8wiyuk.png?width=904&height=1200" alt="James Carter" />
+            </div>
+            <div class="team-card-info">
+              <h3>James Carter</h3>
+              <p>Director of Security Operations</p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/koUcC6eXLOuGIGPzl7IndNPhY.png?width=1055&height=1491" alt="Emma Richardson" />
+            </div>
+            <div class="team-card-info">
+              <h3>Emma Richardson</h3>
+              <p>Lead Threat Analyst</p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/Ji7XFp3W1nyvXA8VVzaUO6ayo.png?width=904&height=1200" alt="Daniel Brooks" />
+            </div>
+            <div class="team-card-info">
+              <h3>Daniel Brooks</h3>
+              <p>Cloud Security Architect</p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/y5XQeARobgSKJAD8zzctVnsRmxk.png?width=900&height=1200" alt="Jake Turner" />
+            </div>
+            <div class="team-card-info">
+              <h3>Jake Turner</h3>
+              <p>Compliance &amp; Risk Lead</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Four Pricing Offers -->
+    <section id="pricing" class="section editorial-section" data-nav-theme="light" data-billing>
+      <div class="shell">
+        <div class="section-header reveal" style="margin-bottom:24px;">
+          <span class="eyebrow">(10) Pricing</span>
+          <div class="pricing-header-bar" style="margin-bottom:0;">
+            <h2>Flexible protection for businesses at every stage</h2>
+            <div class="billing-switch" role="group" aria-label="Billing cadence">
+              <button type="button" data-period="yearly" aria-pressed="true">Annually (save 20%)</button>
+              <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-4 reveal">
+          <!-- Offer 1 -->
+          <article class="pricing-card">
+            <div>
+              <div class="pricing-tier-row">
+                <span class="pricing-tier-name">Essential</span>
+              </div>
+              <div class="pricing-price-block">
+                <strong data-price data-yearly="$950" data-monthly="$1,190">$950</strong>
+                <span class="billing-note" data-price data-yearly="Per month, billed annually" data-monthly="Per month, billed monthly">Per month, billed annually</span>
+              </div>
+              <p class="pricing-desc">For growing businesses seeking foundational protection.</p>
+              <ul class="pricing-features">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Security Monitoring</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Monthly Reports</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Vulnerability Scanning</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Email Support</span>
+                </li>
+              </ul>
+            </div>
+
+            <a href="#contact" class="split-button outline-btn">
+              <span>Schedule audit</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </a>
+          </article>
+
+          <!-- Offer 2 -->
+          <article class="pricing-card">
+            <div>
+              <div class="pricing-tier-row">
+                <span class="pricing-tier-name">Growth</span>
+              </div>
+              <div class="pricing-price-block">
+                <strong data-price data-yearly="$2,500" data-monthly="$3,125">$2,500</strong>
+                <span class="billing-note" data-price data-yearly="Per month, billed annually" data-monthly="Per month, billed monthly">Per month, billed annually</span>
+              </div>
+              <p class="pricing-desc">For scaling organizations requiring proactive defense.</p>
+              <ul class="pricing-features">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Everything in Essential</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Penetration Testing</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Threat Intelligence</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Priority Support</span>
+                </li>
+              </ul>
+            </div>
+
+            <a href="#contact" class="split-button outline-btn">
+              <span>Schedule audit</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </a>
+          </article>
+
+          <!-- Offer 3 (Featured Dark Card) -->
+          <article class="pricing-card featured">
+            <div>
+              <div class="pricing-tier-row">
+                <span class="pricing-tier-name">Pro</span>
+                <span class="pricing-badge">Most Popular</span>
+              </div>
+              <div class="pricing-price-block">
+                <strong data-price data-yearly="$5,000" data-monthly="$6,250">$5,000</strong>
+                <span class="billing-note" data-price data-yearly="Per month, billed annually" data-monthly="Per month, billed monthly">Per month, billed annually</span>
+              </div>
+              <p class="pricing-desc">Full-coverage managed operations and compliance leadership.</p>
+              <ul class="pricing-features">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Managed SOC</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Incident Response Retainer</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Compliance Support</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Dedicated Security Lead</span>
+                </li>
+              </ul>
+            </div>
+
+            <a href="#contact" class="split-button">
+              <span>Schedule audit</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </a>
+          </article>
+
+          <!-- Offer 4 -->
+          <article class="pricing-card">
+            <div>
+              <div class="pricing-tier-row">
+                <span class="pricing-tier-name">On the Go</span>
+              </div>
+              <div class="pricing-price-block">
+                <strong>Custom Plan</strong>
+                <span class="billing-note">Tailored enterprise engagement</span>
+              </div>
+              <p class="pricing-desc">Tailored security programs for enterprise organizations.</p>
+              <ul class="pricing-features">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Multi-region Coverage</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Dedicated Team</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Regulatory Framework Support</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Executive Security Reviews</span>
+                </li>
+              </ul>
+            </div>
+
+            <a href="#contact" class="split-button outline-btn">
+              <span>Schedule audit</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Editorial / Insights Cards -->
+    <section id="insights" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="section-header reveal" style="margin-bottom:32px;">
+          <span class="eyebrow">(11) Insights</span>
+          <div class="insights-top-bar" style="margin-bottom:0;">
+            <div>
+              <h2>Security intelligence &amp; briefings</h2>
+              <p class="muted" style="font-size:18px;line-height:1.5;margin-top:12px;">
+                Helping security leaders stay informed about emerging threats, compliance requirements, and security best practices.
+              </p>
+            </div>
+            <a href="https://systhems.framer.ai/insights" target="_blank" rel="noopener noreferrer" class="split-button outline-btn">
+              <span>View all insights</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-3 reveal">
+          <a href="https://systhems.framer.ai/insights/ransomware-resilience-2024" target="_blank" rel="noopener noreferrer" class="insight-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/r7hHLh9BPAqTdI2jEXiWUPoaH2I.png?width=1500&height=1130" alt="Ransomware Resilience 2024" />
+            </div>
+            <div class="insight-card-body">
+              <div>
+                <span class="eyebrow">Threat Defense</span>
+                <h3 style="margin-top:8px;">Ransomware Resilience 2024</h3>
+                <p>Strategies to safeguard businesses from ransomware threats and immutable recovery architectures.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read article</span>
+                <span class="case-link-arrow" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a href="https://systhems.framer.ai/insights/zero-trust-security-explained" target="_blank" rel="noopener noreferrer" class="insight-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/62e7wiUJiJNFhHi2Bl8OiSE7Lc.png?width=1199&height=580" alt="Zero Trust Security Explained" />
+            </div>
+            <div class="insight-card-body">
+              <div>
+                <span class="eyebrow">Architecture</span>
+                <h3 style="margin-top:8px;">Zero Trust Security Explained</h3>
+                <p>Understanding Zero Trust for modern organizations across distributed endpoints and identity providers.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read article</span>
+                <span class="case-link-arrow" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a href="https://systhems.framer.ai/insights/cloud-security-fundamentals" target="_blank" rel="noopener noreferrer" class="insight-card">
+            <div class="media">
+              <img src="https://framerusercontent.com/images/OyMiMZwZR3d6uD22lcwO7VFcys.png?width=1500&height=1875" alt="Cloud Security Fundamentals" />
+            </div>
+            <div class="insight-card-body">
+              <div>
+                <span class="eyebrow">Cloud Infrastructure</span>
+                <h3 style="margin-top:8px;">Cloud Security Fundamentals</h3>
+                <p>How to protect cloud infrastructure effectively without slowing engineering deployment velocity.</p>
+              </div>
+              <div class="case-link-footer">
+                <span>Read article</span>
+                <span class="case-link-arrow" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 10L10 4M10 4H5M10 4V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. FAQ Section -->
+    <section id="faq" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="faq-layout reveal">
+          <div>
+            <span class="eyebrow">(12) FAQ</span>
+            <h2 style="margin-top:16px;">Answers to popular questions</h2>
+            <p class="muted" style="font-size:18px;line-height:1.5;margin-top:16px;">
+              Find quick answers to common queries about our services, process, and how we can help you achieve your goals.
+            </p>
+          </div>
+
+          <div class="faq-list" data-accordion data-exclusive>
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="true" aria-controls="faq-panel-1">
+                <span>How quickly can you respond to a security incident?</span>
+                <span class="accordion-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+              <div id="faq-panel-1" class="accordion-panel">
+                Our response teams are available 24/7 and can begin containment procedures immediately after escalation, with critical telemetry triage initiated within 15 minutes.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-2">
+                <span>Do you provide penetration testing?</span>
+                <span class="accordion-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+              <div id="faq-panel-2" class="accordion-panel" hidden>
+                Yes. Our offensive security specialists conduct manual and automated penetration tests across web applications, APIs, cloud environments, and internal corporate networks, delivering prioritized remediation guidance.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-3">
+                <span>Can you help with compliance requirements?</span>
+                <span class="accordion-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+              <div id="faq-panel-3" class="accordion-panel" hidden>
+                We guide organizations through SOC 2 Type II, ISO 27001, HIPAA, GDPR, and PCI-DSS readiness—mapping technical controls, closing policy gaps, and supporting external audit evidence collection.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-4">
+                <span>Do you offer managed security services?</span>
+                <span class="accordion-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+              <div id="faq-panel-4" class="accordion-panel" hidden>
+                Yes. Our 24/7 Managed SOC provides continuous endpoint, identity, and network monitoring, active threat hunting, alert enrichment, and hands-on incident containment.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-5">
+                <span>Can you secure cloud environments?</span>
+                <span class="accordion-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+              <div id="faq-panel-5" class="accordion-panel" hidden>
+                We architect and harden AWS, Microsoft Azure, Google Cloud, and hybrid Kubernetes deployments using least-privilege IAM policies, network segmentation, and continuous posture management.
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-6">
+                <span>How do you measure security effectiveness?</span>
+                <span class="accordion-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+              </button>
+              <div id="faq-panel-6" class="accordion-panel" hidden>
+                Every engagement tracks mean time to detect (MTTD), mean time to contain (MTTC), attack-surface reduction metrics, vulnerability remediation velocity, and executive risk scorecards.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Contact Conversion Area -->
+    <section id="contact" class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="conversion-panel reveal">
+          <div>
+            <span class="eyebrow">(13) Get protected</span>
+            <h2 style="margin-top:16px;">Security isn’t optional. Resilience starts today.</h2>
+            <p class="lead">
+              Protect your business with a cybersecurity partner trusted by organizations worldwide. Request an infrastructure security audit with our engineering leads.
+            </p>
+          </div>
+
+          <form class="audit-form" id="audit-preview-form" novalidate>
+            <div class="form-notice">Local Interactive Preview — Validates locally in your browser; no data is transmitted externally.</div>
+
+            <div class="field-group">
+              <label for="audit-name">Full name</label>
+              <input id="audit-name" name="name" type="text" placeholder="Alex Mercer" required />
+              <span class="field-error" id="err-name" aria-live="polite"></span>
+            </div>
+
+            <div class="field-group">
+              <label for="audit-email">Work email</label>
+              <input id="audit-email" name="email" type="email" placeholder="alex@company.com" required />
+              <span class="field-error" id="err-email" aria-live="polite"></span>
+            </div>
+
+            <div class="field-group">
+              <label for="audit-scope">Primary focus</label>
+              <select id="audit-scope" name="scope">
+                <option value="Managed SOC & 24/7 Monitoring">Managed SOC &amp; 24/7 Monitoring</option>
+                <option value="Cloud Infrastructure Hardening">Cloud Infrastructure Hardening</option>
+                <option value="Penetration Testing & Red Team">Penetration Testing &amp; Red Team</option>
+                <option value="Compliance & Governance (SOC 2 / ISO)">Compliance &amp; Governance (SOC 2 / ISO)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="split-button dark-btn" style="width:100%;justify-content:space-between;">
+              <span>Request security audit</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+
+            <div id="audit-preview-output" class="form-preview-result" hidden aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 16. Large Footer -->
+  <footer class="site-footer" data-nav-theme="dark">
+    <div class="shell">
+      <div class="footer-top-grid">
+        <div>
+          <p style="font-size:20px;line-height:1.4;letter-spacing:-0.02em;max-width:340px;color:rgba(255,255,255,0.88);">
+            Proactive security architecture, continuous monitoring, and intelligent threat response for modern enterprises.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="#top">Home</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#nebula">Nebula™</a></li>
+            <li><a href="#cases">Cases</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#mission">Our Mission</a></li>
+            <li><a href="#process">Our Process</a></li>
+            <li><a href="#team">Team</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul class="footer-links">
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#insights">Insights</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Schedule Audit</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-wordmark-wrap">
+        <img src="https://framerusercontent.com/images/i8X1KUoQBAgAc983lSrs8iioETA.png?width=5360&height=1035" alt="Systhems Logo" />
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Systhems™ Security. All rights reserved.</span>
+        <span>24/7 Incident Response · SOC 2 Type II Certified</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Nebula® Video Lightbox Dialog -->
+  <dialog id="nebula-lightbox" class="lightbox" aria-label="Nebula Platform Showcase">
+    <div class="lightbox-bar">
+      <span class="eyebrow" style="color:rgba(255,255,255,0.75);">Systhems™ Nebula® — Product Trailer</span>
+      <button type="button" class="lightbox-close" data-close-dialog aria-label="Close video dialog">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      poster="https://framerusercontent.com/images/if0J6eRLya5VvqDzYm4XCds48.png?width=1200&height=904"
+    >
+      <source src="https://framerusercontent.com/assets/G0NwzP4bivPvK55b3ubxNslUs.mp4" type="video/mp4" />
+    </video>
+  </dialog>
+
+  <script>
+    function mountHomepage(root = document) {
+      const clean = [],
+        q = (s) => root.querySelector(s),
+        qa = (s) => [...root.querySelectorAll(s)];
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const on = (el, event, fn, options) => {
+        if (!el) return;
+        el.addEventListener(event, fn, options);
+        clean.push(() => el.removeEventListener(event, fn, options));
+      };
+
+      // Mobile menu
+      const toggle = q('[data-menu-toggle]'),
+        menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
+      if (toggle && menu) {
+        let previousFocus;
+        const setMenu = (open) => {
+          menu.hidden = !open;
+          toggle.setAttribute('aria-expanded', String(open));
+          document.body.classList.toggle('menu-open', open);
+          if (open) {
+            previousFocus = document.activeElement;
+            menu.querySelector('button,a,input')?.focus();
+          } else {
+            previousFocus?.focus();
+          }
+        };
+        on(toggle, 'click', () => setMenu(menu.hidden));
+        on(menu.querySelector('[data-menu-close]'), 'click', () => setMenu(false));
+        on(menu, 'click', (e) => {
+          if (e.target.closest('a')) setMenu(false);
+        });
+        on(document, 'keydown', (e) => {
+          if (menu.hidden) return;
+          if (e.key === 'Escape') setMenu(false);
+          if (e.key === 'Tab') {
+            const list = [...menu.querySelectorAll('button,a[href],input')].filter(
+              (el) => !el.hidden && el.getClientRects().length
+            );
+            if (!list.length) return;
+            const a = list[0],
+              z = list.at(-1);
+            if (e.shiftKey && document.activeElement === a) {
+              e.preventDefault();
+              z.focus();
+            } else if (!e.shiftKey && document.activeElement === z) {
+              e.preventDefault();
+              a.focus();
+            }
+          }
+        });
+        const mq = matchMedia('(min-width:810px)');
+        on(mq, 'change', (e) => {
+          if (e.matches && !menu.hidden) setMenu(false);
+        });
+        clean.push(() => document.body.classList.remove('menu-open'));
+      }
+
+      // Accordion groups
+      qa('[data-accordion]').forEach((group) =>
+        group.querySelectorAll('.accordion-trigger').forEach((button) =>
+          on(button, 'click', () => {
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            if (!panel) return;
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            if (open && group.hasAttribute('data-exclusive')) {
+              group.querySelectorAll('.accordion-trigger').forEach((other) => {
+                other.setAttribute('aria-expanded', 'false');
+                const p = document.getElementById(other.getAttribute('aria-controls'));
+                if (p) p.hidden = true;
+              });
+            }
+            button.setAttribute('aria-expanded', String(open));
+            panel.hidden = !open;
+          })
+        )
+      );
+
+      // Billing cadence switch
+      qa('[data-billing]').forEach((group) =>
+        group.querySelectorAll('[data-period]').forEach((button) =>
+          on(button, 'click', () => {
+            const period = button.dataset.period;
+            group
+              .querySelectorAll('[data-period]')
+              .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+            group.querySelectorAll('[data-price]').forEach((el) => {
+              const v = el.dataset[period];
+              if (v !== undefined) el.textContent = v;
+            });
+            group.dispatchEvent(new CustomEvent('billingchange', { detail: { period }, bubbles: true }));
+          })
+        )
+      );
+
+      // Testimonials carousel
+      qa('[data-carousel]').forEach((wrap) => {
+        const rail = wrap.querySelector('.carousel');
+        if (!rail) return;
+        const move = (dir) => {
+          const slide = rail.firstElementChild;
+          if (!slide) return;
+          const gap = parseFloat(getComputedStyle(rail).gap) || 0;
+          rail.scrollBy({
+            left: dir * (slide.getBoundingClientRect().width + gap),
+            behavior: reduced ? 'instant' : 'smooth',
+          });
+        };
+        on(wrap.querySelector('[data-prev]'), 'click', () => move(-1));
+        on(wrap.querySelector('[data-next]'), 'click', () => move(1));
+      });
+
+      // Video lightbox dialog
+      qa('[data-open-dialog]').forEach((button) =>
+        on(button, 'click', () => {
+          const dialog = document.getElementById(button.dataset.openDialog);
+          if (dialog && !dialog.open) {
+            dialog.showModal();
+            const vid = dialog.querySelector('video');
+            if (vid && !reduced) vid.play().catch(() => {});
+          }
+        })
+      );
+
+      qa('dialog').forEach((dialog) => {
+        on(dialog.querySelector('[data-close-dialog]'), 'click', () => dialog.close());
+        on(dialog, 'click', (e) => {
+          if (e.target !== dialog) return;
+          const r = dialog.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+            dialog.close();
+          }
+        });
+        on(dialog, 'close', () => {
+          dialog.querySelectorAll('video').forEach((v) => v.pause());
+        });
+      });
+
+      // Ambient videos
+      const videos = qa('video[data-ambient]');
+      videos.forEach((v) => {
+        v.muted = true;
+        v.playsInline = true;
+        v.loop = true;
+      });
+      const videoObserver = new IntersectionObserver(
+        (entries) =>
+          entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting && !reduced && !document.hidden) target.play().catch(() => {});
+            else target.pause();
+          }),
+        { threshold: 0.15 }
+      );
+      videos.forEach((v) => videoObserver.observe(v));
+      clean.push(() => {
+        videoObserver.disconnect();
+        videos.forEach((v) => v.pause());
+      });
+
+      on(document, 'visibilitychange', () => {
+        if (document.hidden) videos.forEach((v) => v.pause());
+        else
+          videos.forEach((v) => {
+            const r = v.getBoundingClientRect();
+            if (!reduced && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {});
+          });
+      });
+
+      // Scroll reveal
+      const reveal = new IntersectionObserver(
+        (entries) =>
+          entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting) {
+              target.removeAttribute('data-pending');
+              reveal.unobserve(target);
+            }
+          }),
+        { threshold: 0.08 }
+      );
+      if (!reduced) {
+        qa('.reveal').forEach((el) => {
+          if (el.getBoundingClientRect().top > innerHeight) {
+            el.setAttribute('data-pending', '');
+            reveal.observe(el);
+          }
+        });
+        document.documentElement.classList.add('js-ready');
+      }
+      clean.push(() => {
+        reveal.disconnect();
+        qa('[data-pending]').forEach((el) => el.removeAttribute('data-pending'));
+      });
+
+      // Metric counters
+      const counter = new IntersectionObserver(
+        (entries) =>
+          entries.forEach(({ target, isIntersecting }) => {
+            if (!isIntersecting) return;
+            counter.unobserve(target);
+            const end = Number(target.dataset.count),
+              start = performance.now(),
+              suffix = target.dataset.suffix || '';
+            let raf;
+            const draw = (now) => {
+              const t = reduced ? 1 : Math.min(1, (now - start) / 1200),
+                value = end * (1 - Math.pow(1 - t, 3));
+              target.textContent =
+                value.toLocaleString('en-US', {
+                  maximumFractionDigits: Number(target.dataset.decimals || 0),
+                }) + suffix;
+              if (t < 1) raf = requestAnimationFrame(draw);
+            };
+            raf = requestAnimationFrame(draw);
+            clean.push(() => cancelAnimationFrame(raf));
+          }),
+        { threshold: 0.4 }
+      );
+      qa('[data-count]').forEach((el) => counter.observe(el));
+      clean.push(() => counter.disconnect());
+
+      // Subtle magnetic hover on primary CTA buttons
+      qa('[data-magnetic]').forEach((el) => {
+        if (reduced || !matchMedia('(pointer:fine)').matches) return;
+        on(el, 'pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.12}px`;
+        });
+        on(el, 'pointerleave', () => (el.style.translate = '0 0'));
+      });
+
+      // Local validation for Audit Request preview form
+      const form = q('#audit-preview-form');
+      if (form) {
+        on(form, 'submit', (e) => {
+          e.preventDefault();
+          const nameInput = q('#audit-name');
+          const emailInput = q('#audit-email');
+          const scopeInput = q('#audit-scope');
+          const errName = q('#err-name');
+          const errEmail = q('#err-email');
+          const output = q('#audit-preview-output');
+
+          errName.textContent = '';
+          errEmail.textContent = '';
+          output.hidden = true;
+
+          let valid = true;
+          const nameVal = nameInput.value.trim();
+          const emailVal = emailInput.value.trim();
+
+          if (nameVal.length < 2) {
+            errName.textContent = 'Please enter your full name.';
+            valid = false;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            errEmail.textContent = 'Please enter a valid work email address.';
+            valid = false;
+          }
+
+          if (!valid) return;
+
+          output.textContent = `Local Preview Confirmed: Audit request prepared for ${nameVal} (${emailVal}) focusing on "${scopeInput.value}". No external request was sent.`;
+          output.hidden = false;
+        });
+      }
+
+      return () => {
+        clean.reverse().forEach((fn) => fn());
+        document.documentElement.classList.remove('js-ready');
+      };
+    }
+
+    function mountSysthems(root = document) {
+      const nav = root.querySelector('.site-nav');
+      let pending = false;
+      const update = () => {
+        pending = false;
+        if (!nav) return;
+        const y = nav.getBoundingClientRect().bottom;
+        const sections = [...root.querySelectorAll('[data-nav-theme]')];
+        const active = sections.find((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top <= y && r.bottom > y;
+        });
+        nav.classList.toggle('is-light', active?.dataset.navTheme === 'light');
+      };
+      const scroll = () => {
+        if (!pending) {
+          pending = true;
+          requestAnimationFrame(update);
+        }
+      };
+      window.addEventListener('scroll', scroll, { passive: true });
+      window.addEventListener('resize', scroll);
+      update();
+
+      const cleanup = [];
+      root.querySelectorAll('[data-trailer-toggle]').forEach((button) => {
+        const video = document.getElementById(button.getAttribute('aria-controls'));
+        if (!video) return;
+        const click = () => {
+          if (video.paused) {
+            video
+              .play()
+              .then(() => button.setAttribute('aria-pressed', 'true'))
+              .catch(() => {});
+          } else {
+            video.pause();
+            button.setAttribute('aria-pressed', 'false');
+          }
+        };
+        button.addEventListener('click', click);
+        cleanup.push(() => button.removeEventListener('click', click));
+      });
+
+      return () => {
+        window.removeEventListener('scroll', scroll);
+        window.removeEventListener('resize', scroll);
+        cleanup.forEach((fn) => fn());
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      mountHomepage(document);
+      mountSysthems(document);
+    });
+  </script>
+</body>
+</html>

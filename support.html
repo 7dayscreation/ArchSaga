@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Desk — ArchSaga Architects Directory</title>
+  <meta name="description" content="Get help with ArchSaga studio verification, logo uploads, client project briefs, and profile updates." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+  <!-- <link rel="stylesheet" href="https://use.typekit.net/YOUR_ADOBE_KIT_ID.css" /> -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="assets/css/archsaga-01.css" />
+</head>
+<body>
+
+  <!-- Shared Header Component (components/header.html) -->
+  <div id="site-header-mount" data-component="components/header.html"></div>
+
+  <main id="top">
+    <section class="subpage-hero subpage-hero--compact" data-nav-theme="dark">
+      <div class="shell">
+        <div class="breadcrumb-row">
+          <a href="archsaga-01.html">Home</a>
+          <span>/</span>
+          <span>Support &amp; Resolution Desk</span>
+        </div>
+        <h1>How Can Our Curation Team Help?</h1>
+        <p class="subpage-hero-lead">
+          Direct support for studio approval checks, logo optimization, Open Rate vs. Ask for Price updates, client brief privacy, or city directory corrections.
+        </p>
+      </div>
+    </section>
+
+    <section class="section editorial-section" data-nav-theme="light">
+      <div class="shell">
+        <div class="conversion-panel reveal">
+          <div>
+            <span class="eyebrow">(01) Support Desk</span>
+            <h2 style="font-size:48px;line-height:1.15;letter-spacing:-0.04em;margin-top:14px;">Submit a Support Ticket</h2>
+            <p class="lead" style="margin-bottom:28px;">
+              Tickets route directly to the ArchSaga Super Admin Support Queue managed by 7 Days Creation.
+            </p>
+            <div class="profile-spec-table">
+              <div class="profile-spec-row">
+                <span class="profile-spec-label">Studio Onboarding</span>
+                <span>COA / IIID / Tax ID checks &amp; horizontal WebP logo updates</span>
+              </div>
+              <div class="profile-spec-row">
+                <span class="profile-spec-label">Client Briefs</span>
+                <span>Report unresponsive listings or request curated local studio matches</span>
+              </div>
+              <div class="profile-spec-row">
+                <span class="profile-spec-label">DPDP &amp; Privacy</span>
+                <span>Profile removal, email correction, and consent management requests</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="audit-form" id="supportTicketForm">
+            <div class="form-notice">Local Preview &mdash; Connects to ArchSaga Admin Support Resolution Desk.</div>
+
+            <div class="field-group">
+              <label for="supTopic">Topic / Issue Category <span aria-hidden="true">*</span></label>
+              <select id="supTopic" name="topic" required>
+                <option value="Studio Verification / Approval">Studio Verification / Approval</option>
+                <option value="Logo Upload & Profile Edit">Logo Upload &amp; Profile Edit</option>
+                <option value="Client Requirement Inquiry">Client Requirement Inquiry</option>
+                <option value="Pricing Display (Open vs Ask for Price)">Pricing Display (Open vs Ask for Price)</option>
+                <option value="Report Listing / Privacy Request">Report Listing / Privacy Request</option>
+              </select>
+            </div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="supEmail">Your Email <span aria-hidden="true">*</span></label>
+                <input id="supEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="studio@example.com" required />
+              </div>
+              <div class="field-group">
+                <label for="supPriority">Urgency</label>
+                <select id="supPriority" name="priority">
+                  <option value="Normal">Normal (24h)</option>
+                  <option value="High">High (Same Day)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="supSubject">Subject <span aria-hidden="true">*</span></label>
+              <input id="supSubject" name="subject" type="text" placeholder="e.g. Update Ahmedabad studio logo" required />
+            </div>
+
+            <div class="field-group">
+              <label for="supDesc">Details <span aria-hidden="true">*</span></label>
+              <textarea id="supDesc" name="description" rows="4" placeholder="Describe your studio name, city, or client inquiry details..." required></textarea>
+            </div>
+
+            <button type="submit" class="split-button dark-btn" style="width:100%;justify-content:space-between;">
+              <span>Submit Support Request</span>
+              <span class="arrow-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+
+            <div id="supportTicketStatus" class="form-preview-result" hidden role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (components/footer.html) -->
+  <div id="site-footer-mount" data-component="components/footer.html"></div>
+
+  <script src="assets/js/archsaga-01.js"></script>
+  <script src="assets/js/archsaga-pages.js"></script>
+</body>
+</html>
