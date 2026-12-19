@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Status &mdash; Studio Dashboard &mdash; ArchSaga</title>
+  <meta name="description" content="Manage primary registered email, secondary recovery email, and credentials." />
+  <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
+
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../assets/css/theme-tokens.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+</head>
+
+<body class="dash-page" data-dash-page="verification">
+
+  <main class="dash-shell" aria-label="Studio Dashboard">
+    <!-- Left Curved Dark Stepper Sidebar -->
+    <aside class="dash-sidebar-panel" aria-label="Dashboard sections">
+      <div>
+        <div class="dash-brand-top">
+          <a href="../archsaga-01.html" class="dash-brand-chip" aria-label="ArchSaga Home">
+            <img src="assets/images/archsaga.svg" alt="ArchSaga Logo" />
+          </a>
+          <a href="notifications.html" class="dash-notif-btn" id="dashNotifBtn" aria-label="Open broadcast notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="dash-notif-count" id="dashNotifCount">3</span>
+          </a>
+        </div>
+
+        <nav class="dash-timeline" id="dashStepperNav" aria-label="Studio workspace navigation">
+          <a href="index.html" class="dash-step-item is-done" data-dash-tab="overview">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Overview</strong>
+              <span>Studio summary &amp; profile readiness</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="profile.html" class="dash-step-item is-done" data-dash-tab="profile">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Studio Profile</strong>
+              <span>Name, brand logo, city &amp; license</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="pricing.html" class="dash-step-item is-done" data-dash-tab="pricing">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Pricing &amp; Services</strong>
+              <span>Open rates or Ask for Price &amp; scope</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="projects.html" class="dash-step-item is-done" data-dash-tab="projects">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Portfolio Projects</strong>
+              <span>Built work &amp; builder credit tags</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="inquiries.html" class="dash-step-item is-done" data-dash-tab="inquiries">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Client Inquiries</strong>
+              <span>Matched project briefs via email</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="reviews.html" class="dash-step-item is-done" data-dash-tab="reviews">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Client Reviews</strong>
+              <span>Read-only ratings &amp; moderation requests</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="followers.html" class="dash-step-item is-done" data-dash-tab="followers">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Followers</strong>
+              <span>Members following your studio profile</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="verification.html" class="dash-step-item is-active" data-dash-tab="verification" aria-current="page">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Verification Status</strong>
+              <span>Website, email &amp; credential review</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i>
+              </span>
+            </span>
+          </a>
+          <a href="settings.html" class="dash-step-item" data-dash-tab="settings">
+            <span class="dash-step-dot" aria-hidden="true"></span>
+            <span class="dash-step-text">
+              <strong>Account Settings</strong>
+              <span>Google access, alerts &amp; security</span>
+              <span class="dash-step-progress" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i>
+              </span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="dash-sidebar-footer">
+        <a href="../auth.html">&larr; Sign Out</a>
+        <a href="../support.html">Need help?</a>
+      </div>
+    </aside>
+
+    <!-- Right Editorial Content Workspace -->
+    <section class="dash-main-panel" aria-live="polite">
+      <div class="dash-content-wrap" id="dashContentMount"></div>
+    </section>
+  </main>
+
+  <script src="assets/js/studio-dashboard.js"></script>
+</body>
+
+</html>

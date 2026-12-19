@@ -165,6 +165,7 @@
     card.setAttribute('data-city', item.city || '');
     card.setAttribute('data-status', status);
     card.setAttribute('data-website', item.website || '');
+    card.setAttribute('data-brief', item.brief || '');
     card.setAttribute('data-email', item.email || '');
     card.setAttribute('data-source', item.submission_source || 'admin');
     card.setAttribute('data-dpdp-consent', Number(item.dpdp_consent) === 1
@@ -486,6 +487,7 @@
     var country = card.getAttribute('data-country') || '';
     var status = card.getAttribute('data-status') || '';
     var website = card.getAttribute('data-website') || '';
+    var brief = card.getAttribute('data-brief') || '';
     var email = card.getAttribute('data-email') || '';
     var source = card.getAttribute('data-source') || 'admin';
     var dpdpConsent = card.getAttribute('data-dpdp-consent') || '—';
@@ -510,7 +512,8 @@
         '<div class="inspect-detail-item"><span>DPDP Act 2023 Consent</span><strong>' + esc(dpdpConsent + (dpdpAt ? ' · ' + dpdpAt : '')) + '</strong></div>' +
         (email ? '<div class="inspect-detail-item"><span>Email</span><strong>' + esc(email) + '</strong></div>' : '') +
         (email ? '<div class="inspect-detail-item"><span>Email Trust Check</span><strong>' + esc(emailTrust) + '</strong></div>' : '') +
-        (website ? '<div class="inspect-detail-item"><span>Website</span><strong>' + esc(website) + '</strong></div>' : '');
+        (website ? '<div class="inspect-detail-item"><span>Website</span><strong>' + esc(website) + '</strong></div>' : '') +
+        (brief ? '<div class="inspect-detail-item" style="grid-column:1 / -1;"><span>About / Short Brief</span><strong>' + esc(brief) + '</strong></div>' : '');
     }
 
     inspectModal.classList.add('open');

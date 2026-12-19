@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Reviews Moderation — ArchSaga Admin</title>
+  <meta name="description" content="Moderate Gmail-verified client reviews, approve pending submissions, and handle studio deletion requests.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR (rendered by assets/js/layout.js) -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- TOP BAR (rendered by assets/js/layout.js) -->
+      <header class="top-bar" id="topBar"></header>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <div class="page-breadcrumb">
+            <a href="dashboard.html"><i class="fas fa-home breadcrumb-icon"></i> Admin</a>
+            <span class="sep"><i class="fas fa-chevron-right"></i></span>
+            <a href="#">Client Reviews</a>
+          </div>
+          <h1 class="page-title">Client Reviews Moderation</h1>
+        </div>
+        <div class="page-actions">
+          <div class="settings-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="reviewsSearchInput" class="settings-search" placeholder="Search studio, reviewer, or project...">
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY METRICS -->
+      <div class="metrics-row" style="margin-bottom:20px;">
+        <div class="metric-card">
+          <div class="metric-label">Pending Approval</div>
+          <div class="metric-value tabular" id="revCountPending">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Delete Requests</div>
+          <div class="metric-value tabular" id="revCountDeleteReq">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Approved Live</div>
+          <div class="metric-value tabular" id="revCountApproved">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Rejected</div>
+          <div class="metric-value tabular" id="revCountRejected">0</div>
+        </div>
+      </div>
+
+      <!-- FILTER TABS -->
+      <div class="filter-toolbar-card" style="margin-bottom:20px;">
+        <div class="filter-toolbar-top" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <h2 class="filter-toolbar-title">Review Queue (<span class="tabular" id="revVisibleCount">0</span>)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="revFilterTabs">
+            <button type="button" class="btn-save btn-toolbar" data-rev-filter="all">All</button>
+            <button type="button" class="btn-test btn-toolbar" data-rev-filter="pending">Pending Approval</button>
+            <button type="button" class="btn-test btn-toolbar" data-rev-filter="delete_requested">Delete Requested</button>
+            <button type="button" class="btn-test btn-toolbar" data-rev-filter="approved">Approved</button>
+            <button type="button" class="btn-test btn-toolbar" data-rev-filter="rejected">Rejected</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REVIEWS TABLE -->
+      <div class="data-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID &amp; Date</th>
+                <th>Studio</th>
+                <th>Reviewer (Gmail Verified)</th>
+                <th>Rating &amp; Feedback</th>
+                <th>Status</th>
+                <th>Moderation Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reviewsTableBody">
+              <tr>
+                <td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">Loading client reviews...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="assets/js/layout.js?v=1.0"></script>
+  <script src="assets/js/reviews.js?v=1.0"></script>
+</body>
+
+</html>

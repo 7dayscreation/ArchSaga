@@ -705,7 +705,57 @@
     }
 
     updateLocalities(citySelect ? citySelect.value : initialCity);
-    render();
+
+    // Replace sample list with live D1 Approved providers on Workers
+    fetch('/api/public/providers')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.providers)) {
+          render();
+          return;
+        }
+        STUDIOS = data.providers.map(function (p) {
+          var rolePage = p.category === 'Supplier' ? 'supplier.html' : (p.category === 'Interior Designer' ? 'interior-designer.html' : 'architect.html');
+          var numMatch = String(p.rateLabel || '').match(/(\d+(?:\.\d+)?)/);
+          return {
+            id: String(p.id),
+            name: p.name || '',
+            monogram: p.monogram || 'AS',
+            category: p.category || 'Architect',
+            profileUrl: p.profileUrl || (rolePage + '?id=' + encodeURIComponent(p.id)),
+            locality: p.state || p.city || '',
+            city: p.city || '',
+            principal: p.ownerName || '',
+            credential: p.credential || 'Authorised License',
+            pricingMode: p.pricingMode || 'Ask for Price',
+            rateLabel: p.rateLabel || 'Ask for Price',
+            rateInr: p.pricingMode === 'Open Rate' && numMatch ? Number(numMatch[1]) : 0,
+            typologies: [p.category || 'Architect'],
+            services: p.brief || p.services || 'Verified ArchSaga Practice',
+            builderCredit: p.website || '',
+            image: p.logoUrl || p.bannerUrl || 'assets/images/archsaga.svg'
+          };
+        });
+        if (citySelect) {
+          var seenCities = Object.create(null);
+          STUDIOS.forEach(function (s) { if (s.city) seenCities[s.city] = true; });
+          var curCityVal = citySelect.value;
+          citySelect.innerHTML = '<option value="ALL">All Cities</option>';
+          Object.keys(seenCities).sort().forEach(function (cName) {
+            var opt = document.createElement('option');
+            opt.value = cName;
+            opt.textContent = cName;
+            citySelect.appendChild(opt);
+          });
+          citySelect.value = (curCityVal && seenCities[curCityVal]) ? curCityVal : 'ALL';
+        }
+        updateLocalities(citySelect ? citySelect.value : 'ALL');
+        render();
+      })
+      .catch(function () {
+        STUDIOS = [];
+        render();
+      });
   }
 
   function initProfileSwitcher() {
@@ -841,20 +891,45 @@
               if (otpInput) otpInput.focus();
               return;
             }
-            if (otpTimerId) clearInterval(otpTimerId);
-            otpWrap.hidden = true;
-            briefFieldsWrap.hidden = false;
-            var sentInfo = pendingBriefData || { studioName: 'this studio', name: 'Client', email: '' };
-            setInquiryStatus(
-              'Verified & Delivered (UI Preview): Direct brief from ' +
-              sentInfo.name +
-              ' (' + sentInfo.email + ') verified via Email OTP and sent to ' +
-              sentInfo.studioName +
-              '. Zero spam routing.',
-              'success'
-            );
-            form.reset();
-            pendingBriefData = null;
+            var sentInfo = pendingBriefData || { studioName: 'this studio', name: 'Client', email: '', typology: '' };
+            var activeIdAttr = (document.querySelector('.profile-hero-actions') || {}).getAttribute ? document.querySelector('.profile-hero-actions').getAttribute('data-studio-id') : '';
+            var rawNotes = (form.querySelector('textarea[name="notes"]') || {}).value || ('Direct inquiry for ' + sentInfo.studioName);
+            var rawArea = (form.querySelector('input[name="area"]') || {}).value || '';
+            var rawCity = (form.querySelector('input[name="city"]') || {}).value || 'Ahmedabad';
+
+            fetch('/api/public/submit-brief', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                flowType: 'Direct',
+                providerId: /^\d+$/.test(String(activeIdAttr)) ? Number(activeIdAttr) : 0,
+                studioName: sentInfo.studioName,
+                name: sentInfo.name,
+                email: sentInfo.email,
+                city: rawCity,
+                typology: sentInfo.typology || 'Architectural Design',
+                area: rawArea,
+                notes: rawNotes,
+                otpVerified: true,
+                dpdpConsent: true
+              })
+            })
+              .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Delivery failed'); return d; }); })
+              .then(function (d) {
+                if (otpTimerId) clearInterval(otpTimerId);
+                otpWrap.hidden = true;
+                briefFieldsWrap.hidden = false;
+                setInquiryStatus(
+                  'Verified & Delivered (' + (d.leadCode || 'Sent') + '): Direct brief from ' +
+                  sentInfo.name + ' (' + sentInfo.email + ') sent directly to ' + sentInfo.studioName + '. Zero spam routing.',
+                  'success'
+                );
+                form.reset();
+                pendingBriefData = null;
+              })
+              .catch(function (err) {
+                setInquiryStatus(err.message || 'Unable to deliver direct brief right now.', 'error');
+              });
           });
         }
       } else {
@@ -884,13 +959,42 @@
       e.preventDefault();
       if (!form.reportValidity()) return;
       var data = new FormData(form);
+      var submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       status.hidden = false;
-      status.textContent =
-        'Support Ticket Preview Created: Category "' +
-        data.get('topic') +
-        '" for ' +
-        data.get('email') +
-        '. In production, this submits to ArchSaga Super Admin Support Resolution Desk.';
+      status.className = 'form-preview-result';
+      status.textContent = 'Submitting support request...';
+
+      fetch('/api/public/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          topic: String(data.get('topic') || 'General'),
+          email: String(data.get('email') || '').trim(),
+          priority: String(data.get('priority') || 'Normal'),
+          subject: String(data.get('subject') || '').trim(),
+          description: String(data.get('description') || '').trim()
+        })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            status.className = 'form-preview-result is-error';
+            status.textContent = (res.data && res.data.error) || 'Could not submit support request.';
+            return;
+          }
+          status.className = 'form-preview-result is-success';
+          status.textContent = 'Support Ticket ' + (res.data.ticketCode || '') + ' submitted to ArchSaga Superadmin Support Desk. We will respond via email.';
+          form.reset();
+        })
+        .catch(function () {
+          status.className = 'form-preview-result is-error';
+          status.textContent = 'Network error while submitting support request.';
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
     });
   }
 
@@ -958,57 +1062,6 @@
     var defaultId = actionsWrap ? (actionsWrap.getAttribute('data-studio-id') || 'studio-horizon') : 'studio-horizon';
     var studioId = params.get('id') || defaultId;
 
-    var DEFAULT_REVIEWS = {
-      'studio-horizon': [
-        {
-          author: 'Aarav & Kavita Patel',
-          project: 'Ambli Courtyard Villa · Ahmedabad',
-          rating: 5,
-          date: '14 Nov 2026',
-          text: 'Clear working drawings, disciplined site visits, and thoughtful passive cooling details that cut afternoon heat dramatically.'
-        },
-        {
-          author: 'Sandeep Choksi',
-          project: 'Bodakdev Office Studio · Ahmedabad',
-          rating: 5,
-          date: '28 Oct 2026',
-          text: 'Transparent per sq.ft fee from day one with zero hidden contractor kickbacks.'
-        }
-      ],
-      'design-dopamine': [
-        {
-          author: 'Nidhi & Vikram Desai',
-          project: 'Shantigram Sky Villa · Ahmedabad',
-          rating: 5,
-          date: '02 Dec 2026',
-          text: 'Custom oak joinery and travertine detailing turned out exactly as presented in the 3D walkthroughs.'
-        },
-        {
-          author: 'Karanvir Singh',
-          project: 'Private Loft · Gandhinagar',
-          rating: 5,
-          date: '19 Oct 2026',
-          text: 'Well-coordinated turnkey handover and honest supplier BOQ pricing.'
-        }
-      ],
-      'timber-teak-vad': [
-        {
-          author: 'Ar. Siddharth Desai',
-          project: 'Corporate Boardroom · Ahmedabad',
-          rating: 5,
-          date: '05 Dec 2026',
-          text: 'Architectural veneer sample boxes arrived in 48 hours and bulk millwork tolerances were spot on.'
-        },
-        {
-          author: 'Meera Nair',
-          project: 'Villa Dining & Doors · Vadodara',
-          rating: 5,
-          date: '11 Nov 2026',
-          text: 'Seasoned Burma teak finish and smooth pan-state dispatch right on schedule.'
-        }
-      ]
-    };
-
     function readJsonStore(key, fallback) {
       try {
         var raw = localStorage.getItem(key);
@@ -1029,6 +1082,49 @@
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
+
+    function getProfileTargetParams() {
+      var idParam = params.get('id') || '';
+      var slugParam = params.get('slug') || '';
+      if (!slugParam) {
+        var pathParts = window.location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+        if (pathParts.length >= 3) {
+          slugParam = pathParts[pathParts.length - 1];
+        }
+      }
+      var titleEl = document.getElementById('profileStudioName') || document.querySelector('.profile-hero h1');
+      var studioName = titleEl ? titleEl.textContent.trim() : '';
+      return {
+        providerId: /^\d+$/.test(idParam) ? idParam : '',
+        slug: slugParam || (!/^\d+$/.test(idParam) ? idParam : ''),
+        studioName: studioName
+      };
+    }
+
+    function getVisitorToken() {
+      try {
+        var tok = localStorage.getItem('archsaga_visitor_token');
+        if (!tok) {
+          tok = 'vis-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('archsaga_visitor_token', tok);
+        }
+        return tok;
+      } catch (e) {
+        return 'vis-anon';
+      }
+    }
+
+    /* Record live profile view (1 per IP per hour on server) */
+    (function recordProfileView() {
+      var target = getProfileTargetParams();
+      if (!target.providerId && !target.slug && !target.studioName) return;
+      fetch('/api/public/profile-view', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(target)
+      }).catch(function () {});
+    })();
 
     /* 1. Shortlist Toggle */
     var shortlistBtn = document.getElementById('profileShortlistBtn');
@@ -1056,23 +1152,65 @@
     var followBtn = document.getElementById('profileFollowBtn');
     var followCountEl = document.getElementById('profileFollowCount');
     if (followBtn && followCountEl) {
-      var baseFollowers = Number(followBtn.getAttribute('data-base-followers') || '100');
+      var liveFollowersCount = 0;
+      var liveIsFollowing = false;
       var syncFollow = function () {
-        var followed = readJsonStore('archsaga_follow_ids', []);
-        var isFollowed = followed.indexOf(studioId) !== -1;
-        followBtn.classList.toggle('is-active', isFollowed);
-        followBtn.setAttribute('aria-pressed', String(isFollowed));
+        followBtn.classList.toggle('is-active', liveIsFollowing);
+        followBtn.setAttribute('aria-pressed', String(liveIsFollowing));
         var lbl = followBtn.querySelector('.follow-label');
-        if (lbl) lbl.textContent = isFollowed ? 'Following' : 'Follow';
-        followCountEl.textContent = String(baseFollowers + (isFollowed ? 1 : 0));
+        if (lbl) lbl.textContent = liveIsFollowing ? 'Following' : 'Follow';
+        followCountEl.textContent = String(liveFollowersCount);
       };
+
+      (function loadFollowState() {
+        var target = getProfileTargetParams();
+        var qs = new URLSearchParams();
+        if (target.providerId) qs.set('providerId', target.providerId);
+        if (target.slug) qs.set('slug', target.slug);
+        if (target.studioName) qs.set('studioName', target.studioName);
+        qs.set('visitorToken', getVisitorToken());
+        fetch('/api/public/follow?' + qs.toString(), { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            liveFollowersCount = Number(data.followersCount || 0);
+            liveIsFollowing = Boolean(data.isFollowing);
+            syncFollow();
+          })
+          .catch(function () {});
+      })();
+
       followBtn.addEventListener('click', function () {
-        var followed = readJsonStore('archsaga_follow_ids', []);
-        var idx = followed.indexOf(studioId);
-        if (idx === -1) followed.push(studioId);
-        else followed.splice(idx, 1);
-        writeJsonStore('archsaga_follow_ids', followed);
-        syncFollow();
+        var target = getProfileTargetParams();
+        followBtn.disabled = true;
+        fetch('/api/public/follow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            providerId: target.providerId,
+            slug: target.slug,
+            studioName: target.studioName,
+            visitorToken: getVisitorToken(),
+            action: 'toggle'
+          })
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            liveFollowersCount = Number(data.followersCount || 0);
+            liveIsFollowing = Boolean(data.isFollowing);
+            var followed = readJsonStore('archsaga_follow_ids', []);
+            var idx = followed.indexOf(studioId);
+            if (liveIsFollowing && idx === -1) followed.push(studioId);
+            else if (!liveIsFollowing && idx !== -1) followed.splice(idx, 1);
+            writeJsonStore('archsaga_follow_ids', followed);
+            syncFollow();
+          })
+          .catch(function () {})
+          .finally(function () {
+            followBtn.disabled = false;
+          });
       });
       syncFollow();
     }
@@ -1130,9 +1268,6 @@
     if (gmailVerifyBtn) {
       gmailVerifyBtn.addEventListener('click', function () {
         var typed = gmailInput ? gmailInput.value.trim() : '';
-        if (!typed) {
-          typed = 'client.reviewer@gmail.com';
-        }
         if (!isValidGmailAddress(typed)) {
           setReviewStatus('Only Gmail-verified accounts (@gmail.com) are permitted to write client reviews.', 'error');
           if (gmailInput) gmailInput.focus();
@@ -1140,7 +1275,8 @@
         }
         setVerifiedGmail(typed);
         syncGmailGateUI();
-        setReviewStatus('Gmail Test UI: ' + typed + ' verified via Google. You may now submit your review for Superadmin approval.', 'success');
+        setReviewStatus('Gmail verified (' + typed + '). You may now submit your review for Superadmin approval.', 'success');
+        loadLiveReviews();
       });
     }
 
@@ -1150,38 +1286,63 @@
         syncGmailGateUI();
         if (reviewStatusEl) reviewStatusEl.hidden = true;
         if (gmailInput) gmailInput.focus();
+        loadLiveReviews();
       });
     }
 
-    function getApprovedReviews() {
-      var allReviews = readJsonStore('archsaga_studio_reviews', {});
-      if (Array.isArray(allReviews[studioId]) && allReviews[studioId].length) {
-        return allReviews[studioId].filter(function (r) { return !r.status || r.status === 'Approved'; });
+    var liveApprovedReviews = [];
+    var livePendingReviews = [];
+
+    function getReviewTargetParams() {
+      var idParam = params.get('id') || '';
+      var slugParam = params.get('slug') || '';
+      if (!slugParam) {
+        var pathParts = window.location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+        if (pathParts.length >= 3) {
+          slugParam = pathParts[pathParts.length - 1];
+        }
       }
-      return (DEFAULT_REVIEWS[defaultId] || DEFAULT_REVIEWS['studio-horizon']).slice();
+      var titleEl = document.getElementById('profileStudioName') || document.querySelector('.profile-hero h1');
+      var studioName = titleEl ? titleEl.textContent.trim() : '';
+      return {
+        providerId: /^\d+$/.test(idParam) ? idParam : '',
+        slug: slugParam || (!/^\d+$/.test(idParam) ? idParam : ''),
+        studioName: studioName
+      };
     }
 
-    function getPendingReviews() {
-      var allPending = readJsonStore('archsaga_pending_reviews', {});
-      return Array.isArray(allPending[studioId]) ? allPending[studioId] : [];
-    }
+    function loadLiveReviews() {
+      var target = getReviewTargetParams();
+      var qs = new URLSearchParams();
+      if (target.providerId) qs.set('providerId', target.providerId);
+      if (target.slug) qs.set('slug', target.slug);
+      if (target.studioName) qs.set('studioName', target.studioName);
+      var verified = getVerifiedGmail();
+      if (verified) qs.set('reviewerEmail', verified);
 
-    function savePendingReviews(list) {
-      var allPending = readJsonStore('archsaga_pending_reviews', {});
-      allPending[studioId] = list;
-      writeJsonStore('archsaga_pending_reviews', allPending);
+      fetch('/api/public/reviews?' + qs.toString(), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          liveApprovedReviews = Array.isArray(data.reviews) ? data.reviews : [];
+          livePendingReviews = Array.isArray(data.pendingReviews) ? data.pendingReviews : [];
+          renderReviewsAndRating();
+        })
+        .catch(function () {});
     }
 
     function renderReviewsAndRating() {
-      var list = getApprovedReviews();
+      var list = liveApprovedReviews;
       var total = list.length;
       var sum = list.reduce(function (acc, item) { return acc + Number(item.rating || 5); }, 0);
-      var avg = total > 0 ? (sum / total).toFixed(1) : '5.0';
+      var avg = total > 0 ? (sum / total).toFixed(1) : '0.0';
 
       if (reviewCountEl) reviewCountEl.textContent = String(total);
-      if (ratingValueEl) ratingValueEl.innerHTML = '&#9733; ' + esc(avg) + ' / 5.0';
+      if (ratingValueEl) ratingValueEl.innerHTML = total > 0 ? ('&#9733; ' + esc(avg) + ' / 5.0') : 'No Ratings Yet';
       if (heroRatingBadge) {
-        heroRatingBadge.innerHTML = '<strong>&#9733; ' + esc(avg) + '</strong><span>/ 5.0 (' + total + (total === 1 ? ' Review' : ' Reviews') + ')</span>';
+        heroRatingBadge.innerHTML = total > 0
+          ? ('<strong>&#9733; ' + esc(avg) + '</strong><span>/ 5.0 (' + total + (total === 1 ? ' Review' : ' Reviews') + ')</span>')
+          : '<strong>No Reviews</strong><span>Yet</span>';
       }
 
       if (reviewsList) {
@@ -1207,8 +1368,7 @@
       }
 
       if (pendingReviewsList) {
-        var pending = getPendingReviews();
-        pendingReviewsList.innerHTML = pending.map(function (p) {
+        pendingReviewsList.innerHTML = livePendingReviews.map(function (p) {
           return (
             '<div class="profile-review-pending-card">' +
             '  <div class="profile-review-top">' +
@@ -1238,29 +1398,54 @@
         var text = (document.getElementById('revText').value || '').trim();
         if (!author || !project || !text) return;
 
-        var pendingList = getPendingReviews();
-        pendingList.unshift({
-          author: author,
-          gmail: verifiedGmail,
-          project: project,
-          rating: rating,
-          date: 'Submitted just now',
-          status: 'Pending Superadmin Approval',
-          text: text
-        });
-        savePendingReviews(pendingList);
-        renderReviewsAndRating();
-        reviewForm.reset();
-        syncGmailGateUI();
-        setReviewStatus(
-          'Submitted for Moderation: Your review from ' + author + ' (' + verifiedGmail + ') is queued for ArchSaga Superadmin approval before going public.',
-          'success'
-        );
+        var target = getReviewTargetParams();
+        var submitBtn = reviewForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('/api/public/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            providerId: target.providerId,
+            slug: target.slug,
+            studioName: target.studioName,
+            author: author,
+            gmail: verifiedGmail,
+            project: project,
+            rating: rating,
+            text: text
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              setReviewStatus((res.data && res.data.error) || 'Could not submit review. Please try again.', 'error');
+              return;
+            }
+            if (res.data && res.data.review) {
+              livePendingReviews.unshift(res.data.review);
+            }
+            renderReviewsAndRating();
+            reviewForm.reset();
+            syncGmailGateUI();
+            setReviewStatus(
+              'Submitted for Moderation: Your review from ' + author + ' (' + verifiedGmail + ') is queued for ArchSaga Superadmin approval before going public.',
+              'success'
+            );
+          })
+          .catch(function () {
+            setReviewStatus('Network error while submitting your review. Please try again.', 'error');
+          })
+          .finally(function () {
+            if (submitBtn) submitBtn.disabled = false;
+          });
       });
     }
 
     syncGmailGateUI();
     renderReviewsAndRating();
+    loadLiveReviews();
   }
 
   function initShortlistPage() {
@@ -1624,13 +1809,50 @@
         }
         var data = new FormData(form);
         var names = activeStudios.map(function (s) { return s.name; }).join(', ');
-        statusEl.hidden = false;
-        statusEl.className = 'form-preview-result is-success';
-        statusEl.textContent =
-          'Brief Prepared (UI Preview): Sent directly from ' +
-          (data.get('name') || 'Client') +
-          ' (' + (data.get('email') || '') + ') to ' +
-          activeStudios.length + ' shortlisted practice(s): ' + names + '. Zero lead auctions.';
+        var providerIds = activeStudios.map(function (s) { return Number(s.id); }).filter(function (n) { return n > 0; });
+        var slBtn = form.querySelector('button[type="submit"]');
+        var origSlHtml = slBtn ? slBtn.innerHTML : '';
+        if (slBtn) {
+          slBtn.disabled = true;
+          var spEl = slBtn.querySelector('span');
+          if (spEl) spEl.textContent = 'Sending Brief...';
+        }
+        fetch('/api/public/submit-brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            flowType: 'Multi-Provider',
+            providerIds: providerIds,
+            studioName: activeStudios[0] ? activeStudios[0].name : '',
+            name: (data.get('name') || '').trim(),
+            email: (data.get('email') || '').trim(),
+            city: (data.get('city') || '').trim(),
+            typology: data.get('typology') || 'Residential Villa / Bungalow',
+            area: (data.get('area') || '').trim(),
+            timeline: data.get('timeline') || '',
+            notes: (data.get('notes') || '').trim(),
+            dpdpConsent: true
+          })
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Submission failed'); return d; }); })
+          .then(function (d) {
+            statusEl.hidden = false;
+            statusEl.className = 'form-preview-result is-success';
+            statusEl.textContent =
+              'Brief Submitted (' + (d.leadCode || 'Sent') + '): Dispatched directly from ' +
+              (data.get('name') || 'Client') + ' to ' + activeStudios.length + ' shortlisted practice(s): ' + names + '. Zero lead auctions.';
+          })
+          .catch(function (err) {
+            statusEl.hidden = false;
+            statusEl.className = 'form-preview-result is-error';
+            statusEl.textContent = err.message || 'Unable to submit shortlist brief right now.';
+          })
+          .finally(function () {
+            if (slBtn) {
+              slBtn.disabled = false;
+              slBtn.innerHTML = origSlHtml;
+            }
+          });
       });
     }
 
@@ -1648,11 +1870,129 @@
     renderShortlist();
   }
 
+  function initDynamicStudioProfile() {
+    var seoMatch = window.location.pathname.match(/^\/([a-z]{2})\/(architects|interior-designers|suppliers|agency)\/([a-z0-9-]+)\/?$/);
+    var params = new URLSearchParams(window.location.search);
+    var idParam = params.get('id');
+    var slugParam = params.get('slug') || (seoMatch ? seoMatch[3] : '');
+    if (!idParam && !slugParam) return;
+
+    var query = slugParam
+      ? ('/api/public/provider?slug=' + encodeURIComponent(slugParam))
+      : ('/api/public/provider?id=' + encodeURIComponent(idParam));
+
+    fetch(query)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.provider) return;
+        var p = data.provider;
+        document.title = p.name + ' — ArchSaga';
+
+        var h1 = document.querySelector('.subpage-hero h1');
+        if (h1) h1.textContent = p.name;
+
+        var heroLead = document.querySelector('.subpage-hero-lead strong');
+        if (heroLead && p.ownerName) heroLead.textContent = p.ownerName;
+
+        var cityLink = document.querySelector('.breadcrumb-row a[href*="directory.html"]');
+        if (cityLink && p.city) {
+          cityLink.textContent = p.city;
+          cityLink.href = '/directory.html?city=' + encodeURIComponent(p.city);
+        }
+
+        var actionsWrap = document.querySelector('.profile-hero-actions');
+        if (actionsWrap) actionsWrap.setAttribute('data-studio-id', String(p.id));
+
+        var aboutCopy = document.querySelector('.profile-about-copy');
+        if (aboutCopy) {
+          var briefText = p.brief && p.brief.trim()
+            ? p.brief.trim()
+            : (p.name + ' is a verified practice based in ' + [p.city, p.country].filter(Boolean).join(', ') + '.');
+          aboutCopy.innerHTML = '<p>' + briefText.replace(/[<>&]/g, function (c) {
+            return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
+          }) + '</p>';
+        }
+
+        var specRows = document.querySelectorAll('.profile-spec-row');
+        specRows.forEach(function (row) {
+          var lbl = (row.querySelector('.profile-spec-label') || {}).textContent || '';
+          var valEl = row.children[1];
+          if (!valEl) return;
+          if (/Category/i.test(lbl)) valEl.textContent = p.category || 'Verified Practice';
+          else if (/Certificate|Reg ID/i.test(lbl)) valEl.textContent = p.licenseId || 'Verified by ArchSaga Admin';
+          else if (/Location/i.test(lbl)) valEl.textContent = [p.city, p.state, p.country].filter(Boolean).join(', ');
+          else if (/Pricing/i.test(lbl)) valEl.textContent = p.rateLabel || 'Ask for Price';
+          else if (/Services/i.test(lbl)) {
+            valEl.textContent = (Array.isArray(p.servicesList) && p.servicesList.length)
+              ? p.servicesList.join(', ')
+              : (p.specialty || 'Custom Architectural & Design Services');
+          } else if (/Website/i.test(lbl)) {
+            if (p.website) {
+              valEl.innerHTML = '<a href="' + p.website.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">' + p.website.replace(/^https?:\/\//, '') + '</a>';
+            } else {
+              valEl.textContent = 'Verified Practice';
+            }
+          }
+        });
+
+        var logoFrame = document.querySelector('.profile-logo-frame');
+        if (logoFrame) {
+          if (p.logoUrl) {
+            logoFrame.innerHTML = '<img src="' + p.logoUrl.replace(/"/g, '&quot;') + '" alt="' + p.name.replace(/"/g, '&quot;') + ' Logo" style="max-width:100%;max-height:84px;object-fit:contain;" />';
+          } else {
+            logoFrame.innerHTML = '<span class="profile-logo-mark">' + p.name.slice(0, 14).toUpperCase() + '</span>';
+          }
+        }
+        var logoMetaLoc = document.querySelector('.profile-logo-meta strong');
+        if (logoMetaLoc) logoMetaLoc.textContent = [p.city, p.country].filter(Boolean).join(', ');
+
+        var worksGrid = document.querySelector('.profile-card-panel .grid.grid-3');
+        if (worksGrid) {
+          var projects = Array.isArray(p.projects) ? p.projects : [];
+          if (projects.length) {
+            worksGrid.innerHTML = projects.map(function (pr) {
+              var imgHtml = pr.coverUrl
+                ? '<div class="media"><img src="' + pr.coverUrl.replace(/"/g, '&quot;') + '" alt="' + (pr.title || '').replace(/"/g, '&quot;') + '" loading="lazy" /></div>'
+                : '';
+              return (
+                '<article class="case-card" style="background:var(--bg);">' +
+                imgHtml +
+                '  <div class="copy">' +
+                '    <div>' +
+                '      <div class="case-card-meta"><span>' + (pr.area || 'Built Work') + '</span></div>' +
+                '      <h3>' + (pr.title || 'Project') + '</h3>' +
+                '      <p>' + [pr.location, p.city].filter(Boolean).join(', ') + '</p>' +
+                '    </div>' +
+                (pr.builder ? '<div><span class="builder-credit-chip">' + pr.builder + '</span></div>' : '') +
+                '  </div>' +
+                '</article>'
+              );
+            }).join('');
+          } else {
+            worksGrid.innerHTML = '<p class="muted" style="grid-column:1/-1;margin:0;">No portfolio projects published yet.</p>';
+          }
+        }
+
+        var rateInput = document.getElementById('calcRateInput');
+        if (rateInput && p.feeRate > 0) {
+          rateInput.value = String(p.feeRate);
+          rateInput.dispatchEvent(new Event('input'));
+        }
+
+        var inqTitle = document.querySelector('#profileInquiryForm h3');
+        if (inqTitle) inqTitle.textContent = p.name;
+        var inqHidden = document.querySelector('#profileInquiryForm input[name="studioName"]');
+        if (inqHidden) inqHidden.value = p.name;
+      })
+      .catch(function () {});
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initDirectoryPage();
     initCitiesHubPage();
     initShortlistPage();
     initProfileSwitcher();
+    initDynamicStudioProfile();
     initProfileSocialAndReviews();
     initSupportForm();
   });

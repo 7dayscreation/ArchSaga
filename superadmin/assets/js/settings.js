@@ -369,6 +369,68 @@
     }
   }
 
+  function collectThemeConfig() {
+    var getVal = function (id, fb) {
+      var el = document.getElementById(id);
+      return el && el.value ? el.value : fb;
+    };
+    return {
+      primary: getVal('themePrimaryColor', '#4A5D4E'),
+      secondary: getVal('themeSecondaryColor', '#1a1a1a'),
+      accent: getVal('themeAccentColor', '#667D6B'),
+      bg: getVal('themeBgColor', '#f7f7f7'),
+      text: getVal('themeTextColor', '#4A5D4E'),
+      link: getVal('themeLinkColor', '#4A5D4E'),
+      fontFamily: getVal('fontFamily', 'Satoshi'),
+      headingFont: getVal('headingFontFamily', 'Satoshi')
+    };
+  }
+
+  function applyAdminThemeLive(theme) {
+    if (!theme || typeof theme !== 'object') return;
+    var root = document.documentElement;
+    if (theme.primary) {
+      root.style.setProperty('--admin-primary', theme.primary);
+      root.style.setProperty('--dash-primary', theme.primary);
+      root.style.setProperty('--dash-lime', theme.primary);
+      root.style.setProperty('--dash-sidebar-bg', theme.primary);
+    }
+    if (theme.secondary) root.style.setProperty('--dash-secondary', theme.secondary);
+    if (theme.accent) root.style.setProperty('--dash-primary-light', theme.accent);
+    if (theme.fontFamily) {
+      root.style.setProperty('--dash-font', "'" + theme.fontFamily + "', 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif");
+    }
+    try { localStorage.setItem('archsaga_theme_cache_v1', JSON.stringify(theme)); } catch (e) {}
+  }
+
+  function hydrateThemeConfig(theme) {
+    if (!theme || typeof theme !== 'object') return;
+    var map = [
+      ['themePrimaryColor', theme.primary],
+      ['themeSecondaryColor', theme.secondary],
+      ['themeAccentColor', theme.accent],
+      ['themeBgColor', theme.bg],
+      ['themeTextColor', theme.text],
+      ['themeLinkColor', theme.link]
+    ];
+    map.forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el && pair[1] && /^#[0-9A-Fa-f]{6}$/.test(pair[1])) {
+        el.value = pair[1];
+        var hex = el.parentElement ? el.parentElement.querySelector('.color-hex-input') : null;
+        if (hex) hex.value = pair[1].toUpperCase();
+      }
+    });
+    if (theme.fontFamily && fontSelect) fontSelect.value = theme.fontFamily;
+    var headFontSel = document.getElementById('headingFontFamily');
+    if (theme.headingFont && headFontSel) headFontSel.value = theme.headingFont;
+    if (fontSelect && fontPreview) {
+      fontPreview.style.fontFamily = "'" + fontSelect.value + "', sans-serif";
+      fontPreview.textContent = 'The quick brown fox jumps over the lazy dog — ' + fontSelect.value;
+    }
+    applyAdminThemeLive(theme);
+  }
+
   document.querySelectorAll('[data-setting-card]').forEach(function (card) {
     var settingKey = card.getAttribute('data-setting-card');
     var saveBtn = card.querySelector('.settings-card-footer .btn-save');
@@ -380,14 +442,17 @@
       saveBtn.disabled = true;
       saveBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="margin-right:6px;"></i> Saving...';
 
+      var payloadValue = settingKey === 'theme_config' ? collectThemeConfig() : collectCardValues(card);
+
       apiCall('/api/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: settingKey, value: collectCardValues(card) })
+        body: JSON.stringify({ key: settingKey, value: payloadValue })
       })
         .then(function () {
+          if (settingKey === 'theme_config') applyAdminThemeLive(payloadValue);
           if (settingKey === 'payment_config') updateRazorpayBadge(window.__archsagaSecrets || {});
-          showSaveToast('Settings saved to Cloudflare D1!');
+          showSaveToast(settingKey === 'theme_config' ? 'Theme saved & synced to Frontend + Dashboard!' : 'Settings saved to Cloudflare D1!');
         })
         .catch(function (err) {
           showSaveToast(err.message || 'Failed to save settings.', true);
@@ -423,11 +488,8 @@
   if (themePreviewBtn) {
     themePreviewBtn.addEventListener('click', function (e) {
       e.preventDefault();
-      var themeCard = document.querySelector('[data-setting-card="theme_config"]');
-      if (!themeCard) return;
-      var colors = themeCard.querySelectorAll('input[type="color"]');
-      if (colors[0]) document.documentElement.style.setProperty('--dash-primary', colors[0].value);
-      if (colors[1]) document.documentElement.style.setProperty('--dash-secondary', colors[1].value);
+      var themeCfg = collectThemeConfig();
+      applyAdminThemeLive(themeCfg);
       if (fontSelect && fontPreview) {
         fontPreview.style.fontFamily = "'" + fontSelect.value + "', sans-serif";
       }
@@ -512,7 +574,11 @@
           // Hydrate all generic [data-setting-card] sections
           document.querySelectorAll('[data-setting-card]').forEach(function (card) {
             var key = card.getAttribute('data-setting-card');
-            if (key && s[key]) applyCardValues(card, s[key]);
+            if (key === 'theme_config' && s.theme_config && s.theme_config.primary) {
+              hydrateThemeConfig(s.theme_config);
+            } else if (key && s[key]) {
+              applyCardValues(card, s[key]);
+            }
           });
           updateRazorpayBadge(sec);
 

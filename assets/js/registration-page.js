@@ -74,6 +74,7 @@
   var pendingPayload = null;
   var otpTimerId = null;
   var googleVerified = false;
+  var googleVerificationToken = '';
   var regGoogleBtn = document.getElementById('regGoogleBtn');
   var regGoogleStatus = document.getElementById('regGoogleStatus');
   var regGoogleVerifiedBadge = document.getElementById('regGoogleVerifiedBadge');
@@ -523,24 +524,32 @@
       if (submitBtn) submitBtn.disabled = true;
       if (btnSpan) btnSpan.textContent = 'Submitting Practice...';
       pendingPayload.google_verified = true;
+      pendingPayload.dpdpConsent = true;
+      pendingPayload.emailVerificationToken = googleVerificationToken;
 
       fetch('/api/public/submit-studio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(pendingPayload)
       })
-        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (sData) {
+            if (!res.ok) throw new Error(sData.error || 'Submission failed. Please try again.');
+            return sData;
+          });
+        })
         .then(function (sData) {
           form.hidden = true;
-          if (successRef) successRef.textContent = (sData && sData.id) ? ('SUB-' + sData.id) : ('GOOG-' + Math.floor(1000 + Math.random() * 9000));
+          if (successRef) successRef.textContent = (sData && sData.id) ? ('SUB-' + sData.id) : 'SUBMITTED';
           if (successBox) successBox.classList.remove('is-hidden');
           setLeftStep(3);
         })
-        .catch(function () {
-          form.hidden = true;
-          if (successRef) successRef.textContent = 'GOOG-' + Math.floor(1000 + Math.random() * 9000);
-          if (successBox) successBox.classList.remove('is-hidden');
-          setLeftStep(3);
+        .catch(function (err) {
+          if (regGoogleStatus) {
+            regGoogleStatus.hidden = false;
+            regGoogleStatus.className = 'auth-status-box is-error';
+            regGoogleStatus.textContent = err.message || 'Unable to submit registration right now.';
+          }
         })
         .finally(function () {
           if (submitBtn) submitBtn.disabled = false;
@@ -677,6 +686,7 @@
 
   function clearGoogleTestState() {
     googleVerified = false;
+    googleVerificationToken = '';
     if (emailInput) {
       emailInput.readOnly = false;
       emailInput.value = '';
@@ -744,16 +754,21 @@
     })
     .catch(function () {});
 
-  if (regGoogleBtn) {
-    regGoogleBtn.addEventListener('click', function () {
+  // Hydrate Google-verified callback params on registration.html
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var gToken = params.get('google_token');
+    var gEmail = params.get('email');
+    var gName = params.get('name');
+    if (gToken && gEmail) {
       googleVerified = true;
-      var emailVal = (emailInput && emailInput.value.trim()) ? emailInput.value.trim() : 'studio.partner@gmail.com';
+      googleVerificationToken = gToken;
       if (emailInput) {
-        emailInput.value = emailVal;
+        emailInput.value = gEmail;
         emailInput.readOnly = true;
       }
-      if (ownerInput && !ownerInput.value.trim()) {
-        ownerInput.value = 'Ar. Aarav Patel';
+      if (ownerInput && gName && !ownerInput.value.trim()) {
+        ownerInput.value = gName;
       }
       if (regGoogleVerifiedBadge) regGoogleVerifiedBadge.classList.remove('is-hidden');
       if (regClearGoogleBtn) regClearGoogleBtn.classList.remove('is-hidden');
@@ -763,11 +778,53 @@
       if (regGoogleStatus) {
         regGoogleStatus.hidden = false;
         regGoogleStatus.className = 'auth-status-box is-success';
-        regGoogleStatus.textContent =
-          'Google verified (Test UI): Contact Email locked cleanly (' + emailVal + '). Pick your Category below, complete studio details, and submit without OTP.';
+        regGoogleStatus.textContent = 'Google email verified (' + gEmail + '). Select your category, complete studio details, and submit without OTP.';
       }
+      try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+    }
+  })();
+
+  if (regGoogleBtn) {
+    regGoogleBtn.addEventListener('click', function () {
+      regGoogleBtn.disabled = true;
+      window.location.href = '/api/studio/auth/google?mode=register';
     });
   }
+
+  // Sync live theme tokens from Superadmin D1/KV API
+  var applyRegTheme = function (theme) {
+    if (!theme || typeof theme !== 'object') return;
+    var root = document.documentElement;
+    if (theme.primary && /^#[0-9A-Fa-f]{6}$/.test(theme.primary)) {
+      root.style.setProperty('--brand', theme.primary);
+      root.style.setProperty('--accent', theme.primary);
+      root.style.setProperty('--hero-bg', theme.primary);
+      root.style.setProperty('--dark-bg', theme.primary);
+      root.style.setProperty('--dark-panel', theme.primary);
+      root.style.setProperty('--dash-sidebar-bg', theme.primary);
+      root.style.setProperty('--dash-btn-bg', theme.primary);
+    }
+    if (theme.bg && /^#[0-9A-Fa-f]{6}$/.test(theme.bg)) root.style.setProperty('--bg', theme.bg);
+    if (theme.text && /^#[0-9A-Fa-f]{6}$/.test(theme.text)) root.style.setProperty('--fg', theme.text);
+    if (theme.fontFamily) {
+      var stack = '"' + theme.fontFamily + '", "Satoshi", sans-serif';
+      root.style.setProperty('--sans', stack);
+      root.style.setProperty('--body', stack);
+      root.style.setProperty('--mono', stack);
+    }
+  };
+  try {
+    var cachedRegTheme = JSON.parse(localStorage.getItem('archsaga_theme_cache_v1') || 'null');
+    if (cachedRegTheme && cachedRegTheme.primary) applyRegTheme(cachedRegTheme);
+  } catch (e) {}
+  fetch('/api/public/theme')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.theme) return;
+      applyRegTheme(d.theme);
+      try { localStorage.setItem('archsaga_theme_cache_v1', JSON.stringify(d.theme)); } catch (e) {}
+    })
+    .catch(function () {});
 
   applyRoleConfig('Architect');
 })();

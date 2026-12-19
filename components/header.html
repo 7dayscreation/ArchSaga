@@ -1,6 +1,6 @@
 <!-- Fixed Adaptive Navigation -->
 <header class="site-nav" aria-label="Primary navigation">
-  <a href="archsaga-01.html#top" class="brand-logo" aria-label="ArchSaga Architects Directory Home">
+  <a href="/archsaga-01.html#top" class="brand-logo" aria-label="ArchSaga Architects Directory Home">
     <svg class="brand-logo-svg" viewBox="0 0 910.4 181" fill="currentColor" aria-hidden="true">
       <path d="M67,1.7l65.1,179h-22.4l-17-46.9H20c-4.5,12.3-12.4,34.2-17.1,46.9H0C16.5,135.3,48.7,47,65.1,1.7h1.9ZM56.3,33.8c-11.7,32.1-23.7,65.1-35.4,97.2h70.9c-6.6-18.1-28.5-78.2-35.4-97.2Z"/>
       <path d="M411.3,120.3h9.7c-31.6,95.7-161.6,70.8-163.7-27.3-4.4-85.4,105.3-130.1,153.4-54.3-4,3.6-9.6,2.8-11.4-2.5-12.8-28.6-49.1-40.2-77.9-30.9-31,11.8-41.9,49.2-40.5,79.6,1.4,41.1,27.8,95.4,75.4,92.2,28.5-4.8,51.5-28.1,55-56.9ZM457.6,1.3h21.1v178.7h-21.1v-95.1h-81.8v44.9h-21.1V41.1h21.1v41h81.8V1.3Z"/>
@@ -16,13 +16,13 @@
   </a>
 
   <nav class="nav-pill" aria-label="Primary links" hidden>
-    <a href="about.html">About</a>
-    <a href="directory.html">City Filter</a>
-    <a href="cities.html">All Cities</a>
-    <a href="architect.html">Architects</a>
-    <a href="interior-designer.html">Interiors</a>
-    <a href="supplier.html">Suppliers</a>
-    <a href="support.html">Support</a>
+    <a href="/about.html">About</a>
+    <a href="/directory.html">City Filter</a>
+    <a href="/cities.html">All Cities</a>
+    <a href="/architect.html">Architects</a>
+    <a href="/interior-designer.html">Interiors</a>
+    <a href="/supplier.html">Suppliers</a>
+    <a href="/support.html">Support</a>
   </nav>
 
   <div class="nav-actions">
@@ -43,52 +43,30 @@
       <div id="navCityMenu" class="nav-city-menu" aria-labelledby="navCityTrigger" hidden>
         <div class="nav-city-menu-head">
           <span class="eyebrow">Explore by City</span>
-          <a href="directory.html?city=ALL" class="nav-city-all-link" data-nav-city="ALL">All Cities &rarr;</a>
+          <a href="/directory.html?city=ALL" class="nav-city-all-link" data-nav-city="ALL">All Cities &rarr;</a>
         </div>
 
-        <div class="nav-city-menu-group">
+        <div class="nav-city-menu-group" id="navIndiaCitiesGroup" hidden>
           <span class="nav-city-group-label">India Hubs</span>
-          <div class="nav-city-grid">
-            <a href="directory.html?city=Ahmedabad" data-nav-city="Ahmedabad">Ahmedabad</a>
-            <a href="directory.html?city=Bengaluru" data-nav-city="Bengaluru">Bengaluru</a>
-            <a href="directory.html?city=Chandigarh" data-nav-city="Chandigarh">Chandigarh</a>
-            <a href="directory.html?city=Chennai" data-nav-city="Chennai">Chennai</a>
-            <a href="directory.html?city=Gandhinagar" data-nav-city="Gandhinagar">Gandhinagar</a>
-            <a href="directory.html?city=Hyderabad" data-nav-city="Hyderabad">Hyderabad</a>
-            <a href="directory.html?city=Jaipur" data-nav-city="Jaipur">Jaipur</a>
-            <a href="directory.html?city=Jodhpur" data-nav-city="Jodhpur">Jodhpur</a>
-            <a href="directory.html?city=Kolkata" data-nav-city="Kolkata">Kolkata</a>
-            <a href="directory.html?city=Mumbai" data-nav-city="Mumbai">Mumbai</a>
-            <a href="directory.html?city=Nashik" data-nav-city="Nashik">Nashik</a>
-            <a href="directory.html?city=Pune" data-nav-city="Pune">Pune</a>
-            <a href="directory.html?city=Rajkot" data-nav-city="Rajkot">Rajkot</a>
-            <a href="directory.html?city=Ratlam" data-nav-city="Ratlam">Ratlam</a>
-            <a href="directory.html?city=Surat" data-nav-city="Surat">Surat</a>
-            <a href="directory.html?city=Udaipur" data-nav-city="Udaipur">Udaipur</a>
-            <a href="directory.html?city=Vadodara" data-nav-city="Vadodara">Vadodara</a>
-          </div>
+          <div class="nav-city-grid" id="navIndiaCitiesGrid"></div>
         </div>
 
-        <div class="nav-city-menu-group">
+        <div class="nav-city-menu-group" id="navGlobalCitiesGroup" hidden>
           <span class="nav-city-group-label">Global Hubs</span>
-          <div class="nav-city-grid">
-            <a href="directory.html?city=Dubai" data-nav-city="Dubai">Dubai</a>
-            <a href="directory.html?city=London" data-nav-city="London">London</a>
-            <a href="directory.html?city=New%20York" data-nav-city="New York">New York</a>
-            <a href="directory.html?city=Singapore" data-nav-city="Singapore">Singapore</a>
-            <a href="directory.html?city=Tokyo" data-nav-city="Tokyo">Tokyo</a>
-          </div>
+          <div class="nav-city-grid" id="navGlobalCitiesGrid"></div>
         </div>
+
+        <p class="nav-city-empty" id="navCitiesEmpty" style="font-size:13px;color:var(--muted);margin:0;">Loading verified cities&hellip;</p>
       </div>
     </div>
 
-    <a href="shortlist.html" class="nav-shortlist-btn" aria-label="Shortlist" title="Shortlist">
+    <a href="/shortlist.html" class="nav-shortlist-btn" aria-label="Shortlist" title="Shortlist">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
       </svg>
     </a>
-    <a href="auth.html" class="nav-cta">
+    <a href="/auth.html" class="nav-cta" id="navLoginBtn">
       <span>Login</span>
       <span class="arrow-box" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -97,6 +75,44 @@
         </svg>
       </span>
     </a>
+
+    <div class="nav-account-wrap" id="navAccountWrap" hidden>
+      <button type="button" id="navAccountTrigger" class="nav-account-btn" aria-expanded="false" aria-controls="navAccountMenu" aria-label="Open studio account menu">
+        <span class="nav-account-avatar" id="navAccountAvatar" aria-hidden="true">AS</span>
+      </button>
+
+      <div id="navAccountMenu" class="nav-account-menu" aria-labelledby="navAccountTrigger" hidden>
+        <div class="nav-account-head">
+          <strong id="navAccountName">Studio Account</strong>
+          <span id="navAccountMeta">Verified Practice</span>
+          <small id="navAccountEmail"></small>
+        </div>
+
+        <div class="nav-account-links">
+          <a href="/dashboard/index.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/dashboard/profile.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Studio Profile</span>
+          </a>
+          <a href="/architect.html" id="navAccountPublicLink">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>View Public Profile</span>
+          </a>
+          <a href="/dashboard/inquiries.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>Client Inquiries</span>
+          </a>
+        </div>
+
+        <button type="button" class="nav-account-logout" id="navAccountLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
     <button type="button" class="menu-toggle" data-menu-toggle aria-controls="mobile-nav-drawer" aria-expanded="false"
       aria-label="Open menu">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -109,8 +125,8 @@
 <!-- Mobile Drawer -->
 <div id="mobile-nav-drawer" class="mobile-menu" hidden>
   <div class="mobile-menu-top">
-    <a href="archsaga-01.html#top" class="brand-logo" aria-label="ArchSaga Architects Directory Home">
-      <img src="assets/images/archsaga.svg" alt="ArchSaga Architects Directory" style="filter:invert(1);" />
+    <a href="/archsaga-01.html#top" class="brand-logo" aria-label="ArchSaga Architects Directory Home">
+      <img src="/assets/images/archsaga.svg" alt="ArchSaga Architects Directory" style="filter:invert(1);" />
     </a>
     <button type="button" class="mobile-menu-close" data-menu-close aria-label="Close menu">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -120,17 +136,17 @@
   </div>
 
   <nav class="menu-links" aria-label="Mobile section links">
-    <a href="about.html">About ArchSaga</a>
-    <a href="directory.html">City Filter Page</a>
-    <a href="cities.html">All Cities</a>
-    <a href="architect.html">Architect Profile</a>
-    <a href="interior-designer.html">Interior Designer Profile</a>
-    <a href="supplier.html">Supplier &amp; Furniture</a>
-    <a href="support.html">Support Desk</a>
+    <a href="/about.html">About ArchSaga</a>
+    <a href="/directory.html">City Filter Page</a>
+    <a href="/cities.html">All Cities</a>
+    <a href="/architect.html">Architect Profile</a>
+    <a href="/interior-designer.html">Interior Designer Profile</a>
+    <a href="/supplier.html">Supplier &amp; Furniture</a>
+    <a href="/support.html">Support Desk</a>
   </nav>
 
   <div>
-    <a href="auth.html" class="split-button" style="width:100%;justify-content:space-between;border-radius:999px;">
+    <a href="/auth.html" class="split-button" style="width:100%;justify-content:space-between;border-radius:999px;">
       <span>Login</span>
       <span class="arrow-box" style="border-radius:50%;" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">

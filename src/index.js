@@ -7,7 +7,10 @@
  */
 
 const SESSION_COOKIE_NAME = 'archsaga_admin_session';
+const STUDIO_SESSION_COOKIE = 'archsaga_studio_session';
 const GLOBE_CACHE_KEY = 'globe:countries:v4';
+const CITIES_CACHE_KEY = 'public:cities:v1';
+const PROVIDERS_CACHE_KEY = 'public:providers:v1';
 
 const GLOBE_COUNTRY_META = {
   India: { country: 'India', code: 'IN', coords: [78.96, 20.59] },
@@ -260,6 +263,84 @@ async function getPlatformSetting(env, key, fallback) {
     // Fall back cleanly if table or JSON is unavailable
   }
   return fallback;
+}
+
+const DEFAULT_THEME_CONFIG = {
+  primary: '#4A5D4E',
+  secondary: '#1a1a1a',
+  accent: '#667D6B',
+  bg: '#f7f7f7',
+  text: '#4A5D4E',
+  link: '#4A5D4E',
+  fontFamily: 'Satoshi',
+  headingFont: 'Satoshi'
+};
+
+const ALLOWED_THEME_FONTS = [
+  'Satoshi',
+  'DM Sans',
+  'Inter',
+  'Poppins',
+  'Roboto',
+  'Open Sans',
+  'Outfit',
+  'Nunito',
+  'Montserrat',
+  'Playfair Display'
+];
+
+function sanitizeHexColor(val, fallback) {
+  const s = String(val || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : fallback;
+}
+
+function sanitizeThemeFont(val, fallback) {
+  const s = String(val || '').trim();
+  const hit = ALLOWED_THEME_FONTS.find((f) => f.toLowerCase() === s.toLowerCase());
+  return hit || fallback;
+}
+
+function normalizeThemeConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    primary: sanitizeHexColor(src.primary, DEFAULT_THEME_CONFIG.primary),
+    secondary: sanitizeHexColor(src.secondary, DEFAULT_THEME_CONFIG.secondary),
+    accent: sanitizeHexColor(src.accent, DEFAULT_THEME_CONFIG.accent),
+    bg: sanitizeHexColor(src.bg, DEFAULT_THEME_CONFIG.bg),
+    text: sanitizeHexColor(src.text, DEFAULT_THEME_CONFIG.text),
+    link: sanitizeHexColor(src.link, DEFAULT_THEME_CONFIG.link),
+    fontFamily: sanitizeThemeFont(src.fontFamily, DEFAULT_THEME_CONFIG.fontFamily),
+    headingFont: sanitizeThemeFont(src.headingFont, DEFAULT_THEME_CONFIG.headingFont)
+  };
+}
+
+async function handlePublicTheme(env) {
+  const cacheKey = 'public:theme_config';
+  try {
+    const cached = await env.KV.get(cacheKey, 'json');
+    if (cached && typeof cached === 'object' && cached.primary) {
+      return jsonResponse(
+        { ok: true, theme: normalizeThemeConfig(cached), source: 'kv' },
+        200,
+        { 'Cache-Control': 'public, max-age=60' }
+      );
+    }
+  } catch {
+    // Fall back to D1
+  }
+
+  const stored = await getPlatformSetting(env, 'theme_config', DEFAULT_THEME_CONFIG);
+  const theme = normalizeThemeConfig(stored);
+  try {
+    await env.KV.put(cacheKey, JSON.stringify(theme), { expirationTtl: 3600 });
+  } catch {
+    // Ignore KV cache write failures
+  }
+  return jsonResponse(
+    { ok: true, theme, source: 'd1' },
+    200,
+    { 'Cache-Control': 'public, max-age=60' }
+  );
 }
 
 async function savePlatformSetting(env, key, value) {
@@ -694,6 +775,82 @@ async function handleAuth(request, url, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
+const COUNTRY_CODE_MAP = {
+  india: 'in',
+  in: 'in',
+  'united states': 'us',
+  usa: 'us',
+  us: 'us',
+  'united arab emirates': 'ae',
+  uae: 'ae',
+  ae: 'ae',
+  'united kingdom': 'uk',
+  uk: 'uk',
+  gb: 'uk',
+  singapore: 'sg',
+  sg: 'sg',
+  japan: 'jp',
+  jp: 'jp',
+  canada: 'ca',
+  ca: 'ca',
+  australia: 'au',
+  au: 'au',
+  germany: 'de',
+  de: 'de'
+};
+
+function countryToCode(country) {
+  const key = String(country || '').trim().toLowerCase();
+  if (COUNTRY_CODE_MAP[key]) return COUNTRY_CODE_MAP[key];
+  const letters = key.replace(/[^a-z]/g, '');
+  return letters.length >= 2 ? letters.slice(0, 2) : 'in';
+}
+
+function roleToCategorySlug(role) {
+  const r = String(role || '').trim().toLowerCase();
+  if (r === 'interior' || r === 'interior designer' || r === 'interiors') return 'interior-designers';
+  if (r === 'supplier' || r === 'suppliers') return 'suppliers';
+  if (r === 'agency') return 'agency';
+  return 'architects';
+}
+
+function slugifyStudioName(name) {
+  const s = String(name || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s || 'studio';
+}
+
+async function ensureProviderSlug(env, providerId, name, currentSlug) {
+  const existing = String(currentSlug || '').trim();
+  if (existing) return existing;
+  const base = slugifyStudioName(name);
+  let candidate = base;
+  let suffix = 2;
+  while (suffix < 50) {
+    const clash = await env.DB.prepare(
+      'SELECT id FROM providers WHERE slug = ? AND id != ? LIMIT 1'
+    ).bind(candidate, Number(providerId)).first();
+    if (!clash) break;
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  await env.DB.prepare('UPDATE providers SET slug = ? WHERE id = ?').bind(candidate, Number(providerId)).run().catch(() => {});
+  return candidate;
+}
+
+function buildProviderProfileUrl(row) {
+  if (!row) return '/architect.html';
+  const cc = countryToCode(row.country);
+  const cat = roleToCategorySlug(row.role || row.category);
+  const slug = String(row.slug || '').trim() || slugifyStudioName(row.name) || String(row.id || '');
+  return `/${cc}/${cat}/${slug}/`;
+}
+
 async function handlePublicGlobeCountries(request, env) {
   let payload = null;
 
@@ -712,7 +869,7 @@ async function handlePublicGlobeCountries(request, env) {
          GROUP BY country`
       ).all(),
       env.DB.prepare(
-        `SELECT id, name, owner_name, website, country, state, city, specialty, fee_display, rating, projects_count, banner_r2_key, logo_r2_key
+        `SELECT id, name, owner_name, website, country, state, city, specialty, fee_display, rating, projects_count, banner_r2_key, logo_r2_key, slug, role
          FROM providers
          WHERE role = 'Architect' AND status = 'Approved'
          ORDER BY rating DESC, projects_count DESC, id ASC`
@@ -720,7 +877,7 @@ async function handlePublicGlobeCountries(request, env) {
       env.DB.prepare(
         `SELECT role, COUNT(*) AS total_count
          FROM providers
-         WHERE status IN ('Approved', 'Pending')
+         WHERE status = 'Approved'
          GROUP BY role`
       ).all()
     ]);
@@ -755,8 +912,11 @@ async function handlePublicGlobeCountries(request, env) {
       const canonical = normalizeGlobeCountryName(studio.country);
       const entry = byCountry.get(canonical);
       if (!entry) continue;
+      const slug = await ensureProviderSlug(env, studio.id, studio.name, studio.slug);
       const studioObj = {
         id: studio.id,
+        slug,
+        profileUrl: buildProviderProfileUrl({ ...studio, slug }),
         name: studio.name || '',
         ownerName: studio.owner_name || '',
         website: studio.website || '',
@@ -768,7 +928,7 @@ async function handlePublicGlobeCountries(request, env) {
         feeDisplay: studio.fee_display || '',
         rating: Number(studio.rating || 0),
         projectsCount: Number(studio.projects_count || 0),
-        logoUrl: studio.logo_r2_key ? `/api/public/logo?id=${studio.id}` : '',
+        logoUrl: studio.logo_r2_key ? `/api/public/logo?id=${studio.id}&v=${encodeURIComponent(studio.logo_r2_key)}` : '',
         bannerUrl: studio.banner_r2_key ? `/api/media/${encodeURIComponent(studio.banner_r2_key)}` : ''
       };
       if (!entry.topStudio) {
@@ -807,6 +967,405 @@ async function handlePublicGlobeCountries(request, env) {
       country: normalizeGlobeCountryName(typeof cfGeo.country === 'string' ? cfGeo.country : '')
     }
   });
+}
+
+async function handlePublicProviders(env) {
+  let payload = null;
+  try {
+    payload = await env.KV.get(PROVIDERS_CACHE_KEY, 'json');
+  } catch {
+    payload = null;
+  }
+
+  if (!payload) {
+    const { results } = await env.DB.prepare(
+      `SELECT id, name, owner_name, role, specialty, website, country, state, city,
+              fee_display, rating, projects_count, logo_r2_key, banner_r2_key, brief, services_json, slug
+       FROM providers
+       WHERE status = 'Approved'
+       ORDER BY rating DESC, projects_count DESC, id ASC`
+    ).all();
+
+    const providers = [];
+    for (const p of results || []) {
+      const feeText = String(p.fee_display || '').trim() || 'Ask for Price';
+      const isAsk = feeText.toLowerCase().includes('ask');
+      const roleCat = p.role === 'Interior' ? 'Interior Designer' : (p.role || 'Architect');
+      const slug = await ensureProviderSlug(env, p.id, p.name, p.slug);
+      let svcList = [];
+      try { svcList = JSON.parse(p.services_json || '[]'); } catch { svcList = []; }
+      providers.push({
+        id: p.id,
+        slug,
+        profileUrl: buildProviderProfileUrl({ ...p, slug }),
+        name: p.name || '',
+        monogram: String(p.name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'AS',
+        ownerName: p.owner_name || '',
+        category: roleCat,
+        specialty: p.specialty || '',
+        website: p.website || '',
+        country: normalizeGlobeCountryName(p.country) || String(p.country || '').trim(),
+        state: p.state || '',
+        city: String(p.city || '').trim(),
+        credential: 'Authorised License',
+        pricingMode: isAsk ? 'Ask for Price' : 'Open Rate',
+        rateLabel: feeText,
+        rating: Number(p.rating || 0),
+        projectsCount: Number(p.projects_count || 0),
+        brief: p.brief || '',
+        servicesList: Array.isArray(svcList) ? svcList : [],
+        services: (Array.isArray(svcList) && svcList.length ? svcList.join(', ') : '') || p.specialty || 'Verified ArchSaga Practice',
+        logoUrl: p.logo_r2_key ? `/api/public/logo?id=${p.id}&v=${encodeURIComponent(p.logo_r2_key)}` : '',
+        bannerUrl: p.banner_r2_key ? `/api/media/${encodeURIComponent(p.banner_r2_key)}` : ''
+      });
+    }
+
+    payload = {
+      ok: true,
+      providers,
+      totalApproved: providers.length,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      await env.KV.put(PROVIDERS_CACHE_KEY, JSON.stringify(payload), { expirationTtl: 60 });
+    } catch {}
+  }
+
+  return jsonResponse(payload, 200, { 'Cache-Control': 'public, max-age=60' });
+}
+
+async function handlePublicProviderDetail(url, env) {
+  const id = Number(url.searchParams.get('id') || 0);
+  const slug = String(url.searchParams.get('slug') || '').trim().toLowerCase();
+  if (!id && !slug) {
+    return jsonResponse({ error: 'Provider id or slug is required.' }, 400);
+  }
+
+  let row = null;
+  if (id > 0) {
+    row = await env.DB.prepare(
+      `SELECT id, name, owner_name, role, specialty, website, country, state, city, license_number,
+              fee_display, rating, projects_count, logo_r2_key, banner_r2_key, brief, services_json, slug
+       FROM providers WHERE id = ? AND status = 'Approved' LIMIT 1`
+    ).bind(id).first();
+  } else {
+    row = await env.DB.prepare(
+      `SELECT id, name, owner_name, role, specialty, website, country, state, city, license_number,
+              fee_display, rating, projects_count, logo_r2_key, banner_r2_key, brief, services_json, slug
+       FROM providers WHERE lower(slug) = ? AND status = 'Approved' LIMIT 1`
+    ).bind(slug).first();
+    if (!row) {
+      // Fallback: match by generated slug from name
+      const { results } = await env.DB.prepare(
+        `SELECT id, name, owner_name, role, specialty, website, country, state, city, license_number,
+                fee_display, rating, projects_count, logo_r2_key, banner_r2_key, brief, services_json, slug
+         FROM providers WHERE status = 'Approved'`
+      ).all();
+      for (const candidate of results || []) {
+        if (slugifyStudioName(candidate.name) === slug) {
+          row = candidate;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!row) {
+    return jsonResponse({ error: 'Verified practice not found.' }, 404);
+  }
+
+  const resolvedSlug = await ensureProviderSlug(env, row.id, row.name, row.slug);
+  const { results: projRows } = await env.DB.prepare(
+    `SELECT id, title, location, area, builder_name, cover_r2_key, has_extra_images, has_video, created_at
+     FROM studio_projects WHERE provider_id = ? AND status = 'Active' ORDER BY id DESC`
+  ).bind(Number(row.id)).all();
+
+  const projects = (projRows || []).map((pr) => ({
+    id: pr.id,
+    title: pr.title || '',
+    location: pr.location || '',
+    area: pr.area || '',
+    builder: pr.builder_name || '',
+    coverUrl: pr.cover_r2_key ? `/api/public/project-image?id=${pr.id}&v=${encodeURIComponent(pr.cover_r2_key)}` : '',
+    hasExtraImages: Boolean(pr.has_extra_images),
+    hasVideo: Boolean(pr.has_video),
+    createdAt: pr.created_at || ''
+  }));
+
+  const feeText = String(row.fee_display || '').trim() || 'Ask for Price';
+  const isAsk = feeText.toLowerCase().includes('ask');
+  const numMatch = !isAsk ? feeText.match(/(\d+(?:\.\d+)?)/) : null;
+  let svcList = [];
+  try { svcList = JSON.parse(row.services_json || '[]'); } catch { svcList = []; }
+
+  return jsonResponse({
+    ok: true,
+    provider: {
+      id: row.id,
+      slug: resolvedSlug,
+      profileUrl: buildProviderProfileUrl({ ...row, slug: resolvedSlug }),
+      name: row.name || '',
+      ownerName: row.owner_name || '',
+      category: row.role === 'Interior' ? 'Interior Designer' : (row.role || 'Architect'),
+      specialty: row.specialty || '',
+      website: row.website || '',
+      country: normalizeGlobeCountryName(row.country) || String(row.country || '').trim(),
+      state: row.state || '',
+      city: String(row.city || '').trim(),
+      licenseId: row.license_number || '',
+      pricingMode: isAsk ? 'Ask for Price' : 'Open Rate',
+      rateLabel: feeText,
+      feeRate: numMatch ? Number(numMatch[1]) : 0,
+      rating: Number(row.rating || 0),
+      projectsCount: projects.length || Number(row.projects_count || 0),
+      brief: row.brief || '',
+      servicesList: Array.isArray(svcList) ? svcList : [],
+      logoUrl: row.logo_r2_key ? `/api/public/logo?id=${row.id}&v=${encodeURIComponent(row.logo_r2_key)}` : '',
+      projects
+    }
+  });
+}
+
+async function handlePublicProjectImage(url, env) {
+  const id = Number(url.searchParams.get('id') || 0);
+  if (!id) return jsonResponse({ error: 'Project id required.' }, 400);
+  const row = await env.DB.prepare(
+    "SELECT cover_r2_key FROM studio_projects WHERE id = ? AND status = 'Active' LIMIT 1"
+  ).bind(id).first();
+  if (!row || !row.cover_r2_key || !String(row.cover_r2_key).startsWith('providers/')) {
+    return jsonResponse({ error: 'Project image not found.' }, 404);
+  }
+  const object = await env.R2.get(String(row.cover_r2_key));
+  if (!object) return jsonResponse({ error: 'Image missing.' }, 404);
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('etag', object.httpEtag);
+  headers.set('cache-control', 'public, max-age=3600');
+  return new Response(object.body, { headers });
+}
+
+async function handlePublicBuilders(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, name, country, state, city, rera_id, website FROM builders WHERE status = 'Active' ORDER BY name ASC"
+  ).all();
+  return jsonResponse({ ok: true, builders: results || [] });
+}
+
+async function handleStudioProjects(request, url, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to manage portfolio projects.' }, 401);
+  }
+  const providerId = Number(auth.provider.id);
+
+  if (request.method === 'GET') {
+    const [projRes, builderRes] = await Promise.all([
+      env.DB.prepare(
+        `SELECT id, title, location, area, builder_name, cover_r2_key, has_extra_images, has_video, status, created_at
+         FROM studio_projects WHERE provider_id = ? ORDER BY id DESC`
+      ).bind(providerId).all(),
+      env.DB.prepare(
+        "SELECT id, name, city, country FROM builders WHERE status = 'Active' ORDER BY name ASC"
+      ).all()
+    ]);
+
+    const projects = (projRes?.results || []).map((pr) => ({
+      id: pr.id,
+      title: pr.title || '',
+      location: pr.location || '',
+      area: pr.area || '',
+      builder: pr.builder_name || 'Independent Private Client',
+      coverKey: pr.cover_r2_key || '',
+      coverUrl: pr.cover_r2_key ? `/api/public/project-image?id=${pr.id}&v=${encodeURIComponent(pr.cover_r2_key)}` : '',
+      hasExtraImages: Boolean(pr.has_extra_images),
+      hasVideo: Boolean(pr.has_video),
+      status: pr.status || 'Active',
+      createdAt: pr.created_at || ''
+    }));
+    return jsonResponse({ ok: true, projects, builders: builderRes?.results || [] });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const title = String(body?.title || '').trim();
+    if (!title) return jsonResponse({ error: 'Project Title is required.' }, 400);
+    const location = String(body?.location || '').trim();
+    const area = String(body?.area || '').trim();
+    const builderName = String(body?.builder || 'Independent Private Client').trim();
+    const rawCover = String(body?.coverKey || '').trim();
+    const coverKey = rawCover.startsWith('providers/projects/') ? rawCover : '';
+    const hasExtra = body?.hasExtraImages ? 1 : 0;
+    const hasVid = body?.hasVideo ? 1 : 0;
+
+    const res = await env.DB.prepare(
+      `INSERT INTO studio_projects (provider_id, title, location, area, builder_name, cover_r2_key, has_extra_images, has_video, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Active')`
+    ).bind(providerId, title, location, area, builderName, coverKey, hasExtra, hasVid).run();
+
+    const newId = res?.meta?.last_row_id;
+    await env.DB.prepare(
+      "UPDATE providers SET projects_count = (SELECT COUNT(*) FROM studio_projects WHERE provider_id = ? AND status = 'Active') WHERE id = ?"
+    ).bind(providerId, providerId).run();
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
+
+    return jsonResponse({
+      ok: true,
+      project: {
+        id: newId,
+        title,
+        location,
+        area,
+        builder: builderName,
+        coverKey,
+        coverUrl: coverKey ? `/api/public/project-image?id=${newId}&v=${encodeURIComponent(coverKey)}` : '',
+        hasExtraImages: Boolean(hasExtra),
+        hasVideo: Boolean(hasVid),
+        status: 'Active'
+      }
+    }, 201);
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    const projId = Number(body?.id || 0);
+    if (!projId) return jsonResponse({ error: 'Project id is required.' }, 400);
+    const existing = await env.DB.prepare(
+      'SELECT id FROM studio_projects WHERE id = ? AND provider_id = ? LIMIT 1'
+    ).bind(projId, providerId).first();
+    if (!existing) return jsonResponse({ error: 'Project not found.' }, 404);
+
+    const title = String(body?.title || '').trim();
+    if (!title) return jsonResponse({ error: 'Project Title is required.' }, 400);
+    const location = String(body?.location || '').trim();
+    const area = String(body?.area || '').trim();
+    const builderName = String(body?.builder || 'Independent Private Client').trim();
+    const hasExtra = body?.hasExtraImages ? 1 : 0;
+    const hasVid = body?.hasVideo ? 1 : 0;
+    const rawCover = body?.coverKey !== undefined ? String(body.coverKey || '').trim() : null;
+
+    if (rawCover !== null && (!rawCover || rawCover.startsWith('providers/projects/'))) {
+      await env.DB.prepare(
+        `UPDATE studio_projects
+         SET title = ?, location = ?, area = ?, builder_name = ?, cover_r2_key = ?, has_extra_images = ?, has_video = ?, updated_at = datetime('now')
+         WHERE id = ? AND provider_id = ?`
+      ).bind(title, location, area, builderName, rawCover, hasExtra, hasVid, projId, providerId).run();
+    } else {
+      await env.DB.prepare(
+        `UPDATE studio_projects
+         SET title = ?, location = ?, area = ?, builder_name = ?, has_extra_images = ?, has_video = ?, updated_at = datetime('now')
+         WHERE id = ? AND provider_id = ?`
+      ).bind(title, location, area, builderName, hasExtra, hasVid, projId, providerId).run();
+    }
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
+
+    const updated = await env.DB.prepare(
+      'SELECT id, title, location, area, builder_name, cover_r2_key, has_extra_images, has_video, status FROM studio_projects WHERE id = ?'
+    ).bind(projId).first();
+    return jsonResponse({
+      ok: true,
+      project: {
+        id: updated.id,
+        title: updated.title,
+        location: updated.location,
+        area: updated.area,
+        builder: updated.builder_name,
+        coverKey: updated.cover_r2_key || '',
+        coverUrl: updated.cover_r2_key ? `/api/public/project-image?id=${updated.id}&v=${encodeURIComponent(updated.cover_r2_key)}` : '',
+        hasExtraImages: Boolean(updated.has_extra_images),
+        hasVideo: Boolean(updated.has_video),
+        status: updated.status
+      }
+    });
+  }
+
+  if (request.method === 'DELETE') {
+    const projId = Number(url.searchParams.get('id') || 0);
+    if (!projId) return jsonResponse({ error: 'Project id is required.' }, 400);
+    await env.DB.prepare('DELETE FROM studio_projects WHERE id = ? AND provider_id = ?').bind(projId, providerId).run();
+    await env.DB.prepare(
+      "UPDATE providers SET projects_count = (SELECT COUNT(*) FROM studio_projects WHERE provider_id = ? AND status = 'Active') WHERE id = ?"
+    ).bind(providerId, providerId).run();
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
+    return jsonResponse({ ok: true, deleted: projId });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+
+
+async function handleStudioUploadProjectCover(request, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to upload project images.' }, 401);
+  }
+  const contentType = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+  const ext = extMap[contentType];
+  if (!ext) return jsonResponse({ error: 'Only PNG, JPG, or WEBP project images are allowed.' }, 400);
+  const data = await request.arrayBuffer();
+  if (!data || data.byteLength === 0) return jsonResponse({ error: 'Uploaded image is empty.' }, 400);
+  if (data.byteLength > 3 * 1024 * 1024) return jsonResponse({ error: 'Project cover image max size is 3 MB.' }, 400);
+
+  const key = `providers/projects/${Number(auth.provider.id)}-${Date.now()}-${generateRandomToken(4)}.${ext}`;
+  const uploaded = await env.R2.put(key, data, { httpMetadata: { contentType } });
+  return jsonResponse({ ok: true, key: uploaded.key }, 201);
+}
+
+async function handlePublicCities(request, env) {
+  let payload = null;
+  try {
+    payload = await env.KV.get(CITIES_CACHE_KEY, 'json');
+  } catch {
+    payload = null;
+  }
+
+  if (!payload) {
+    const { results } = await env.DB.prepare(
+      `SELECT city, country, COUNT(*) AS studio_count,
+              SUM(CASE WHEN role = 'Architect' THEN 1 ELSE 0 END) AS architects,
+              SUM(CASE WHEN role = 'Interior Designer' THEN 1 ELSE 0 END) AS interiors,
+              SUM(CASE WHEN role = 'Supplier' THEN 1 ELSE 0 END) AS suppliers
+       FROM providers
+       WHERE status = 'Approved' AND TRIM(COALESCE(city, '')) != ''
+       GROUP BY city, country
+       ORDER BY studio_count DESC, city ASC`
+    ).all();
+
+    const cities = (results || []).map((row) => ({
+      city: String(row.city || '').trim(),
+      country: normalizeGlobeCountryName(row.country) || String(row.country || '').trim(),
+      count: Number(row.studio_count || 0),
+      architects: Number(row.architects || 0),
+      interiors: Number(row.interiors || 0),
+      suppliers: Number(row.suppliers || 0)
+    })).filter((c) => c.city);
+
+    payload = {
+      ok: true,
+      cities,
+      totalApprovedCities: cities.length,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      await env.KV.put(CITIES_CACHE_KEY, JSON.stringify(payload), { expirationTtl: 60 });
+    } catch {}
+  }
+
+  const cfGeo = request.cf || {};
+  return jsonResponse(
+    {
+      ...payload,
+      geo: {
+        city: typeof cfGeo.city === 'string' ? cfGeo.city : '',
+        country: normalizeGlobeCountryName(typeof cfGeo.country === 'string' ? cfGeo.country : '')
+      }
+    },
+    200,
+    { 'Cache-Control': 'public, max-age=60' }
+  );
 }
 
 async function handlePublicCountryRules(env) {
@@ -1061,6 +1620,1450 @@ async function handlePublicVerifyStudioOtp(request, env) {
     emailVerificationToken
   });
 }
+
+function formatPublicStudioSessionRow(row) {
+  if (!row) return null;
+  const feeText = String(row.fee_display || '').trim() || 'Ask for Price';
+  const isAsk = feeText.toLowerCase().includes('ask');
+  const numMatch = !isAsk ? feeText.match(/(\d+(?:\.\d+)?)/) : null;
+  let svcList = [];
+  try { svcList = JSON.parse(row.services_json || '[]'); } catch { svcList = []; }
+  return {
+    id: row.id,
+    name: row.name || '',
+    owner: row.owner_name || '',
+    category: row.role === 'Interior' ? 'Interior Designer' : (row.role || 'Architect'),
+    specialty: row.specialty || '',
+    email: row.email || '',
+    secondaryEmail: row.secondary_email || '',
+    secondaryEmailVerified: Boolean(row.secondary_email_verified),
+    accountSource: row.account_source || '',
+    totalViews: Number(row.profile_views || 0),
+    viewsThisMonth: Number(row.views_this_month || 0),
+    website: row.website || '',
+    country: row.country || '',
+    state: row.state || '',
+    city: row.city || '',
+    licenseId: row.license_number || '',
+    brief: row.brief || '',
+    services: Array.isArray(svcList) ? svcList : [],
+    feeMode: isAsk ? 'ask' : 'open',
+    feeRate: numMatch ? numMatch[1] : '0',
+    feeDisplay: feeText,
+    status: row.status || 'Pending',
+    rating: Number(row.rating || 0),
+    projectsCount: Number(row.projects_count || 0),
+    slug: row.slug || slugifyStudioName(row.name),
+    profileUrl: buildProviderProfileUrl(row),
+    logoUrl: row.logo_r2_key ? `/api/public/logo?id=${row.id}&v=${encodeURIComponent(row.logo_r2_key)}` : ''
+  };
+}
+
+function makeStudioCookieHeader(request, token, maxAgeSeconds) {
+  const isSecure = new URL(request.url).protocol === 'https:';
+  return [
+    `${STUDIO_SESSION_COOKIE}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAgeSeconds}`,
+    isSecure ? 'Secure' : ''
+  ].filter(Boolean).join('; ');
+}
+
+async function getAuthenticatedStudio(request, env) {
+  const cookies = parseCookies(request);
+  const token = cookies[STUDIO_SESSION_COOKIE];
+  if (!token) return null;
+  const raw = await env.KV.get(`studio:session:${token}`);
+  if (!raw) return null;
+  let session;
+  try {
+    session = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!session || !session.providerId) return null;
+  const row = await env.DB.prepare(
+    `SELECT id, name, owner_name, role, specialty, email, website, country, state, city,
+            license_number, fee_display, status, rating, projects_count, logo_r2_key, brief, services_json
+     FROM providers WHERE id = ? LIMIT 1`
+  ).bind(Number(session.providerId)).first();
+  if (!row) return null;
+  return { token, session, provider: row };
+}
+
+async function handleStudioAuth(request, url, env) {
+  const path = url.pathname;
+
+  if (path === '/api/studio/auth/google' && request.method === 'GET') {
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+      return Response.redirect(new URL('/auth.html?google_error=not_configured', request.url).toString(), 302);
+    }
+    const mode = url.searchParams.get('mode') === 'register' ? 'register' : 'login';
+    const state = generateRandomToken(24);
+    await env.KV.put(
+      `studio:google:state:${state}`,
+      JSON.stringify({ mode, createdAt: Date.now() }),
+      { expirationTtl: 600 }
+    );
+    const redirectUri = 'https://archsaga.com/api/studio/auth/google/callback';
+    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('scope', 'openid email profile');
+    authUrl.searchParams.set('state', state);
+    authUrl.searchParams.set('prompt', 'select_account');
+    return Response.redirect(authUrl.toString(), 302);
+  }
+
+  if (path === '/api/studio/auth/google/callback' && request.method === 'GET') {
+    const errParam = url.searchParams.get('error');
+    const code = url.searchParams.get('code') || '';
+    const state = url.searchParams.get('state') || '';
+    const failRedirect = (reason) => Response.redirect(new URL(`/auth.html?google_error=${encodeURIComponent(reason)}`, request.url).toString(), 302);
+
+    if (errParam) return failRedirect('cancelled');
+    if (!code || !state) return failRedirect('invalid_request');
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return failRedirect('not_configured');
+
+    const stateKey = `studio:google:state:${state}`;
+    const rawState = await env.KV.get(stateKey);
+    await env.KV.delete(stateKey).catch(() => {});
+    if (!rawState) return failRedirect('expired');
+
+    const redirectUri = 'https://archsaga.com/api/studio/auth/google/callback';
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code'
+      }).toString()
+    });
+    if (!tokenRes.ok) {
+      console.error('Google token exchange failed:', tokenRes.status);
+      return failRedirect('token_failed');
+    }
+    const tokenData = await tokenRes.json().catch(() => null);
+    if (!tokenData || !tokenData.access_token) return failRedirect('token_failed');
+
+    const profileRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    if (!profileRes.ok) return failRedirect('profile_failed');
+    const profile = await profileRes.json().catch(() => null);
+    const email = String(profile?.email || '').trim().toLowerCase();
+    const emailVerified = Boolean(profile?.email_verified);
+    const name = String(profile?.name || '').trim();
+    if (!email || !emailVerified) return failRedirect('unverified_email');
+
+    const provider = await env.DB.prepare(
+      'SELECT id, name, email, status FROM providers WHERE LOWER(email) = ? LIMIT 1'
+    ).bind(email).first();
+
+    if (provider) {
+      const st = String(provider.status || '').toLowerCase();
+      if (st === 'rejected' || st === 'suspended' || st === 'deleted') {
+        return failRedirect('inactive');
+      }
+      const sessionToken = generateRandomToken(32);
+      const ttl = 60 * 60 * 24 * 7;
+      await env.KV.put(
+        `studio:session:${sessionToken}`,
+        JSON.stringify({ providerId: provider.id, email: provider.email, createdAt: new Date().toISOString() }),
+        { expirationTtl: ttl }
+      );
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: new URL('/dashboard/index.html', request.url).toString(),
+          'Set-Cookie': makeStudioCookieHeader(request, sessionToken, ttl)
+        }
+      });
+    }
+
+    // New user -> issue verified Google token for Registration page
+    const regToken = generateRandomToken(20);
+    await env.KV.put(
+      `pubotp:verified:${regToken}`,
+      JSON.stringify({ email, name, googleVerified: true }),
+      { expirationTtl: 1800 }
+    );
+    const regUrl = new URL('/registration.html', request.url);
+    regUrl.searchParams.set('google_token', regToken);
+    regUrl.searchParams.set('email', email);
+    if (name) regUrl.searchParams.set('name', name);
+    return Response.redirect(regUrl.toString(), 302);
+  }
+
+  if (path === '/api/studio/auth/session' && request.method === 'GET') {
+    const auth = await getAuthenticatedStudio(request, env);
+    if (!auth) {
+      return jsonResponse({ authenticated: false }, 401);
+    }
+    return jsonResponse({
+      authenticated: true,
+      studio: formatPublicStudioSessionRow(auth.provider)
+    });
+  }
+
+  if (path === '/api/studio/auth/logout' && request.method === 'POST') {
+    const cookies = parseCookies(request);
+    const token = cookies[STUDIO_SESSION_COOKIE];
+    if (token) {
+      await env.KV.delete(`studio:session:${token}`).catch(() => {});
+    }
+    return jsonResponse(
+      { ok: true },
+      200,
+      { 'Set-Cookie': makeStudioCookieHeader(request, '', 0) }
+    );
+  }
+
+  if (path === '/api/studio/auth/send-otp' && request.method === 'POST') {
+    const ip = request.headers.get('CF-Connecting-IP') || 'local';
+    const ipRlKey = `ratelimit:studiootp:ip:${ip}`;
+    const ipAttempts = Number((await env.KV.get(ipRlKey)) || 0);
+    if (ipAttempts >= 15) {
+      return jsonResponse({ error: 'Too many login OTP requests. Please wait and try again later.' }, 429);
+    }
+
+    const body = await readJsonBody(request);
+    const email = String(body?.email || '').trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: 'Please enter a valid studio email address.' }, 400);
+    }
+
+    const provider = await env.DB.prepare(
+      'SELECT id, name, email, status FROM providers WHERE LOWER(email) = ? LIMIT 1'
+    ).bind(email).first();
+
+    if (!provider) {
+      return jsonResponse(
+        { error: 'No registered studio account found for this email. Please register your practice first.' },
+        404
+      );
+    }
+
+    const st = String(provider.status || '').toLowerCase();
+    if (st === 'rejected' || st === 'suspended' || st === 'deleted') {
+      return jsonResponse(
+        { error: 'This studio account is currently inactive. Please contact ArchSaga Support.' },
+        403
+      );
+    }
+
+    const cooldownKey = `studio:otp:cooldown:${email}`;
+    const inCooldown = await env.KV.get(cooldownKey);
+    if (inCooldown) {
+      return jsonResponse({ error: 'OTP already sent. Please wait 60 seconds before requesting another.' }, 429);
+    }
+
+    const otp = generateSixDigitOtp();
+    await env.KV.put(
+      `studio:otp:${email}`,
+      JSON.stringify({ otp, providerId: provider.id, attempts: 0 }),
+      { expirationTtl: 600 }
+    );
+    await env.KV.put(cooldownKey, '1', { expirationTtl: 60 });
+    await env.KV.put(ipRlKey, String(ipAttempts + 1), { expirationTtl: 3600 }).catch(() => {});
+
+    let delivery = { sentViaResend: false };
+    try {
+      delivery = await sendEmailViaResend(
+        {
+          to: email,
+          subject: `Your ArchSaga Studio Login Code: ${otp}`,
+          html: buildStudioOtpEmailHtml(otp)
+        },
+        env
+      );
+    } catch (err) {
+      await env.KV.delete(`studio:otp:${email}`).catch(() => {});
+      await env.KV.delete(cooldownKey).catch(() => {});
+      return jsonResponse({ error: err.message || 'Unable to deliver login OTP email right now.' }, 502);
+    }
+
+    const payload = {
+      ok: true,
+      email,
+      maskedEmail: maskEmailAddress(email),
+      studioName: provider.name || '',
+      status: provider.status || 'Pending',
+      expiresInSeconds: 600
+    };
+    if (!delivery.sentViaResend && (env.ENVIRONMENT || 'local') === 'local') {
+      payload.devOtp = otp;
+    }
+    return jsonResponse(payload);
+  }
+
+  if (path === '/api/studio/auth/verify-otp' && request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const email = String(body?.email || '').trim().toLowerCase();
+    const code = String(body?.otp || '').replace(/\D/g, '').trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: 'Please enter a valid studio email address.' }, 400);
+    }
+    if (!/^\d{6}$/.test(code)) {
+      return jsonResponse({ error: 'Please enter the 6-digit login code sent to your email.' }, 400);
+    }
+
+    const challengeKey = `studio:otp:${email}`;
+    const raw = await env.KV.get(challengeKey);
+    if (!raw) {
+      return jsonResponse({ error: 'OTP expired or not found. Please request a new code.' }, 400);
+    }
+    let record;
+    try {
+      record = JSON.parse(raw);
+    } catch {
+      record = null;
+    }
+    if (!record || !record.otp || !record.providerId) {
+      return jsonResponse({ error: 'OTP expired. Please request a new code.' }, 400);
+    }
+    if (record.otp !== code) {
+      const nextAttempts = Number(record.attempts || 0) + 1;
+      if (nextAttempts >= 5) {
+        await env.KV.delete(challengeKey);
+        return jsonResponse({ error: 'Too many invalid attempts. Please request a new OTP.' }, 429);
+      }
+      await env.KV.put(
+        challengeKey,
+        JSON.stringify({ otp: record.otp, providerId: record.providerId, attempts: nextAttempts }),
+        { expirationTtl: 600 }
+      );
+      return jsonResponse({ error: 'Invalid 6-digit OTP code. Please check and try again.' }, 401);
+    }
+
+    await env.KV.delete(challengeKey);
+    const row = await env.DB.prepare(
+      `SELECT id, name, owner_name, role, specialty, email, website, country, state, city,
+              license_number, fee_display, status, rating, projects_count, logo_r2_key, brief, services_json
+       FROM providers WHERE id = ? LIMIT 1`
+    ).bind(Number(record.providerId)).first();
+    if (!row) {
+      return jsonResponse({ error: 'Studio account not found.' }, 404);
+    }
+
+    const token = generateRandomToken(32);
+    const ttl = 60 * 60 * 24 * 7;
+    await env.KV.put(
+      `studio:session:${token}`,
+      JSON.stringify({ providerId: row.id, email: row.email, createdAt: new Date().toISOString() }),
+      { expirationTtl: ttl }
+    );
+
+    return jsonResponse(
+      { ok: true, studio: formatPublicStudioSessionRow(row) },
+      200,
+      { 'Set-Cookie': makeStudioCookieHeader(request, token, ttl) }
+    );
+  }
+
+  return jsonResponse({ error: 'Studio auth endpoint not found.' }, 404);
+}
+
+async function handleStudioUpdateProfile(request, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to update your studio profile.' }, 401);
+  }
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== 'object') {
+    return jsonResponse({ error: 'Invalid profile update payload.' }, 400);
+  }
+
+  const fields = [];
+  const params = [];
+
+  if (body.name !== undefined) {
+    const v = String(body.name || '').trim();
+    if (!v) return jsonResponse({ error: 'Studio / Firm Name cannot be empty.' }, 400);
+    fields.push('name = ?');
+    params.push(v);
+  }
+  if (body.owner !== undefined) {
+    fields.push('owner_name = ?');
+    params.push(String(body.owner || '').trim());
+  }
+  if (body.category !== undefined) {
+    const rawRole = String(body.category || '').trim();
+    const mappedRole = rawRole === 'Interior Designer' ? 'Interior' : rawRole;
+    if (['Architect', 'Interior', 'Supplier'].includes(mappedRole)) {
+      fields.push('role = ?');
+      params.push(mappedRole);
+    }
+  }
+  if (body.licenseId !== undefined) {
+    fields.push('license_number = ?');
+    params.push(String(body.licenseId || '').trim());
+  }
+  if (body.city !== undefined) {
+    const v = String(body.city || '').trim();
+    if (!v) return jsonResponse({ error: 'City cannot be empty.' }, 400);
+    fields.push('city = ?');
+    params.push(v);
+  }
+  if (body.country !== undefined) {
+    const v = String(body.country || '').trim();
+    if (!v) return jsonResponse({ error: 'Country cannot be empty.' }, 400);
+    fields.push('country = ?');
+    params.push(v);
+  }
+  if (body.state !== undefined) {
+    fields.push('state = ?');
+    params.push(String(body.state || '').trim());
+  }
+  if (body.website !== undefined) {
+    const v = String(body.website || '').trim();
+    if (v && !/^https?:\/\//i.test(v)) {
+      return jsonResponse({ error: 'Official Website URL must start with http:// or https://.' }, 400);
+    }
+    fields.push('website = ?');
+    params.push(v);
+  }
+  if (body.brief !== undefined) {
+    fields.push('brief = ?');
+    params.push(String(body.brief || '').trim().slice(0, 450));
+  }
+  if (body.feeMode !== undefined || body.feeRate !== undefined) {
+    const mode = body.feeMode === 'ask' ? 'ask' : 'open';
+    const rawRate = String(body.feeRate || '').replace(/[^0-9.]/g, '').trim();
+    const sym = String(body.currency || '').trim() || (String(auth.provider.country || '').toLowerCase() === 'india' ? 'INR' : 'USD');
+    const feeDisplay = (mode === 'ask' || !rawRate || Number(rawRate) <= 0)
+      ? 'Ask for Price'
+      : `${sym} ${rawRate} / sq.ft`;
+    fields.push('fee_display = ?');
+    params.push(feeDisplay);
+  }
+  if (Array.isArray(body.services)) {
+    const cleanSvc = body.services.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 12);
+    fields.push('services_json = ?');
+    params.push(JSON.stringify(cleanSvc));
+  }
+
+  if (!fields.length) {
+    return jsonResponse({ error: 'No profile fields supplied to update.' }, 400);
+  }
+
+  fields.push("updated_at = datetime('now')");
+  params.push(Number(auth.provider.id));
+
+  await env.DB.prepare(`UPDATE providers SET ${fields.join(', ')} WHERE id = ?`).bind(...params).run();
+  await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+  await env.KV.delete(CITIES_CACHE_KEY).catch(() => {});
+  await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
+
+  const updated = await env.DB.prepare(
+    `SELECT id, name, owner_name, role, specialty, email, website, country, state, city,
+            license_number, fee_display, status, rating, projects_count, logo_r2_key, brief, services_json
+     FROM providers WHERE id = ? LIMIT 1`
+  ).bind(Number(auth.provider.id)).first();
+
+  return jsonResponse({ ok: true, studio: formatPublicStudioSessionRow(updated) });
+}
+
+async function handleStudioUploadLogo(request, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to update your studio logo.' }, 401);
+  }
+
+  const contentType = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const extMap = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp'
+  };
+  const ext = extMap[contentType];
+  if (!ext) {
+    return jsonResponse({ error: 'Only PNG, JPG, or WEBP logo images are allowed.' }, 400);
+  }
+
+  const data = await request.arrayBuffer();
+  if (!data || data.byteLength === 0) {
+    return jsonResponse({ error: 'Uploaded logo file is empty.' }, 400);
+  }
+  if (data.byteLength > 2 * 1024 * 1024) {
+    return jsonResponse({ error: 'Logo file must be 2 MB or smaller.' }, 400);
+  }
+
+  const providerId = Number(auth.provider.id);
+  const key = `providers/logos/${providerId}-${Date.now()}.${ext}`;
+  const uploaded = await env.R2.put(key, data, { httpMetadata: { contentType } });
+
+  await env.DB.prepare(
+    'UPDATE providers SET logo_r2_key = ? WHERE id = ?'
+  ).bind(uploaded.key, providerId).run();
+
+  await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+  await env.KV.delete(CITIES_CACHE_KEY).catch(() => {});
+  await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
+
+  const logoUrl = `/api/public/logo?id=${providerId}&v=${encodeURIComponent(uploaded.key)}`;
+  return jsonResponse({ ok: true, key: uploaded.key, logoUrl }, 200);
+}
+
+async function handlePublicSubmitBrief(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const rlKey = `ratelimit:brief:${ip}`;
+  const attempts = Number((await env.KV.get(rlKey)) || 0);
+  if (attempts >= 15) {
+    return jsonResponse({ error: 'Too many brief submissions. Please try again later.' }, 429);
+  }
+
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== 'object') {
+    return jsonResponse({ error: 'Invalid project brief payload.' }, 400);
+  }
+
+  const clientName = String(body.name || '').trim();
+  const clientEmail = String(body.email || '').trim().toLowerCase();
+  const city = String(body.city || '').trim() || 'India';
+  const country = String(body.country || 'India').trim();
+  const typology = String(body.typology || 'Architectural Design').trim();
+  const areaSqft = String(body.area || '').trim();
+  const timeline = String(body.timeline || '').trim();
+  const briefNotes = String(body.notes || '').trim();
+  const flowType = body.flowType === 'Direct' ? 'Direct' : 'Multi-Provider';
+  const otpVerified = body.otpVerified ? 1 : 0;
+
+  if (clientName.length < 2) {
+    return jsonResponse({ error: 'Please enter your full name.' }, 400);
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+    return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+  }
+  if (briefNotes.length < 5) {
+    return jsonResponse({ error: 'Please describe your project brief and expectations.' }, 400);
+  }
+  if (body.dpdpConsent !== true) {
+    return jsonResponse({ error: 'Please accept Terms & Policy and Universal Data Policy.' }, 400);
+  }
+
+  const requestedIds = Array.isArray(body.providerIds)
+    ? body.providerIds.map((x) => Number(x)).filter((n) => n > 0)
+    : (Number(body.providerId) > 0 ? [Number(body.providerId)] : []);
+
+  let matchedProviders = [];
+  if (requestedIds.length) {
+    const placeholders = requestedIds.map(() => '?').join(',');
+    const { results } = await env.DB.prepare(
+      `SELECT id, name, email, role, city, country FROM providers WHERE id IN (${placeholders}) AND status = 'Approved'`
+    ).bind(...requestedIds).all();
+    matchedProviders = results || [];
+  } else if (body.studioName) {
+    const sRow = await env.DB.prepare(
+      "SELECT id, name, email, role, city, country FROM providers WHERE lower(name) = lower(?) AND status = 'Approved' LIMIT 1"
+    ).bind(String(body.studioName).trim()).first();
+    if (sRow) matchedProviders = [sRow];
+  }
+
+  if (!matchedProviders.length) {
+    const { results } = await env.DB.prepare(
+      "SELECT id, name, email, role, city, country FROM providers WHERE status = 'Approved' ORDER BY rating DESC, id ASC LIMIT 4"
+    ).all();
+    matchedProviders = results || [];
+  }
+
+  const nowMs = Date.now();
+  const slaHours = 48;
+  const expiresAtMs = nowMs + slaHours * 3600 * 1000;
+  const recipientsPayload = matchedProviders.map((p) => ({
+    id: Number(p.id),
+    name: p.name || '',
+    email: p.email || '',
+    status: 'New',
+    slaHours,
+    expiresAtMs,
+    replyMessage: '',
+    confirmationType: '',
+    repliedAt: ''
+  }));
+
+  const leadCode = 'LEAD-' + Date.now().toString().slice(-6) + '-' + Math.floor(100 + Math.random() * 900);
+  const serviceTitle = typology + (timeline ? (' • ' + timeline) : '');
+  const primaryCat = matchedProviders[0]?.role || 'Architect';
+
+  await env.DB.prepare(
+    `INSERT INTO leads (
+      lead_code, flow_type, client_name, client_email, otp_verified, category,
+      service_title, country, city, area_sqft, budget_range, brief,
+      selected_providers_json, status, dispatched_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Dispatched', datetime('now'))`
+  ).bind(
+    leadCode,
+    flowType,
+    clientName,
+    clientEmail,
+    otpVerified,
+    primaryCat,
+    serviceTitle,
+    country,
+    city,
+    areaSqft,
+    timeline || 'Flexible',
+    briefNotes,
+    JSON.stringify(recipientsPayload)
+  ).run();
+
+  await env.KV.put(rlKey, String(attempts + 1), { expirationTtl: 3600 }).catch(() => {});
+
+  // Notify matched studios via Resend (best-effort)
+  for (const p of matchedProviders) {
+    if (!p.email) continue;
+    try {
+      await sendEmailViaResend({
+        to: p.email,
+        subject: `New Project Brief (${leadCode}) from ${clientName}`,
+        html: `<p>Hello ${p.name},</p><p>You have received a direct project brief on ArchSaga (<strong>${leadCode}</strong>).</p><p><strong>Client:</strong> ${clientName} (${clientEmail})<br><strong>City:</strong> ${city}<br><strong>Scope:</strong> ${serviceTitle}${areaSqft ? `<br><strong>Area:</strong> ${areaSqft} sq.ft` : ''}</p><p><strong>Brief:</strong><br>${briefNotes}</p><p>Please reply within 48 hours from your Studio Dashboard → Client Inquiries.</p>`
+      }, env);
+    } catch {}
+  }
+
+  return jsonResponse({
+    ok: true,
+    leadCode,
+    dispatchedCount: recipientsPayload.length,
+    recipients: recipientsPayload.map((r) => r.name)
+  }, 201);
+}
+
+async function handleStudioInquiries(request, url, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) return jsonResponse({ error: 'Please sign in to view client inquiries.' }, 401);
+  const providerId = Number(auth.provider.id);
+
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare(
+      'SELECT * FROM leads ORDER BY id DESC LIMIT 100'
+    ).all();
+
+    const inquiries = [];
+    const now = Date.now();
+    for (const lead of results || []) {
+      let recs = [];
+      try { recs = JSON.parse(lead.selected_providers_json || '[]'); } catch { recs = []; }
+      const match = recs.find((r) => Number(r.id) === providerId);
+      if (!match) continue;
+      const expMs = Number(match.expiresAtMs || 0);
+      let st = match.status || 'New';
+      if (st === 'New' && expMs > 0 && now >= expMs) st = 'Blocked';
+      inquiries.push({
+        id: lead.lead_code || String(lead.id),
+        leadDbId: lead.id,
+        clientName: lead.client_name || 'Client',
+        clientEmail: lead.client_email || '',
+        clientPhone: lead.client_phone || '',
+        city: lead.city || '',
+        siteLocation: lead.city || '',
+        scope: lead.service_title || lead.category || 'Project Brief',
+        area: lead.area_sqft ? (lead.area_sqft + ' sq.ft') : 'Flexible',
+        budget: lead.budget_range || 'Flexible',
+        timeline: lead.budget_range || 'Flexible',
+        received: (lead.created_at || 'Recent') + ' · ' + (lead.flow_type || 'Direct'),
+        slaHours: Number(match.slaHours || 48),
+        expiresAtMs: expMs || (now + 48 * 3600 * 1000),
+        message: lead.brief || '',
+        status: st,
+        replyMessage: match.replyMessage || '',
+        confirmationType: match.confirmationType || '',
+        repliedAt: match.repliedAt || ''
+      });
+    }
+    return jsonResponse({ ok: true, inquiries });
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/studio/inquiries/reply') {
+    const body = await readJsonBody(request);
+    const leadCode = String(body?.id || '').trim();
+    const replyMessage = String(body?.replyMessage || '').trim();
+    const confirmationType = String(body?.confirmationType || 'Confirm Availability & Accept Brief').trim();
+    if (!leadCode || !replyMessage) {
+      return jsonResponse({ error: 'Inquiry ID and reply message are required.' }, 400);
+    }
+
+    const lead = await env.DB.prepare(
+      'SELECT * FROM leads WHERE lead_code = ? OR id = ? LIMIT 1'
+    ).bind(leadCode, Number(leadCode) || 0).first();
+    if (!lead) return jsonResponse({ error: 'Inquiry not found.' }, 404);
+
+    let recs = [];
+    try { recs = JSON.parse(lead.selected_providers_json || '[]'); } catch { recs = []; }
+    const idx = recs.findIndex((r) => Number(r.id) === providerId);
+    if (idx === -1) return jsonResponse({ error: 'Inquiry is not assigned to your studio.' }, 403);
+
+    const expMs = Number(recs[idx].expiresAtMs || 0);
+    if (recs[idx].status === 'Blocked' || (recs[idx].status === 'New' && expMs > 0 && Date.now() >= expMs)) {
+      return jsonResponse({ error: 'SLA window expired for this inquiry.' }, 410);
+    }
+
+    const repliedAt = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+    recs[idx] = {
+      ...recs[idx],
+      status: 'Replied',
+      replyMessage,
+      confirmationType,
+      repliedAt
+    };
+
+    await env.DB.prepare(
+      "UPDATE leads SET selected_providers_json = ?, status = 'Responded' WHERE id = ?"
+    ).bind(JSON.stringify(recs), lead.id).run();
+
+    if (lead.client_email) {
+      try {
+        await sendEmailViaResend({
+          to: lead.client_email,
+          subject: `${auth.provider.name} responded to your ArchSaga Brief (${lead.lead_code})`,
+          html: `<p>Hello ${lead.client_name},</p><p><strong>${auth.provider.name}</strong> has responded to your brief (${lead.lead_code}) with action: <strong>${confirmationType}</strong>.</p><p><strong>Message:</strong><br>${replyMessage}</p>`
+        }, env);
+      } catch {}
+    }
+
+    return jsonResponse({ ok: true, repliedAt, status: 'Replied' });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handlePublicProfileView(request, env) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+  const body = await readJsonBody(request);
+  const provider = await resolveApprovedProviderForReview(env, {
+    providerId: body?.providerId,
+    slug: body?.slug,
+    studioName: body?.studioName
+  });
+  if (!provider) {
+    return jsonResponse({ error: 'Studio not found.' }, 404);
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const viewKey = `view:${provider.id}:${ip}`;
+  const seen = await env.KV.get(viewKey);
+  if (!seen) {
+    await env.KV.put(viewKey, '1', { expirationTtl: 3600 });
+    await env.DB.prepare(
+      'UPDATE providers SET profile_views = profile_views + 1, views_this_month = views_this_month + 1 WHERE id = ?'
+    ).bind(provider.id).run();
+  }
+
+  const row = await env.DB.prepare(
+    'SELECT profile_views, views_this_month FROM providers WHERE id = ? LIMIT 1'
+  ).bind(provider.id).first();
+
+  return jsonResponse({
+    ok: true,
+    providerId: provider.id,
+    totalViews: Number(row?.profile_views || 0),
+    viewsThisMonth: Number(row?.views_this_month || 0)
+  });
+}
+
+async function handlePublicFollow(request, url, env) {
+  if (request.method === 'GET') {
+    const provider = await resolveApprovedProviderForReview(env, {
+      providerId: url.searchParams.get('providerId') || url.searchParams.get('id') || '',
+      slug: url.searchParams.get('slug') || '',
+      studioName: url.searchParams.get('studioName') || ''
+    });
+    if (!provider) {
+      return jsonResponse({ followersCount: 0, isFollowing: false });
+    }
+    const visitorToken = String(url.searchParams.get('visitorToken') || '').trim();
+    const countRow = await env.DB.prepare(
+      'SELECT COUNT(*) AS cnt FROM provider_follows WHERE provider_id = ?'
+    ).bind(provider.id).first();
+    let isFollowing = false;
+    if (visitorToken) {
+      const existing = await env.DB.prepare(
+        'SELECT id FROM provider_follows WHERE provider_id = ? AND visitor_token = ? LIMIT 1'
+      ).bind(provider.id, visitorToken).first();
+      isFollowing = Boolean(existing);
+    }
+    return jsonResponse({
+      providerId: provider.id,
+      followersCount: Number(countRow?.cnt || 0),
+      isFollowing
+    });
+  }
+
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request);
+    const visitorToken = String(body?.visitorToken || '').trim();
+    if (!visitorToken) {
+      return jsonResponse({ error: 'Visitor token is required.' }, 400);
+    }
+    const provider = await resolveApprovedProviderForReview(env, {
+      providerId: body?.providerId,
+      slug: body?.slug,
+      studioName: body?.studioName
+    });
+    if (!provider) {
+      return jsonResponse({ error: 'Verified studio profile not found.' }, 404);
+    }
+
+    const action = String(body?.action || 'toggle').trim().toLowerCase();
+    const existing = await env.DB.prepare(
+      'SELECT id FROM provider_follows WHERE provider_id = ? AND visitor_token = ? LIMIT 1'
+    ).bind(provider.id, visitorToken).first();
+
+    let isFollowing = Boolean(existing);
+    if (action === 'unfollow' || (action === 'toggle' && existing)) {
+      if (existing) {
+        await env.DB.prepare('DELETE FROM provider_follows WHERE id = ?').bind(existing.id).run();
+      }
+      isFollowing = false;
+    } else if (action === 'follow' || (action === 'toggle' && !existing)) {
+      if (!existing) {
+        const followCode = `FOL-${Date.now().toString().slice(-5)}${Math.floor(10 + Math.random() * 90)}`;
+        const followerName = String(body?.name || 'ArchSaga Member').trim().slice(0, 80) || 'ArchSaga Member';
+        const followerRole = String(body?.role || 'Homeowner / Client').trim().slice(0, 60) || 'Homeowner / Client';
+        const followerGroup = body?.group === 'trade' ? 'trade' : 'client';
+        const followerCity = String(body?.city || provider.city || '').trim().slice(0, 60);
+        const source = String(body?.source || 'Studio Profile').trim().slice(0, 60) || 'Studio Profile';
+        await env.DB.prepare(
+          `INSERT INTO provider_follows (follow_code, provider_id, visitor_token, follower_name, follower_role, follower_group, follower_city, source)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(followCode, provider.id, visitorToken, followerName, followerRole, followerGroup, followerCity, source).run();
+      }
+      isFollowing = true;
+    }
+
+    const countRow = await env.DB.prepare(
+      'SELECT COUNT(*) AS cnt FROM provider_follows WHERE provider_id = ?'
+    ).bind(provider.id).first();
+
+    return jsonResponse({
+      ok: true,
+      providerId: provider.id,
+      isFollowing,
+      followersCount: Number(countRow?.cnt || 0)
+    });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+async function handleStudioFollowers(request, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to view studio followers.' }, 401);
+  }
+  if (request.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const { results } = await env.DB.prepare(
+    `SELECT follow_code, follower_name, follower_role, follower_group, follower_city, source, created_at
+     FROM provider_follows
+     WHERE provider_id = ?
+     ORDER BY id DESC`
+  ).bind(auth.provider.id).all();
+
+  const followers = (results || []).map((f) => {
+    const parts = String(f.follower_name || 'AM').trim().split(/\s+/);
+    const initials = ((parts[0] ? parts[0][0] : 'A') + (parts[1] ? parts[1][0] : '')).toUpperCase();
+    const createdDate = String(f.created_at || '');
+    const createdMs = Date.parse(createdDate.replace(' ', 'T') + 'Z');
+    const isNew = Number.isFinite(createdMs) ? (Date.now() - createdMs) < (7 * 24 * 60 * 60 * 1000) : false;
+    return {
+      id: f.follow_code,
+      name: f.follower_name,
+      role: f.follower_role,
+      group: f.follower_group === 'trade' ? 'trade' : 'client',
+      city: f.follower_city || '',
+      followedDate: createdDate.slice(0, 10),
+      source: f.source || 'Studio Profile',
+      verified: true,
+      isNew,
+      initials
+    };
+  });
+
+  const stats = await env.DB.prepare(
+    'SELECT profile_views, views_this_month FROM providers WHERE id = ? LIMIT 1'
+  ).bind(auth.provider.id).first();
+
+  return jsonResponse({
+    followers,
+    totalViews: Number(stats?.profile_views || 0),
+    viewsThisMonth: Number(stats?.views_this_month || 0)
+  });
+}
+
+async function handlePublicSupport(request, env) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const rlKey = `ratelimit:support:${ip}`;
+  const attempts = Number((await env.KV.get(rlKey)) || 0);
+  if (attempts >= 8) {
+    return jsonResponse({ error: 'Too many support requests. Please try again later.' }, 429);
+  }
+
+  const body = await readJsonBody(request);
+  const email = String(body?.email || '').trim().toLowerCase();
+  const topic = String(body?.topic || 'General').trim();
+  const priority = ['Urgent', 'High', 'Normal'].includes(body?.priority) ? body.priority : 'Normal';
+  const subject = String(body?.subject || '').trim();
+  const description = String(body?.description || '').trim();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+  }
+  if (!subject || !description) {
+    return jsonResponse({ error: 'Please enter a subject and description.' }, 400);
+  }
+
+  await env.KV.put(rlKey, String(attempts + 1), { expirationTtl: 600 });
+
+  const ticketCode = `#TK-${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`;
+  const requesterName = email.split('@')[0] || 'Visitor';
+
+  await env.DB.prepare(
+    `INSERT INTO support_tickets (ticket_code, subject, requester_name, requester_email, requester_phone, requester_role, category, priority, status, country, location, page_path, description)
+     VALUES (?, ?, ?, ?, '', 'Member / Visitor', ?, ?, 'Open', '', '', '/support.html', ?)`
+  ).bind(ticketCode, subject, requesterName, email, topic, priority, description).run();
+
+  return jsonResponse({ ok: true, ticketCode }, 201);
+}
+
+async function handleStudioBroadcasts(request, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to view broadcasts.' }, 401);
+  }
+  if (request.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const { results } = await env.DB.prepare(
+    'SELECT * FROM broadcasts ORDER BY id DESC LIMIT 50'
+  ).all();
+
+  const studioCountry = String(auth.provider.country || '').trim().toLowerCase();
+  const studioState = String(auth.provider.state || '').trim().toLowerCase();
+  const studioCity = String(auth.provider.city || '').trim().toLowerCase();
+  const studioName = String(auth.provider.name || '').trim().toLowerCase();
+
+  const broadcasts = (results || []).filter((b) => {
+    const scope = String(b.scope || 'Global');
+    if (scope === 'Global') return true;
+    if (scope === 'Country') return !b.country || String(b.country).trim().toLowerCase() === studioCountry;
+    if (scope === 'State') return !b.state || String(b.state).trim().toLowerCase() === studioState;
+    if (scope === 'City') return !b.city || String(b.city).trim().toLowerCase() === studioCity;
+    if (scope === 'Individual') return String(b.target_label || '').toLowerCase().includes(studioName);
+    return true;
+  }).map((b) => ({
+    id: 'bc-' + b.id,
+    title: b.title,
+    message: b.message,
+    scope: b.scope === 'Global' ? 'Global Broadcast' : (b.target_label || b.scope),
+    audience: b.audience || 'All Studios',
+    date: String(b.created_at || '').slice(0, 10),
+    unread: false
+  }));
+
+  return jsonResponse({ broadcasts });
+}
+
+async function handleStudioAccountOtp(request, url, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to manage your studio account.' }, 401);
+  }
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const body = await readJsonBody(request);
+  const purpose = String(body?.purpose || '').trim();
+  if (!['primary_email', 'secondary_email', 'delete_account'].includes(purpose)) {
+    return jsonResponse({ error: 'Invalid account verification purpose.' }, 400);
+  }
+
+  const kvKey = `studio:accotp:${auth.provider.id}:${purpose}`;
+
+  if (url.pathname === '/api/studio/account/send-otp') {
+    let targetEmail = String(auth.provider.email || '').trim().toLowerCase();
+    const reason = String(body?.reason || '').trim();
+    const newWebsite = String(body?.newWebsite || '').trim();
+
+    if (purpose === 'primary_email' || purpose === 'secondary_email') {
+      targetEmail = String(body?.targetEmail || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+        return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+      }
+      if (targetEmail === String(auth.provider.email || '').trim().toLowerCase()) {
+        return jsonResponse({
+          error: purpose === 'primary_email'
+            ? 'This is already your primary registered email.'
+            : 'Secondary recovery email must be different from your primary registered email.'
+        }, 400);
+      }
+      if (purpose === 'primary_email') {
+        const existing = await env.DB.prepare(
+          'SELECT id FROM providers WHERE lower(email) = ? AND id != ? LIMIT 1'
+        ).bind(targetEmail, auth.provider.id).first();
+        if (existing) {
+          return jsonResponse({ error: 'Another studio account is already registered with this email.' }, 409);
+        }
+      }
+    }
+
+    if (!targetEmail) {
+      return jsonResponse({ error: 'Target email is missing for OTP delivery.' }, 400);
+    }
+
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    const otp = String(100000 + (buf[0] % 900000));
+
+    await env.KV.put(kvKey, JSON.stringify({
+      otp,
+      purpose,
+      targetEmail,
+      reason,
+      newWebsite,
+      providerId: auth.provider.id
+    }), { expirationTtl: 600 });
+
+    const subjectMap = {
+      primary_email: 'ArchSaga: Verify Your New Primary Studio Email',
+      secondary_email: 'ArchSaga: Verify Your Secondary Recovery Email',
+      delete_account: 'ArchSaga: Confirm Permanent Studio Account Deletion'
+    };
+
+    try {
+      await sendEmailViaResend({
+        to: targetEmail,
+        subject: subjectMap[purpose],
+        html: `<p>Hello ${auth.provider.owner_name || auth.provider.name},</p><p>Your 6-digit ArchSaga verification code is:</p><h2 style="letter-spacing:4px;">${otp}</h2><p>This code expires in 10 minutes. If you did not request this, please ignore this email.</p>`
+      }, env);
+    } catch {
+      return jsonResponse({ error: 'Unable to send verification email right now. Please try again.' }, 502);
+    }
+
+    return jsonResponse({ ok: true, sentTo: targetEmail });
+  }
+
+  if (url.pathname === '/api/studio/account/verify-otp') {
+    const entered = String(body?.otp || '').replace(/\D/g, '');
+    if (entered.length !== 6) {
+      return jsonResponse({ error: 'Please enter the 6-digit OTP code.' }, 400);
+    }
+
+    const raw = await env.KV.get(kvKey);
+    if (!raw) {
+      return jsonResponse({ error: 'OTP expired or not found. Please request a new code.' }, 400);
+    }
+
+    let pending = null;
+    try { pending = JSON.parse(raw); } catch { pending = null; }
+    if (!pending || pending.otp !== entered || Number(pending.providerId) !== Number(auth.provider.id)) {
+      return jsonResponse({ error: 'Incorrect 6-digit OTP code.' }, 400);
+    }
+
+    await env.KV.delete(kvKey).catch(() => {});
+
+    if (purpose === 'primary_email') {
+      const nextSource = pending.reason
+        ? `Owner-Verified Primary Email (${pending.reason})`
+        : 'Owner-Verified Primary Email';
+      await env.DB.prepare(
+        `UPDATE providers
+         SET email = ?,
+             website = CASE WHEN ? != '' THEN ? ELSE website END,
+             account_source = ?,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(pending.targetEmail, pending.newWebsite || '', pending.newWebsite || '', nextSource, auth.provider.id).run();
+
+      const cookies = parseCookies(request);
+      const token = cookies[STUDIO_SESSION_COOKIE];
+      if (token) {
+        await env.KV.put(`studio:session:${token}`, JSON.stringify({
+          providerId: auth.provider.id,
+          email: pending.targetEmail
+        }), { expirationTtl: 7 * 24 * 60 * 60 }).catch(() => {});
+      }
+
+      return jsonResponse({
+        ok: true,
+        purpose,
+        email: pending.targetEmail,
+        website: pending.newWebsite || auth.provider.website || '',
+        accountSource: nextSource
+      });
+    }
+
+    if (purpose === 'secondary_email') {
+      await env.DB.prepare(
+        `UPDATE providers
+         SET secondary_email = ?, secondary_email_verified = 1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(pending.targetEmail, auth.provider.id).run();
+
+      return jsonResponse({
+        ok: true,
+        purpose,
+        secondaryEmail: pending.targetEmail,
+        secondaryEmailVerified: true
+      });
+    }
+
+    if (purpose === 'delete_account') {
+      await env.DB.prepare('DELETE FROM providers WHERE id = ?').bind(auth.provider.id).run();
+      const cookies = parseCookies(request);
+      const token = cookies[STUDIO_SESSION_COOKIE];
+      if (token) {
+        await env.KV.delete(`studio:session:${token}`).catch(() => {});
+      }
+      return jsonResponse(
+        { ok: true, purpose, deleted: true },
+        200,
+        { 'Set-Cookie': makeStudioCookieHeader(request, '', 0) }
+      );
+    }
+  }
+
+  return jsonResponse({ error: 'API route not found.' }, 404);
+}
+
+async function resolveApprovedProviderForReview(env, { providerId, slug, studioName }) {
+  const idNum = Number(providerId || 0);
+  if (idNum > 0) {
+    return await env.DB.prepare(
+      "SELECT id, name, slug, city, country FROM providers WHERE id = ? AND status = 'Approved' LIMIT 1"
+    ).bind(idNum).first();
+  }
+  const cleanSlug = String(slug || '').trim().toLowerCase();
+  if (cleanSlug) {
+    const bySlug = await env.DB.prepare(
+      "SELECT id, name, slug, city, country FROM providers WHERE lower(slug) = ? AND status = 'Approved' LIMIT 1"
+    ).bind(cleanSlug).first();
+    if (bySlug) return bySlug;
+    const { results } = await env.DB.prepare(
+      "SELECT id, name, slug, city, country FROM providers WHERE status = 'Approved'"
+    ).all();
+    for (const candidate of results || []) {
+      if (slugifyStudioName(candidate.name) === cleanSlug) return candidate;
+    }
+  }
+  const cleanName = String(studioName || '').trim().toLowerCase();
+  if (cleanName) {
+    return await env.DB.prepare(
+      "SELECT id, name, slug, city, country FROM providers WHERE lower(name) = ? AND status = 'Approved' LIMIT 1"
+    ).bind(cleanName).first();
+  }
+  return null;
+}
+
+async function recalculateProviderRating(env, providerId) {
+  const agg = await env.DB.prepare(
+    "SELECT COALESCE(ROUND(AVG(rating), 1), 0) AS avg_rating FROM reviews WHERE provider_id = ? AND status = 'Approved'"
+  ).bind(providerId).first();
+  const nextRating = Number(agg?.avg_rating || 0);
+  await env.DB.prepare(
+    'UPDATE providers SET rating = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+  ).bind(nextRating, providerId).run();
+  return nextRating;
+}
+
+async function handlePublicReviews(request, url, env) {
+  if (request.method === 'GET') {
+    const providerId = url.searchParams.get('providerId') || url.searchParams.get('id') || '';
+    const slug = url.searchParams.get('slug') || '';
+    const studioName = url.searchParams.get('studioName') || '';
+    const reviewerEmail = String(url.searchParams.get('reviewerEmail') || '').trim().toLowerCase();
+
+    const provider = await resolveApprovedProviderForReview(env, { providerId, slug, studioName });
+    if (!provider) {
+      return jsonResponse({ reviews: [], pendingReviews: [], averageRating: 0, total: 0 });
+    }
+
+    const { results } = await env.DB.prepare(
+      `SELECT review_code, author_name, project_name, rating, review_text, created_at, approved_at
+       FROM reviews
+       WHERE provider_id = ? AND status = 'Approved'
+       ORDER BY id DESC`
+    ).bind(provider.id).all();
+
+    const reviews = (results || []).map((r) => ({
+      id: r.review_code,
+      author: r.author_name,
+      project: r.project_name,
+      rating: Number(r.rating || 5),
+      text: r.review_text,
+      date: (r.approved_at || r.created_at || '').slice(0, 10),
+      status: 'Approved'
+    }));
+
+    let pendingReviews = [];
+    if (/^[^\s@]+@(gmail\.com|googlemail\.com)$/i.test(reviewerEmail)) {
+      const { results: pendingRows } = await env.DB.prepare(
+        `SELECT review_code, author_name, reviewer_email, project_name, rating, review_text, created_at
+         FROM reviews
+         WHERE provider_id = ? AND lower(reviewer_email) = ? AND status = 'Pending'
+         ORDER BY id DESC`
+      ).bind(provider.id, reviewerEmail).all();
+      pendingReviews = (pendingRows || []).map((p) => ({
+        id: p.review_code,
+        author: p.author_name,
+        gmail: p.reviewer_email,
+        project: p.project_name,
+        rating: Number(p.rating || 5),
+        text: p.review_text,
+        date: (p.created_at || '').slice(0, 10),
+        status: 'Pending Superadmin Approval'
+      }));
+    }
+
+    const total = reviews.length;
+    const sum = reviews.reduce((acc, item) => acc + Number(item.rating || 5), 0);
+    const averageRating = total > 0 ? Number((sum / total).toFixed(1)) : 0;
+
+    return jsonResponse({ providerId: provider.id, reviews, pendingReviews, averageRating, total });
+  }
+
+  if (request.method === 'POST') {
+    const ip = request.headers.get('CF-Connecting-IP') || 'local';
+    const rlKey = `ratelimit:review:${ip}`;
+    const attempts = Number((await env.KV.get(rlKey)) || 0);
+    if (attempts >= 10) {
+      return jsonResponse({ error: 'Too many review submissions. Please try again later.' }, 429);
+    }
+
+    const body = await readJsonBody(request);
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ error: 'Invalid review payload.' }, 400);
+    }
+
+    const author = String(body.author || '').trim();
+    const gmail = String(body.gmail || '').trim().toLowerCase();
+    const project = String(body.project || '').trim();
+    const text = String(body.text || '').trim();
+    const rating = Math.min(5, Math.max(1, Math.round(Number(body.rating || 5))));
+
+    if (!/^[^\s@]+@(gmail\.com|googlemail\.com)$/i.test(gmail)) {
+      return jsonResponse({ error: 'Only Gmail-verified accounts (@gmail.com) can submit reviews.' }, 400);
+    }
+    if (!author || !project || !text) {
+      return jsonResponse({ error: 'Please fill in your name, project name, and review text.' }, 400);
+    }
+
+    const provider = await resolveApprovedProviderForReview(env, {
+      providerId: body.providerId,
+      slug: body.slug,
+      studioName: body.studioName
+    });
+    if (!provider) {
+      return jsonResponse({ error: 'Verified studio profile not found.' }, 404);
+    }
+
+    await env.KV.put(rlKey, String(attempts + 1), { expirationTtl: 600 });
+
+    const reviewCode = `REV-${Date.now().toString().slice(-5)}${Math.floor(10 + Math.random() * 90)}`;
+    await env.DB.prepare(
+      `INSERT INTO reviews (review_code, provider_id, author_name, reviewer_email, gmail_verified, project_name, rating, review_text, status)
+       VALUES (?, ?, ?, ?, 1, ?, ?, ?, 'Pending')`
+    ).bind(reviewCode, provider.id, author, gmail, project, rating, text).run();
+
+    return jsonResponse({
+      ok: true,
+      review: {
+        id: reviewCode,
+        author,
+        gmail,
+        project,
+        rating,
+        text,
+        date: 'Submitted just now',
+        status: 'Pending Superadmin Approval'
+      }
+    }, 201);
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+
+
+async function handleStudioReviews(request, url, env) {
+  const auth = await getAuthenticatedStudio(request, env);
+  if (!auth) {
+    return jsonResponse({ error: 'Please sign in to manage studio reviews.' }, 401);
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/studio/reviews') {
+    const { results } = await env.DB.prepare(
+      `SELECT review_code, author_name, reviewer_email, project_name, rating, review_text,
+              status, delete_requested, delete_reason, delete_note, created_at, approved_at
+       FROM reviews
+       WHERE provider_id = ? AND status != 'Deleted'
+       ORDER BY id DESC`
+    ).bind(auth.provider.id).all();
+
+    const reviews = (results || []).map((r) => ({
+      id: r.review_code,
+      author: r.author_name,
+      gmail: r.reviewer_email,
+      project: r.project_name,
+      rating: Number(r.rating || 5),
+      date: (r.approved_at || r.created_at || '').slice(0, 10),
+      status: r.status,
+      unread: r.status === 'Pending',
+      text: r.review_text,
+      deleteRequested: Boolean(r.delete_requested),
+      deleteReason: r.delete_reason || '',
+      deleteNote: r.delete_note || ''
+    }));
+
+    return jsonResponse({ reviews });
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/studio/reviews/request-delete') {
+    const body = await readJsonBody(request);
+    const reviewId = String(body?.reviewId || '').trim();
+    const reason = String(body?.reason || '').trim();
+    const note = String(body?.note || '').trim();
+    if (!reviewId || !reason || !note) {
+      return jsonResponse({ error: 'Review ID, reason, and explanation note are required.' }, 400);
+    }
+
+    const row = await env.DB.prepare(
+      "SELECT id, status FROM reviews WHERE review_code = ? AND provider_id = ? AND status = 'Approved' LIMIT 1"
+    ).bind(reviewId, auth.provider.id).first();
+    if (!row) {
+      return jsonResponse({ error: 'Approved review not found for this studio.' }, 404);
+    }
+
+    await env.DB.prepare(
+      `UPDATE reviews
+       SET delete_requested = 1, delete_reason = ?, delete_note = ?, moderated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`
+    ).bind(reason, note, row.id).run();
+
+    return jsonResponse({ ok: true, reviewId });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+
+
+async function handleReviews(request, url, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare(
+      `SELECT r.id, r.review_code, r.provider_id, r.author_name, r.reviewer_email, r.project_name,
+              r.rating, r.review_text, r.status, r.delete_requested, r.delete_reason, r.delete_note,
+              r.created_at, r.approved_at,
+              p.name AS studio_name, p.role AS studio_role, p.city AS studio_city, p.country AS studio_country
+       FROM reviews r
+       JOIN providers p ON p.id = r.provider_id
+       WHERE r.status != 'Deleted'
+       ORDER BY CASE WHEN r.delete_requested = 1 THEN 0 WHEN r.status = 'Pending' THEN 1 ELSE 2 END, r.id DESC`
+    ).all();
+
+    const reviews = (results || []).map((r) => ({
+      id: r.review_code,
+      dbId: r.id,
+      providerId: r.provider_id,
+      studioName: r.studio_name,
+      studioRole: r.studio_role,
+      studioCity: r.studio_city,
+      studioCountry: r.studio_country,
+      author: r.author_name,
+      gmail: r.reviewer_email,
+      project: r.project_name,
+      rating: Number(r.rating || 5),
+      text: r.review_text,
+      status: r.status,
+      deleteRequested: Boolean(r.delete_requested),
+      deleteReason: r.delete_reason || '',
+      deleteNote: r.delete_note || '',
+      createdAt: r.created_at,
+      approvedAt: r.approved_at || ''
+    }));
+
+    const counts = {
+      total: reviews.length,
+      pending: reviews.filter((r) => r.status === 'Pending').length,
+      approved: reviews.filter((r) => r.status === 'Approved').length,
+      deleteRequested: reviews.filter((r) => r.deleteRequested).length,
+      rejected: reviews.filter((r) => r.status === 'Rejected').length
+    };
+
+    return jsonResponse({ reviews, counts });
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await readJsonBody(request);
+    const reviewId = String(body?.reviewId || '').trim();
+    const action = String(body?.action || '').trim().toLowerCase();
+    if (!reviewId || !['approve', 'reject', 'delete', 'dismiss_delete'].includes(action)) {
+      return jsonResponse({ error: 'Valid reviewId and moderation action are required.' }, 400);
+    }
+
+    const row = await env.DB.prepare(
+      'SELECT id, provider_id, status FROM reviews WHERE review_code = ? LIMIT 1'
+    ).bind(reviewId).first();
+    if (!row) {
+      return jsonResponse({ error: 'Review not found.' }, 404);
+    }
+
+    let nextStatus = row.status;
+    if (action === 'approve') {
+      nextStatus = 'Approved';
+      await env.DB.prepare(
+        `UPDATE reviews
+         SET status = 'Approved', delete_requested = 0, delete_reason = NULL, delete_note = NULL,
+             approved_at = COALESCE(approved_at, CURRENT_TIMESTAMP), moderated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(row.id).run();
+    } else if (action === 'reject') {
+      nextStatus = 'Rejected';
+      await env.DB.prepare(
+        `UPDATE reviews
+         SET status = 'Rejected', delete_requested = 0, moderated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(row.id).run();
+    } else if (action === 'delete') {
+      nextStatus = 'Deleted';
+      await env.DB.prepare(
+        `UPDATE reviews
+         SET status = 'Deleted', delete_requested = 0, moderated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(row.id).run();
+    } else if (action === 'dismiss_delete') {
+      await env.DB.prepare(
+        `UPDATE reviews
+         SET delete_requested = 0, delete_reason = NULL, delete_note = NULL, moderated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(row.id).run();
+    }
+
+    const rating = await recalculateProviderRating(env, row.provider_id);
+    return jsonResponse({ ok: true, reviewId, status: nextStatus, providerRating: rating });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+
 
 async function handlePublicSubmitStudio(request, env) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
@@ -1451,6 +3454,8 @@ async function handleCountryLicenses(request, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleProviders(request, url, env) {
   if (request.method === 'GET') {
     const role = url.searchParams.get('role');
@@ -1524,6 +3529,8 @@ async function handleProviders(request, url, env) {
 
     const created = await env.DB.prepare('SELECT * FROM providers WHERE id = ?').bind(result.meta.last_row_id).first();
     await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    await env.KV.delete(CITIES_CACHE_KEY).catch(() => {});
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
     return jsonResponse({ item: created }, 201);
   }
 
@@ -1584,6 +3591,10 @@ async function handleProviders(request, url, env) {
       fields.push('website = ?');
       params.push(String(body.website).trim());
     }
+    if (body.brief !== undefined) {
+      fields.push('brief = ?');
+      params.push(String(body.brief || '').trim().slice(0, 450));
+    }
     if (body.logo_r2_key !== undefined) {
       const nextLogoKey = String(body.logo_r2_key || '').trim();
       if (!nextLogoKey || nextLogoKey.startsWith('providers/')) {
@@ -1600,6 +3611,8 @@ async function handleProviders(request, url, env) {
 
     await env.DB.prepare(`UPDATE providers SET ${fields.join(', ')} WHERE id = ?`).bind(...params).run();
     await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    await env.KV.delete(CITIES_CACHE_KEY).catch(() => {});
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
     const updated = await env.DB.prepare('SELECT * FROM providers WHERE id = ?').bind(Number(body.id)).first();
     return updated ? jsonResponse({ item: updated }) : jsonResponse({ error: 'Provider not found.' }, 404);
   }
@@ -1609,11 +3622,15 @@ async function handleProviders(request, url, env) {
     if (!id) return jsonResponse({ error: 'Provider id is required.' }, 400);
     await env.DB.prepare('DELETE FROM providers WHERE id = ?').bind(id).run();
     await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
+    await env.KV.delete(CITIES_CACHE_KEY).catch(() => {});
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
     return jsonResponse({ deleted: id });
   }
 
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
+
+
 
 function sanitizeBuilderLogoKey(raw) {
   const s = String(raw || '').trim();
@@ -1849,6 +3866,8 @@ async function handleBuilders(request, url, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleLeads(request, env) {
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY id DESC').all();
@@ -1913,6 +3932,8 @@ async function handleLeads(request, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleSupport(request, env) {
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare('SELECT * FROM support_tickets ORDER BY id DESC').all();
@@ -1969,6 +3990,8 @@ async function handleSupport(request, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleBroadcasts(request, env) {
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare('SELECT * FROM broadcasts ORDER BY id DESC').all();
@@ -2006,6 +4029,8 @@ async function handleBroadcasts(request, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleNotifications(request, env) {
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare('SELECT * FROM notifications ORDER BY id DESC').all();
@@ -2029,6 +4054,8 @@ async function handleNotifications(request, env) {
 
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
+
+
 
 async function handleMedia(request, url, env) {
   const keyParam = url.pathname.replace(/^\/api\/media\/?/, '');
@@ -2081,6 +4108,8 @@ async function handleMedia(request, url, env) {
 
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
+
+
 
 const ALL_SETTING_KEYS = [
   'general_config',
@@ -2325,6 +4354,8 @@ async function handleProfile(request, url, env, auth) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleTeamUsers(request, url, env, auth) {
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare(
@@ -2387,6 +4418,8 @@ async function handleTeamUsers(request, url, env, auth) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 async function handleSettings(request, url, env, auth) {
   if (url.pathname === '/api/settings/test-email' && request.method === 'POST') {
     const body = await readJsonBody(request);
@@ -2434,8 +4467,10 @@ async function handleSettings(request, url, env, auth) {
 
   if (url.pathname === '/api/settings/cache/clear' && request.method === 'POST') {
     await env.KV.delete(GLOBE_CACHE_KEY).catch(() => {});
-    await logAudit(env, auth.session.email, 'CLEAR_KV_CACHE', 'kv', GLOBE_CACHE_KEY);
-    return jsonResponse({ ok: true, cleared: [GLOBE_CACHE_KEY] });
+    await env.KV.delete(CITIES_CACHE_KEY).catch(() => {});
+    await env.KV.delete(PROVIDERS_CACHE_KEY).catch(() => {});
+    await logAudit(env, auth.session.email, 'CLEAR_KV_CACHE', 'kv', GLOBE_CACHE_KEY + ',' + CITIES_CACHE_KEY + ',' + PROVIDERS_CACHE_KEY);
+    return jsonResponse({ ok: true, cleared: [GLOBE_CACHE_KEY, CITIES_CACHE_KEY, PROVIDERS_CACHE_KEY] });
   }
 
   if (url.pathname === '/api/settings/export' && request.method === 'GET') {
@@ -2537,8 +4572,19 @@ async function handleSettings(request, url, env, auth) {
     if (key === 'email_config') {
       sanitizedValue.enabled = sanitizedValue.enabled !== false;
     }
+    if (key === 'theme_config') {
+      const normalized = normalizeThemeConfig(sanitizedValue);
+      Object.keys(sanitizedValue).forEach((k) => delete sanitizedValue[k]);
+      Object.assign(sanitizedValue, normalized);
+    }
 
     await savePlatformSetting(env, key, sanitizedValue);
+
+    if (key === 'theme_config') {
+      try {
+        await env.KV.put('public:theme_config', JSON.stringify(sanitizedValue), { expirationTtl: 3600 });
+      } catch {}
+    }
 
     await logAudit(env, auth.session.email, 'UPDATE_SETTING', 'platform_settings', key);
     return jsonResponse({ ok: true, key, value: sanitizedValue });
@@ -2546,6 +4592,8 @@ async function handleSettings(request, url, env, auth) {
 
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
+
+
 
 async function handleKvState(request, url, env) {
   const key = url.searchParams.get('key');
@@ -2577,6 +4625,8 @@ async function handleKvState(request, url, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
+
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -2596,6 +4646,24 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       try {
         if (url.pathname === '/api/health') return await handleHealth(env);
+        if (url.pathname === '/api/public/theme' && request.method === 'GET') {
+          return await handlePublicTheme(env);
+        }
+        if (url.pathname === '/api/public/providers' && request.method === 'GET') {
+          return await handlePublicProviders(env);
+        }
+        if (url.pathname === '/api/public/provider' && request.method === 'GET') {
+          return await handlePublicProviderDetail(url, env);
+        }
+        if (url.pathname === '/api/public/project-image' && request.method === 'GET') {
+          return await handlePublicProjectImage(url, env);
+        }
+        if (url.pathname === '/api/public/builders' && request.method === 'GET') {
+          return await handlePublicBuilders(env);
+        }
+        if (url.pathname === '/api/public/cities' && request.method === 'GET') {
+          return await handlePublicCities(request, env);
+        }
         if (url.pathname === '/api/public/globe-countries' && request.method === 'GET') {
           return await handlePublicGlobeCountries(request, env);
         }
@@ -2614,9 +4682,52 @@ export default {
         if (url.pathname === '/api/public/verify-studio-otp' && request.method === 'POST') {
           return await handlePublicVerifyStudioOtp(request, env);
         }
+        if (url.pathname === '/api/public/submit-brief' && request.method === 'POST') {
+          return await handlePublicSubmitBrief(request, env);
+        }
+        if (url.pathname === '/api/public/reviews') {
+          return await handlePublicReviews(request, url, env);
+        }
+        if (url.pathname === '/api/public/profile-view') {
+          return await handlePublicProfileView(request, env);
+        }
+        if (url.pathname === '/api/public/follow') {
+          return await handlePublicFollow(request, url, env);
+        }
+        if (url.pathname === '/api/public/support') {
+          return await handlePublicSupport(request, env);
+        }
         if (url.pathname === '/api/public/submit-studio' && request.method === 'POST') {
           return await handlePublicSubmitStudio(request, env);
         }
+        if (url.pathname === '/api/studio/profile' && (request.method === 'PATCH' || request.method === 'PUT')) {
+          return await handleStudioUpdateProfile(request, env);
+        }
+        if (url.pathname === '/api/studio/projects') {
+          return await handleStudioProjects(request, url, env);
+        }
+        if (url.pathname === '/api/studio/inquiries' || url.pathname === '/api/studio/inquiries/reply') {
+          return await handleStudioInquiries(request, url, env);
+        }
+        if (url.pathname === '/api/studio/reviews' || url.pathname === '/api/studio/reviews/request-delete') {
+          return await handleStudioReviews(request, url, env);
+        }
+        if (url.pathname === '/api/studio/followers') {
+          return await handleStudioFollowers(request, env);
+        }
+        if (url.pathname === '/api/studio/broadcasts') {
+          return await handleStudioBroadcasts(request, env);
+        }
+        if (url.pathname === '/api/studio/account/send-otp' || url.pathname === '/api/studio/account/verify-otp') {
+          return await handleStudioAccountOtp(request, url, env);
+        }
+        if (url.pathname === '/api/studio/upload-project-cover' && request.method === 'POST') {
+          return await handleStudioUploadProjectCover(request, env);
+        }
+        if (url.pathname === '/api/studio/upload-logo' && request.method === 'POST') {
+          return await handleStudioUploadLogo(request, env);
+        }
+        if (url.pathname.startsWith('/api/studio/auth/')) return await handleStudioAuth(request, url, env);
         if (url.pathname.startsWith('/api/auth/')) return await handleAuth(request, url, env);
 
         // Require authenticated Superadmin KV session for all admin data endpoints
@@ -2630,6 +4741,7 @@ export default {
         if (url.pathname === '/api/providers') return await handleProviders(request, url, env);
         if (url.pathname === '/api/builders' || url.pathname === '/api/projects') return await handleBuilders(request, url, env);
         if (url.pathname === '/api/leads') return await handleLeads(request, env);
+        if (url.pathname === '/api/reviews') return await handleReviews(request, url, env);
         if (url.pathname === '/api/support') return await handleSupport(request, env);
         if (url.pathname === '/api/broadcasts') return await handleBroadcasts(request, env);
         if (url.pathname === '/api/notifications') return await handleNotifications(request, env);
@@ -2645,11 +4757,25 @@ export default {
 
         return jsonResponse({ error: 'API route not found.' }, 404);
       } catch (err) {
-        return jsonResponse({ error: err.message || 'Internal server error' }, 500);
+        console.error('API Error:', url.pathname, err && err.message ? err.message : err);
+        return jsonResponse({ error: 'Something went wrong. Please try again in a moment.' }, 500);
       }
     }
 
-    // 3. Public Static Assets
+    // 3. Clean SEO Profile URLs: /<cc>/<category-slug>/<brand-slug>/
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const seoMatch = url.pathname.match(/^\/([a-z]{2})\/(architects|interior-designers|suppliers|agency)\/([a-z0-9-]+)\/?$/);
+      if (seoMatch) {
+        const catSlug = seoMatch[2];
+        const tplName = catSlug === 'interior-designers'
+          ? 'interior-designer.html'
+          : (catSlug === 'suppliers' ? 'supplier.html' : 'architect.html');
+        const assetUrl = new URL('/' + tplName, request.url);
+        return env.ASSETS.fetch(new Request(assetUrl.toString(), { method: request.method, headers: request.headers }));
+      }
+    }
+
+    // 4. Public Static Assets
     return env.ASSETS.fetch(request);
   }
 };

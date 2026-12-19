@@ -17,6 +17,47 @@
     'settings'
   ];
 
+  var TAB_PAGES = {
+    overview: 'index.html',
+    profile: 'profile.html',
+    pricing: 'pricing.html',
+    projects: 'projects.html',
+    inquiries: 'inquiries.html',
+    reviews: 'reviews.html',
+    followers: 'followers.html',
+    verification: 'verification.html',
+    settings: 'settings.html',
+    notifications: 'notifications.html'
+  };
+
+  var DASH_STATE_KEY = 'archsaga_studio_dash_state_v1';
+
+  function loadPersistedState() {
+    try {
+      var raw = sessionStorage.getItem(DASH_STATE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return;
+      Object.keys(saved).forEach(function (k) {
+        if (k === 'activeTab') return;
+        if (Object.prototype.hasOwnProperty.call(studioState, k)) {
+          studioState[k] = saved[k];
+        }
+      });
+    } catch (e) {}
+  }
+
+  function savePersistedState() {
+    try {
+      var copy = {};
+      Object.keys(studioState).forEach(function (k) {
+        if (k === 'activeTab' || k === 'activeInquiryId' || k === 'editingProjectId' || k === 'activeDeleteReviewId') return;
+        copy[k] = studioState[k];
+      });
+      sessionStorage.setItem(DASH_STATE_KEY, JSON.stringify(copy));
+    } catch (e) {}
+  }
+
   var BUILDER_OPTIONS = [
     'Independent Private Client',
     'Shivalik Group (Ahmedabad)',
@@ -65,8 +106,8 @@
     services: ['Architectural Design', 'Interior Architecture', 'Landscape Design'],
     googleLinked: true,
     emailAlerts: true,
-    totalViews: 1482,
-    viewsThisMonth: 342,
+    totalViews: 0,
+    viewsThisMonth: 0,
     accountSource: 'Admin Pre-Seeded · Activated via Email',
     secondaryEmail: '',
     secondaryEmailVerified: false,
@@ -203,151 +244,10 @@
         repliedAt: ''
       }
     ],
-    broadcasts: [
-      {
-        id: 'bc-104',
-        title: '32 New Ahmedabad Builder Projects Added',
-        message: 'Projects from Shivalik Group and Goyal & Co have been added to the master builder database. You can now tag your studio collaborations against these projects directly under Portfolio Projects.',
-        scope: 'City · Ahmedabad',
-        audience: 'Licensed Architects',
-        date: 'Today, 10:15 AM',
-        unread: true
-      },
-      {
-        id: 'bc-103',
-        title: 'Flexible Pricing Visibility Now Live',
-        message: 'Studios can choose between showing an Open Rate per sq.ft or switching to Ask for Price anytime from Pricing & Services without waiting for re-approval.',
-        scope: 'Global Broadcast',
-        audience: 'All Studios',
-        date: 'Yesterday, 04:40 PM',
-        unread: true
-      },
-      {
-        id: 'bc-102',
-        title: 'Zero-Spam Policy & Direct Email Enquiries',
-        message: 'All verified project briefs from ArchSaga are delivered directly to your registered studio email. Please keep your Official Website link updated so clients can review your practice smoothly.',
-        scope: 'Global Broadcast',
-        audience: 'All Members',
-        date: '14 Dec 2026',
-        unread: true
-      },
-      {
-        id: 'bc-101',
-        title: 'Welcome to ArchSaga Architects Directory',
-        message: 'Your practice profile for Studio Saransh has been approved and is visible in the Ahmedabad directory and global spotlight.',
-        scope: 'Individual Notice',
-        audience: 'Studio Saransh',
-        date: '10 Dec 2026',
-        unread: false
-      }
-    ],
+    broadcasts: [],
     activeFollowerFilter: 'all',
-    followers: [
-      {
-        id: 'FOL-409',
-        name: 'Riya & Dev Shah',
-        role: 'Homeowner / Client',
-        group: 'client',
-        city: 'Ahmedabad',
-        followedDate: 'Today, 10:20 AM',
-        source: 'Studio Profile',
-        verified: true,
-        isNew: true,
-        initials: 'RS'
-      },
-      {
-        id: 'FOL-405',
-        name: 'Shivalik Projects Desk',
-        role: 'Real Estate Builder',
-        group: 'trade',
-        city: 'Ahmedabad',
-        followedDate: 'Yesterday',
-        source: 'City Filter · Ahmedabad',
-        verified: true,
-        isNew: true,
-        initials: 'SP'
-      },
-      {
-        id: 'FOL-398',
-        name: 'Meera Kulkarni',
-        role: 'Interior Designer',
-        group: 'trade',
-        city: 'Pune',
-        followedDate: '12 Dec 2026',
-        source: 'Studio Profile',
-        verified: true,
-        isNew: false,
-        initials: 'MK'
-      },
-      {
-        id: 'FOL-391',
-        name: 'Karan & Pooja Patel',
-        role: 'Homeowner / Client',
-        group: 'client',
-        city: 'Surat',
-        followedDate: '04 Dec 2026',
-        source: 'Portfolio Showcase',
-        verified: true,
-        isNew: false,
-        initials: 'KP'
-      },
-      {
-        id: 'FOL-384',
-        name: 'Timber & Teak Supply Co.',
-        role: 'Material Supplier',
-        group: 'trade',
-        city: 'Vadodara',
-        followedDate: '26 Nov 2026',
-        source: 'Directory Search',
-        verified: true,
-        isNew: false,
-        initials: 'TT'
-      }
-    ],
-    reviews: [
-      {
-        id: 'REV-304',
-        author: 'Nisha & Rahul Mehta',
-        gmail: 'rahul.mehta.ahm@gmail.com',
-        project: 'Courtyard Residence · Ambli, Ahmedabad',
-        rating: 5,
-        date: 'Today, 02:15 PM',
-        status: 'Pending',
-        unread: true,
-        text: 'Very responsive team during schematic design and solar orientation studies. Looking forward to site execution.',
-        deleteRequested: false,
-        deleteReason: '',
-        deleteNote: ''
-      },
-      {
-        id: 'REV-298',
-        author: 'Aarav & Kavita Patel',
-        gmail: 'aarav.patel.design@gmail.com',
-        project: 'Brick Courtyard Villa · Ahmedabad',
-        rating: 5,
-        date: '14 Nov 2026',
-        status: 'Approved',
-        unread: false,
-        text: 'Clear working drawings, disciplined site visits, and thoughtful passive cooling details that cut afternoon heat dramatically.',
-        deleteRequested: false,
-        deleteReason: '',
-        deleteNote: ''
-      },
-      {
-        id: 'REV-285',
-        author: 'Sandeep Choksi',
-        gmail: 'sandeep.choksi99@gmail.com',
-        project: 'Bodakdev Workspace · Ahmedabad',
-        rating: 4,
-        date: '28 Oct 2026',
-        status: 'Approved',
-        unread: false,
-        text: 'Transparent per sq.ft fee from day one with clear structural coordination.',
-        deleteRequested: false,
-        deleteReason: '',
-        deleteNote: ''
-      }
-    ]
+    followers: [],
+    reviews: []
   };
 
   function escHtml(str) {
@@ -427,7 +327,14 @@
   }
 
   function goToTab(tab) {
-    if (tab !== 'notifications' && TAB_ORDER.indexOf(tab) === -1) return;
+    if (!TAB_PAGES[tab]) return;
+    savePersistedState();
+    var targetFile = TAB_PAGES[tab];
+    var currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (currentFile !== targetFile.toLowerCase()) {
+      window.location.href = targetFile;
+      return;
+    }
     studioState.activeTab = tab;
     updateStepperUI();
     renderActiveTab();
@@ -637,7 +544,7 @@
       '      <img id="dashLogoPreview" src="' + escHtml(studioState.logoUrl) + '" alt="Studio Logo" />' +
       '    </div>' +
       '    <div class="studio-logo-upload-info">' +
-      '      <span class="studio-logo-upload-title">Active Studio Brand Logo</span>' +
+      '      <span class="studio-logo-upload-title">Update Brand Logo</span>' +
       '      <p class="studio-help-text">Landscape PNG or WebP displayed across homepage city grid and spotlight.</p>' +
       '      <div>' +
       '        <input type="file" id="dashLogoInput" accept="image/png,image/jpeg,image/webp" class="studio-file-input" />' +
@@ -1009,7 +916,7 @@
       '</div>' +
 
       '<div class="dash-cards-list">' +
-      studioState.reviews.map(function (rev) {
+      (studioState.reviews.length ? studioState.reviews.map(function (rev) {
         var isApproved = rev.status === 'Approved';
         var isEditingReq = isApproved && !rev.deleteRequested && studioState.activeDeleteReviewId === rev.id;
         var stars = '';
@@ -1075,7 +982,7 @@
           reqBoxHtml +
           '</article>'
         );
-      }).join('') +
+      }).join('') : '<div class="dash-empty-state" style="padding:28px;border:1px dashed var(--dash-border,#d8d8d0);border-radius:12px;text-align:center;color:var(--dash-muted,#666);">No client reviews yet. Gmail-verified client reviews submitted on your public profile will appear here.</div>') +
       '</div>' +
 
       renderFooterActions('Back', 'next:inquiries', 'Continue to Followers', 'next:followers', savedMsg)
@@ -1526,24 +1433,95 @@
         return;
       }
       if (actionStr.indexOf('save-profile:') === 0) {
-        studioState.name = (document.getElementById('dashStudioName').value || '').trim() || studioState.name;
-        studioState.owner = (document.getElementById('dashOwnerName').value || '').trim() || studioState.owner;
-        studioState.category = document.getElementById('dashCategory').value || studioState.category;
-        studioState.licenseId = (document.getElementById('dashLicenseId').value || '').trim();
-        studioState.city = (document.getElementById('dashCity').value || '').trim() || studioState.city;
-        studioState.country = (document.getElementById('dashCountry').value || '').trim() || studioState.country;
-        studioState.website = (document.getElementById('dashWebsite').value || '').trim();
-        studioState.brief = (document.getElementById('dashStudioBrief').value || '').trim();
-        goToTab(actionStr.slice(13));
+        var nextProfileTab = actionStr.slice(13);
+        var profilePayload = {
+          name: (document.getElementById('dashStudioName').value || '').trim() || studioState.name,
+          owner: (document.getElementById('dashOwnerName').value || '').trim() || studioState.owner,
+          category: document.getElementById('dashCategory').value || studioState.category,
+          licenseId: (document.getElementById('dashLicenseId').value || '').trim(),
+          city: (document.getElementById('dashCity').value || '').trim() || studioState.city,
+          country: (document.getElementById('dashCountry').value || '').trim() || studioState.country,
+          website: (document.getElementById('dashWebsite').value || '').trim(),
+          brief: (document.getElementById('dashStudioBrief').value || '').trim()
+        };
+        Object.assign(studioState, profilePayload);
+        savePersistedState();
+        var origBtn = nextBtn.textContent;
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'Saving...';
+        fetch('/api/studio/profile', {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profilePayload)
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (!r.ok) throw new Error(d.error || 'Unable to save studio profile.');
+              return d;
+            });
+          })
+          .then(function () {
+            goToTab(nextProfileTab);
+          })
+          .catch(function (err) {
+            var msgEl = document.getElementById('dashSavedMsg');
+            if (msgEl) {
+              msgEl.hidden = false;
+              msgEl.className = 'auth-status-box is-error';
+              msgEl.textContent = err.message || 'Unable to save profile right now.';
+            }
+          })
+          .finally(function () {
+            nextBtn.disabled = false;
+            nextBtn.textContent = origBtn;
+          });
         return;
       }
       if (actionStr.indexOf('save-pricing:') === 0) {
-        studioState.feeMode = document.getElementById('dashFeeMode').value || 'open';
-        studioState.feeRate = (document.getElementById('dashFeeRate').value || '0').trim();
-        studioState.services = Array.prototype.slice.call(
-          document.querySelectorAll('input[name="dashServices"]:checked')
-        ).map(function (cb) { return cb.value; });
-        goToTab(actionStr.slice(13));
+        var nextPricingTab = actionStr.slice(13);
+        var pricingPayload = {
+          feeMode: document.getElementById('dashFeeMode').value || 'open',
+          feeRate: (document.getElementById('dashFeeRate').value || '0').trim(),
+          currency: studioState.currency || 'INR',
+          services: Array.prototype.slice.call(
+            document.querySelectorAll('input[name="dashServices"]:checked')
+          ).map(function (cb) { return cb.value; })
+        };
+        studioState.feeMode = pricingPayload.feeMode;
+        studioState.feeRate = pricingPayload.feeRate;
+        studioState.services = pricingPayload.services;
+        savePersistedState();
+        var origPricingBtn = nextBtn.textContent;
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'Saving...';
+        fetch('/api/studio/profile', {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pricingPayload)
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (!r.ok) throw new Error(d.error || 'Unable to save pricing & services.');
+              return d;
+            });
+          })
+          .then(function () {
+            goToTab(nextPricingTab);
+          })
+          .catch(function (err) {
+            var msgEl = document.getElementById('dashSavedMsg');
+            if (msgEl) {
+              msgEl.hidden = false;
+              msgEl.className = 'auth-status-box is-error';
+              msgEl.textContent = err.message || 'Unable to save pricing right now.';
+            }
+          })
+          .finally(function () {
+            nextBtn.disabled = false;
+            nextBtn.textContent = origPricingBtn;
+          });
         return;
       }
       if (actionStr.indexOf('save-settings:') === 0) {
@@ -1575,8 +1553,58 @@
       logoInput.addEventListener('change', function () {
         var f = logoInput.files && logoInput.files[0];
         if (!f) return;
-        studioState.logoUrl = URL.createObjectURL(f);
-        logoPreview.src = studioState.logoUrl;
+        var allowed = ['image/png', 'image/jpeg', 'image/webp'];
+        if (allowed.indexOf(f.type) === -1) {
+          alert('Please upload a PNG, JPG, or WEBP logo image.');
+          return;
+        }
+        if (f.size > 2 * 1024 * 1024) {
+          alert('Logo file must be 2 MB or smaller.');
+          return;
+        }
+        var localPreview = URL.createObjectURL(f);
+        logoPreview.src = localPreview;
+        var origBtnText = uploadLogoBtn.textContent;
+        uploadLogoBtn.disabled = true;
+        uploadLogoBtn.textContent = 'Uploading...';
+
+        fetch('/api/studio/upload-logo', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': f.type },
+          body: f
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) throw new Error(data.error || 'Logo upload failed.');
+              return data;
+            });
+          })
+          .then(function (data) {
+            if (data.logoUrl) {
+              studioState.logoUrl = data.logoUrl;
+              logoPreview.src = data.logoUrl;
+              savePersistedState();
+            }
+            var statusEl = document.getElementById('dashSavedMsg');
+            if (statusEl) {
+              statusEl.hidden = false;
+              statusEl.className = 'auth-status-box is-success';
+              statusEl.textContent = 'Brand logo updated! Your header profile picture and public studio listing now show this logo.';
+            }
+          })
+          .catch(function (err) {
+            var statusEl = document.getElementById('dashSavedMsg');
+            if (statusEl) {
+              statusEl.hidden = false;
+              statusEl.className = 'auth-status-box is-error';
+              statusEl.textContent = err.message || 'Unable to upload logo right now.';
+            }
+          })
+          .finally(function () {
+            uploadLogoBtn.disabled = false;
+            uploadLogoBtn.textContent = origBtnText;
+          });
       });
     }
 
@@ -1601,20 +1629,46 @@
       deleteEditingProjBtn.addEventListener('click', function () {
         var pid = studioState.editingProjectId;
         if (!pid) return;
-        var removedTitle = '';
-        studioState.projects = studioState.projects.filter(function (item) {
-          if (item.id === pid) {
-            removedTitle = item.title;
-            return false;
-          }
-          return true;
-        });
-        studioState.editingProjectId = null;
-        renderActiveTab(removedTitle ? ('Deleted "' + removedTitle + '" from portfolio.') : '');
+        var origText = deleteEditingProjBtn.textContent;
+        deleteEditingProjBtn.disabled = true;
+        deleteEditingProjBtn.textContent = 'Deleting...';
+        var removeLocal = function () {
+          var removedTitle = '';
+          studioState.projects = studioState.projects.filter(function (item) {
+            if (String(item.id) === String(pid)) {
+              removedTitle = item.title;
+              return false;
+            }
+            return true;
+          });
+          studioState.editingProjectId = null;
+          renderActiveTab(removedTitle ? ('Deleted "' + removedTitle + '" from portfolio.') : '');
+        };
+        if (/^\d+$/.test(String(pid))) {
+          fetch('/api/studio/projects?id=' + encodeURIComponent(pid), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error('Unable to delete project.');
+              removeLocal();
+            })
+            .catch(function (err) {
+              deleteEditingProjBtn.disabled = false;
+              deleteEditingProjBtn.textContent = origText;
+              if (projAlertEl) {
+                projAlertEl.textContent = err.message || 'Unable to delete project.';
+                projAlertEl.classList.remove('is-hidden');
+              }
+            });
+        } else {
+          removeLocal();
+        }
       });
     }
 
     var coverUploadUrl = '';
+    var coverUploadKey = '';
     var projCoverBtn = document.getElementById('newProjCoverBtn');
     var projCoverFile = document.getElementById('newProjCoverFile');
     var projCoverImg = document.getElementById('newProjCoverPreview');
@@ -1630,6 +1684,30 @@
           projCoverImg.classList.remove('is-hidden');
         }
         if (projCoverPh) projCoverPh.classList.add('is-hidden');
+
+        var origCoverBtn = projCoverBtn.textContent;
+        projCoverBtn.disabled = true;
+        projCoverBtn.textContent = 'Uploading...';
+        fetch('/api/studio/upload-project-cover', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': f.type || 'image/jpeg' },
+          body: f
+        })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('Cover upload failed')); })
+          .then(function (d) {
+            if (d && d.key) coverUploadKey = d.key;
+          })
+          .catch(function (err) {
+            if (projAlertEl) {
+              projAlertEl.textContent = err.message || 'Cover upload failed.';
+              projAlertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            projCoverBtn.disabled = false;
+            projCoverBtn.textContent = origCoverBtn;
+          });
       });
     }
 
@@ -1712,38 +1790,62 @@
         if (extraImgOn) summaryParts.push('10 Extra Images');
         if (extraVidOn) summaryParts.push('1 Video');
 
-        if (studioState.editingProjectId) {
-          studioState.projects.forEach(function (item) {
-            if (item.id === studioState.editingProjectId) {
-              item.title = t;
-              var parts = loc ? loc.split('·') : [];
-              item.location = (parts[0] || studioState.city).trim();
-              item.area = parts[1] ? parts[1].trim() : item.area;
-              item.builder = bld || item.builder;
-              if (coverUploadUrl) item.coverUrl = coverUploadUrl;
-              item.hasExtraImages = extraImgOn;
-              item.hasVideo = extraVidOn;
-              item.mediaSummary = summaryParts.join(' + ');
-            }
-          });
-          studioState.editingProjectId = null;
-          renderActiveTab('Updated "' + t + '" (' + summaryParts.join(' + ') + ').');
-          return;
-        }
-
-        studioState.projects.unshift({
-          id: 'prj-' + Date.now(),
+        var locParts = loc ? loc.split('·') : [];
+        var cleanLoc = (locParts[0] || studioState.city || '').trim();
+        var cleanArea = locParts[1] ? locParts[1].trim() : '';
+        var isEdit = Boolean(studioState.editingProjectId);
+        var payload = {
           title: t,
-          location: loc || studioState.city,
-          area: 'Custom Area',
-          typology: 'Residential',
+          location: cleanLoc,
+          area: cleanArea,
           builder: bld || 'Independent Private Client',
-          coverUrl: coverUploadUrl || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80',
-          mediaSummary: summaryParts.join(' + '),
           hasExtraImages: extraImgOn,
           hasVideo: extraVidOn
-        });
-        renderActiveTab('Project "' + t + '" added (' + summaryParts.join(' + ') + ').');
+        };
+        if (coverUploadKey) payload.coverKey = coverUploadKey;
+        if (isEdit) payload.id = studioState.editingProjectId;
+
+        var origAddText = addProjBtn.textContent;
+        addProjBtn.disabled = true;
+        addProjBtn.textContent = isEdit ? 'Updating...' : 'Saving...';
+
+        fetch('/api/studio/projects', {
+          method: isEdit ? 'PATCH' : 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (!r.ok) throw new Error(d.error || 'Unable to save project.');
+              return d;
+            });
+          })
+          .then(function (d) {
+            var savedProj = d && d.project ? d.project : null;
+            if (savedProj) {
+              savedProj.mediaSummary = summaryParts.join(' + ');
+              if (isEdit) {
+                studioState.projects = studioState.projects.map(function (item) {
+                  return String(item.id) === String(studioState.editingProjectId) ? savedProj : item;
+                });
+              } else {
+                studioState.projects.unshift(savedProj);
+              }
+            }
+            studioState.editingProjectId = null;
+            renderActiveTab((isEdit ? 'Updated "' : 'Project "') + t + '" (' + summaryParts.join(' + ') + ').');
+          })
+          .catch(function (err) {
+            if (projAlertEl) {
+              projAlertEl.textContent = err.message || 'Unable to save project.';
+              projAlertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            addProjBtn.disabled = false;
+            addProjBtn.textContent = origAddText;
+          });
       });
     }
 
@@ -1798,11 +1900,42 @@
           }
           return;
         }
-        target.status = 'Replied';
-        target.replyMessage = replyText;
-        target.confirmationType = confirmType;
-        target.repliedAt = 'Just now';
-        renderActiveTab('Confirmation sent directly to ' + target.clientName + ' (' + target.clientEmail + '). Auto-forwarding cancelled.');
+        var origReplyText = sendInqReplyBtn.textContent;
+        sendInqReplyBtn.disabled = true;
+        sendInqReplyBtn.textContent = 'Sending Reply...';
+        fetch('/api/studio/inquiries/reply', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: target.id,
+            replyMessage: replyText,
+            confirmationType: confirmType
+          })
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (!r.ok) throw new Error(d.error || 'Unable to send reply.');
+              return d;
+            });
+          })
+          .then(function (d) {
+            target.status = 'Replied';
+            target.replyMessage = replyText;
+            target.confirmationType = confirmType;
+            target.repliedAt = (d && d.repliedAt) || 'Just now';
+            renderActiveTab('Confirmation emailed directly to ' + target.clientName + ' (' + target.clientEmail + '). Auto-forwarding cancelled.');
+          })
+          .catch(function (err) {
+            if (alertEl) {
+              alertEl.textContent = err.message || 'Unable to send confirmation.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            sendInqReplyBtn.disabled = false;
+            sendInqReplyBtn.textContent = origReplyText;
+          });
       });
     }
 
@@ -1859,17 +1992,48 @@
           }
           return;
         }
-        var code = generateSixDigitOtp();
-        studioState.emailChangeFlow.pendingEmail = newEmail;
-        studioState.emailChangeFlow.reason = reasonEl ? reasonEl.value : studioState.emailChangeFlow.reason;
-        studioState.emailChangeFlow.newWebsite = newWebEl ? newWebEl.value.trim() : '';
-        studioState.emailChangeFlow.otpCode = code;
-        studioState.emailChangeFlow.resendSeconds = 30;
-        studioState.emailChangeFlow.step = 'otp';
-        studioState.emailChangeFlow.statusNotice = 'UI Preview: Verification OTP sent to ' + newEmail + ' (Test OTP: ' + code + ').';
-        renderActiveTab();
-        var otpEl = document.getElementById('dashPrimaryOtpInput');
-        if (otpEl) otpEl.focus();
+        var reason = reasonEl ? reasonEl.value : studioState.emailChangeFlow.reason;
+        var newWebsite = newWebEl ? newWebEl.value.trim() : '';
+        sendPrimaryOtpBtn.disabled = true;
+        fetch('/api/studio/account/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            purpose: 'primary_email',
+            targetEmail: newEmail,
+            reason: reason,
+            newWebsite: newWebsite
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Failed to send verification OTP.';
+                alertEl.classList.remove('is-hidden');
+              }
+              return;
+            }
+            studioState.emailChangeFlow.pendingEmail = newEmail;
+            studioState.emailChangeFlow.reason = reason;
+            studioState.emailChangeFlow.newWebsite = newWebsite;
+            studioState.emailChangeFlow.resendSeconds = 30;
+            studioState.emailChangeFlow.step = 'otp';
+            studioState.emailChangeFlow.statusNotice = 'Verification OTP sent to ' + newEmail + '. Please check your inbox.';
+            renderActiveTab();
+            var otpEl = document.getElementById('dashPrimaryOtpInput');
+            if (otpEl) otpEl.focus();
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while sending OTP.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            sendPrimaryOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -1877,11 +2041,29 @@
     if (resendPrimaryOtpBtn) {
       resendPrimaryOtpBtn.addEventListener('click', function () {
         if (studioState.emailChangeFlow.resendSeconds > 0) return;
-        var code = generateSixDigitOtp();
-        studioState.emailChangeFlow.otpCode = code;
-        studioState.emailChangeFlow.resendSeconds = 30;
-        studioState.emailChangeFlow.statusNotice = 'UI Preview: Fresh OTP sent to ' + studioState.emailChangeFlow.pendingEmail + ' (Test OTP: ' + code + ').';
-        renderActiveTab();
+        resendPrimaryOtpBtn.disabled = true;
+        fetch('/api/studio/account/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            purpose: 'primary_email',
+            targetEmail: studioState.emailChangeFlow.pendingEmail,
+            reason: studioState.emailChangeFlow.reason,
+            newWebsite: studioState.emailChangeFlow.newWebsite
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (res.ok) {
+              studioState.emailChangeFlow.resendSeconds = 30;
+              studioState.emailChangeFlow.statusNotice = 'Fresh OTP sent to ' + studioState.emailChangeFlow.pendingEmail + '.';
+              renderActiveTab();
+            }
+          })
+          .finally(function () {
+            resendPrimaryOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -1892,28 +2074,55 @@
         var otpEl = document.getElementById('dashPrimaryOtpInput');
         if (alertEl) alertEl.classList.add('is-hidden');
         var entered = otpEl ? otpEl.value.replace(/\D/g, '') : '';
-        if (entered !== studioState.emailChangeFlow.otpCode) {
+        if (entered.length !== 6) {
           if (alertEl) {
-            alertEl.textContent = 'Incorrect 6-digit OTP. Please enter the code sent to ' + studioState.emailChangeFlow.pendingEmail + '.';
+            alertEl.textContent = 'Please enter the 6-digit OTP code sent to ' + studioState.emailChangeFlow.pendingEmail + '.';
             alertEl.classList.remove('is-hidden');
           }
           if (otpEl) otpEl.focus();
           return;
         }
-        var switchedEmail = studioState.emailChangeFlow.pendingEmail;
-        studioState.email = switchedEmail;
-        if (studioState.emailChangeFlow.newWebsite) {
-          studioState.website = studioState.emailChangeFlow.newWebsite;
-        }
-        studioState.googleLinked = false;
-        studioState.accountSource = 'Owner-Verified Primary Email (' + studioState.emailChangeFlow.reason + ')';
-        studioState.emailChangeFlow.step = 'idle';
-        studioState.emailChangeFlow.pendingEmail = '';
-        studioState.emailChangeFlow.newWebsite = '';
-        studioState.emailChangeFlow.otpCode = '';
-        studioState.emailChangeFlow.resendSeconds = 0;
-        studioState.emailChangeFlow.statusNotice = '';
-        renderActiveTab('Primary registered email updated & verified as ' + switchedEmail + '.');
+        verifyPrimaryOtpBtn.disabled = true;
+        fetch('/api/studio/account/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'primary_email', otp: entered })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Incorrect 6-digit OTP.';
+                alertEl.classList.remove('is-hidden');
+              }
+              if (otpEl) otpEl.focus();
+              return;
+            }
+            var switchedEmail = (res.data && res.data.email) || studioState.emailChangeFlow.pendingEmail;
+            studioState.email = switchedEmail;
+            if (res.data && res.data.website) {
+              studioState.website = res.data.website;
+            }
+            studioState.googleLinked = false;
+            studioState.accountSource = (res.data && res.data.accountSource) || ('Owner-Verified Primary Email (' + studioState.emailChangeFlow.reason + ')');
+            studioState.emailChangeFlow.step = 'idle';
+            studioState.emailChangeFlow.pendingEmail = '';
+            studioState.emailChangeFlow.newWebsite = '';
+            studioState.emailChangeFlow.otpCode = '';
+            studioState.emailChangeFlow.resendSeconds = 0;
+            studioState.emailChangeFlow.statusNotice = '';
+            renderActiveTab('Primary registered email updated & verified as ' + switchedEmail + '.');
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while verifying OTP.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            verifyPrimaryOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -1962,15 +2171,39 @@
           if (secInput) secInput.focus();
           return;
         }
-        var code = generateSixDigitOtp();
-        studioState.secondaryFlow.pendingEmail = secEmail;
-        studioState.secondaryFlow.otpCode = code;
-        studioState.secondaryFlow.resendSeconds = 30;
-        studioState.secondaryFlow.step = 'otp';
-        studioState.secondaryFlow.statusNotice = 'UI Preview: Backup verification OTP sent to ' + secEmail + ' (Test OTP: ' + code + ').';
-        renderActiveTab();
-        var otpEl = document.getElementById('dashSecondaryOtpInput');
-        if (otpEl) otpEl.focus();
+        sendSecondaryOtpBtn.disabled = true;
+        fetch('/api/studio/account/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'secondary_email', targetEmail: secEmail })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Failed to send verification OTP.';
+                alertEl.classList.remove('is-hidden');
+              }
+              return;
+            }
+            studioState.secondaryFlow.pendingEmail = secEmail;
+            studioState.secondaryFlow.resendSeconds = 30;
+            studioState.secondaryFlow.step = 'otp';
+            studioState.secondaryFlow.statusNotice = 'Backup verification OTP sent to ' + secEmail + '. Please check your inbox.';
+            renderActiveTab();
+            var otpEl = document.getElementById('dashSecondaryOtpInput');
+            if (otpEl) otpEl.focus();
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while sending OTP.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            sendSecondaryOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -1978,11 +2211,24 @@
     if (resendSecondaryOtpBtn) {
       resendSecondaryOtpBtn.addEventListener('click', function () {
         if (studioState.secondaryFlow.resendSeconds > 0) return;
-        var code = generateSixDigitOtp();
-        studioState.secondaryFlow.otpCode = code;
-        studioState.secondaryFlow.resendSeconds = 30;
-        studioState.secondaryFlow.statusNotice = 'UI Preview: Fresh backup OTP sent to ' + studioState.secondaryFlow.pendingEmail + ' (Test OTP: ' + code + ').';
-        renderActiveTab();
+        resendSecondaryOtpBtn.disabled = true;
+        fetch('/api/studio/account/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'secondary_email', targetEmail: studioState.secondaryFlow.pendingEmail })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (res.ok) {
+              studioState.secondaryFlow.resendSeconds = 30;
+              studioState.secondaryFlow.statusNotice = 'Fresh backup OTP sent to ' + studioState.secondaryFlow.pendingEmail + '.';
+              renderActiveTab();
+            }
+          })
+          .finally(function () {
+            resendSecondaryOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -1993,23 +2239,50 @@
         var otpEl = document.getElementById('dashSecondaryOtpInput');
         if (alertEl) alertEl.classList.add('is-hidden');
         var entered = otpEl ? otpEl.value.replace(/\D/g, '') : '';
-        if (entered !== studioState.secondaryFlow.otpCode) {
+        if (entered.length !== 6) {
           if (alertEl) {
-            alertEl.textContent = 'Incorrect 6-digit OTP. Please check the code sent to ' + studioState.secondaryFlow.pendingEmail + '.';
+            alertEl.textContent = 'Please enter the 6-digit OTP sent to ' + studioState.secondaryFlow.pendingEmail + '.';
             alertEl.classList.remove('is-hidden');
           }
           if (otpEl) otpEl.focus();
           return;
         }
-        var verifiedBackup = studioState.secondaryFlow.pendingEmail;
-        studioState.secondaryEmail = verifiedBackup;
-        studioState.secondaryEmailVerified = true;
-        studioState.secondaryFlow.step = 'idle';
-        studioState.secondaryFlow.pendingEmail = '';
-        studioState.secondaryFlow.otpCode = '';
-        studioState.secondaryFlow.resendSeconds = 0;
-        studioState.secondaryFlow.statusNotice = '';
-        renderActiveTab('Secondary recovery email ' + verifiedBackup + ' verified and linked.');
+        verifySecondaryOtpBtn.disabled = true;
+        fetch('/api/studio/account/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'secondary_email', otp: entered })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Incorrect 6-digit OTP.';
+                alertEl.classList.remove('is-hidden');
+              }
+              if (otpEl) otpEl.focus();
+              return;
+            }
+            var verifiedBackup = (res.data && res.data.secondaryEmail) || studioState.secondaryFlow.pendingEmail;
+            studioState.secondaryEmail = verifiedBackup;
+            studioState.secondaryEmailVerified = true;
+            studioState.secondaryFlow.step = 'idle';
+            studioState.secondaryFlow.pendingEmail = '';
+            studioState.secondaryFlow.otpCode = '';
+            studioState.secondaryFlow.resendSeconds = 0;
+            studioState.secondaryFlow.statusNotice = '';
+            renderActiveTab('Secondary recovery email ' + verifiedBackup + ' verified and linked.');
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while verifying OTP.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            verifySecondaryOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -2059,14 +2332,38 @@
           }
           return;
         }
-        var code = generateSixDigitOtp();
-        studioState.deleteFlow.otpCode = code;
-        studioState.deleteFlow.resendSeconds = 30;
-        studioState.deleteFlow.step = 'otp';
-        studioState.deleteFlow.statusNotice = 'UI Preview: Deletion OTP sent to ' + studioState.email + ' (Test OTP: ' + code + ').';
-        renderActiveTab();
-        var otpEl = document.getElementById('dashDeleteOtpInput');
-        if (otpEl) otpEl.focus();
+        sendDeleteOtpBtn.disabled = true;
+        fetch('/api/studio/account/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'delete_account' })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Failed to send deletion OTP.';
+                alertEl.classList.remove('is-hidden');
+              }
+              return;
+            }
+            studioState.deleteFlow.resendSeconds = 30;
+            studioState.deleteFlow.step = 'otp';
+            studioState.deleteFlow.statusNotice = 'Deletion OTP sent to ' + studioState.email + '. Please check your inbox.';
+            renderActiveTab();
+            var otpEl = document.getElementById('dashDeleteOtpInput');
+            if (otpEl) otpEl.focus();
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while sending deletion OTP.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            sendDeleteOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -2074,11 +2371,24 @@
     if (resendDeleteOtpBtn) {
       resendDeleteOtpBtn.addEventListener('click', function () {
         if (studioState.deleteFlow.resendSeconds > 0) return;
-        var code = generateSixDigitOtp();
-        studioState.deleteFlow.otpCode = code;
-        studioState.deleteFlow.resendSeconds = 30;
-        studioState.deleteFlow.statusNotice = 'UI Preview: Fresh deletion OTP sent to ' + studioState.email + ' (Test OTP: ' + code + ').';
-        renderActiveTab();
+        resendDeleteOtpBtn.disabled = true;
+        fetch('/api/studio/account/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'delete_account' })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (res.ok) {
+              studioState.deleteFlow.resendSeconds = 30;
+              studioState.deleteFlow.statusNotice = 'Fresh deletion OTP sent to ' + studioState.email + '.';
+              renderActiveTab();
+            }
+          })
+          .finally(function () {
+            resendDeleteOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -2097,30 +2407,49 @@
           if (otpInputEl) otpInputEl.focus();
           return;
         }
-        if (entered !== studioState.deleteFlow.otpCode) {
-          if (alertEl) {
-            alertEl.textContent = 'Incorrect OTP code. Please verify the 6-digit code sent to ' + studioState.email + '.';
-            alertEl.classList.remove('is-hidden');
-          }
-          if (otpInputEl) otpInputEl.focus();
-          return;
-        }
-        studioState.deleteFlow.step = 'deleted';
-        studioState.deleteFlow.otpCode = '';
-        studioState.deleteFlow.resendSeconds = 0;
-        studioState.projects = [];
-        studioState.inquiries = [];
-        studioState.broadcasts = [];
-        studioState.reviews = [];
-        studioState.followers = [];
-        updateNotifBadge();
-        document.querySelectorAll('[data-dash-tab]').forEach(function (btn) {
-          btn.disabled = true;
-        });
-        var notifBtnEl = document.getElementById('dashNotifBtn');
-        if (notifBtnEl) notifBtnEl.disabled = true;
-        renderActiveTab();
-        scrollMainToTop(true);
+        confirmDeleteOtpBtn.disabled = true;
+        fetch('/api/studio/account/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ purpose: 'delete_account', otp: entered })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Incorrect OTP code.';
+                alertEl.classList.remove('is-hidden');
+              }
+              if (otpInputEl) otpInputEl.focus();
+              return;
+            }
+            studioState.deleteFlow.step = 'deleted';
+            studioState.deleteFlow.otpCode = '';
+            studioState.deleteFlow.resendSeconds = 0;
+            studioState.projects = [];
+            studioState.inquiries = [];
+            studioState.broadcasts = [];
+            studioState.reviews = [];
+            studioState.followers = [];
+            updateNotifBadge();
+            document.querySelectorAll('[data-dash-tab]').forEach(function (btn) {
+              btn.disabled = true;
+            });
+            var notifBtnEl = document.getElementById('dashNotifBtn');
+            if (notifBtnEl) notifBtnEl.disabled = true;
+            renderActiveTab();
+            scrollMainToTop(true);
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while deleting account.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            confirmDeleteOtpBtn.disabled = false;
+          });
       });
     }
 
@@ -2158,15 +2487,41 @@
           return;
         }
         var targetId = studioState.activeDeleteReviewId;
-        studioState.reviews.forEach(function (r) {
-          if (r.id === targetId && r.status === 'Approved') {
-            r.deleteRequested = true;
-            r.deleteReason = reason;
-            r.deleteNote = note;
-          }
-        });
-        studioState.activeDeleteReviewId = null;
-        renderActiveTab('Deletion request sent to ArchSaga Superadmin moderation desk for review.');
+        sendRevDelBtn.disabled = true;
+        fetch('/api/studio/reviews/request-delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ reviewId: targetId, reason: reason, note: note })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (alertEl) {
+                alertEl.textContent = (res.data && res.data.error) || 'Failed to submit deletion request.';
+                alertEl.classList.remove('is-hidden');
+              }
+              return;
+            }
+            studioState.reviews.forEach(function (r) {
+              if (r.id === targetId && r.status === 'Approved') {
+                r.deleteRequested = true;
+                r.deleteReason = reason;
+                r.deleteNote = note;
+              }
+            });
+            studioState.activeDeleteReviewId = null;
+            renderActiveTab('Deletion request sent to ArchSaga Superadmin moderation desk for review.');
+          })
+          .catch(function () {
+            if (alertEl) {
+              alertEl.textContent = 'Network error while sending deletion request.';
+              alertEl.classList.remove('is-hidden');
+            }
+          })
+          .finally(function () {
+            sendRevDelBtn.disabled = false;
+          });
       });
     }
 
@@ -2253,19 +2608,30 @@
     else if (tab === 'verification') mount.innerHTML = renderVerification(savedMsg);
     else if (tab === 'settings') mount.innerHTML = renderSettings(savedMsg);
     else if (tab === 'notifications') mount.innerHTML = renderNotifications();
+    savePersistedState();
     bindTabEvents();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('[data-dash-tab]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        goToTab(btn.getAttribute('data-dash-tab'));
+    loadPersistedState();
+    var bodyPage = document.body ? document.body.getAttribute('data-dash-page') : '';
+    if (bodyPage && TAB_PAGES[bodyPage]) {
+      studioState.activeTab = bodyPage;
+    } else {
+      var currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      Object.keys(TAB_PAGES).forEach(function (key) {
+        if (TAB_PAGES[key].toLowerCase() === currentFile) studioState.activeTab = key;
+      });
+    }
+    document.querySelectorAll('[data-dash-tab]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        savePersistedState();
       });
     });
     var notifBtn = document.getElementById('dashNotifBtn');
     if (notifBtn) {
       notifBtn.addEventListener('click', function () {
-        goToTab('notifications');
+        savePersistedState();
       });
     }
     updateStepperUI();
@@ -2319,6 +2685,177 @@
         el.classList.toggle('is-verified', !sla.urgent);
       });
     }, 1000);
+
+    // Sync live theme tokens from Superadmin D1/KV API
+    var applyDashTheme = function (theme) {
+      if (!theme || typeof theme !== 'object') return;
+      var root = document.documentElement;
+      if (theme.primary && /^#[0-9A-Fa-f]{6}$/.test(theme.primary)) {
+        root.style.setProperty('--brand', theme.primary);
+        root.style.setProperty('--accent', theme.primary);
+        root.style.setProperty('--dash-sidebar-bg', theme.primary);
+        root.style.setProperty('--dash-btn-bg', theme.primary);
+      }
+      if (theme.bg && /^#[0-9A-Fa-f]{6}$/.test(theme.bg)) {
+        root.style.setProperty('--bg', theme.bg);
+      }
+      if (theme.text && /^#[0-9A-Fa-f]{6}$/.test(theme.text)) {
+        root.style.setProperty('--fg', theme.text);
+      }
+      if (theme.fontFamily) {
+        var stack = '"' + theme.fontFamily + '", "Satoshi", sans-serif';
+        root.style.setProperty('--sans', stack);
+        root.style.setProperty('--body', stack);
+        root.style.setProperty('--mono', stack);
+      }
+    };
+    try {
+      var cachedTheme = JSON.parse(localStorage.getItem('archsaga_theme_cache_v1') || 'null');
+      if (cachedTheme && cachedTheme.primary) applyDashTheme(cachedTheme);
+    } catch (e) {}
+    fetch('/api/public/theme')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.theme) return;
+        applyDashTheme(d.theme);
+        try { localStorage.setItem('archsaga_theme_cache_v1', JSON.stringify(d.theme)); } catch (e) {}
+      })
+      .catch(function () {});
+
+    // Wire real Studio Sign Out buttons across all dashboard pages
+    document.querySelectorAll('.dash-sidebar-footer a[href="../auth.html"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        try { sessionStorage.removeItem(DASH_STATE_KEY); } catch (err) {}
+        fetch('/api/studio/auth/logout', { method: 'POST', credentials: 'same-origin' })
+          .finally(function () {
+            window.location.href = '../auth.html';
+          });
+      });
+    });
+
+    // Enforce live Studio session & hydrate real profile from D1
+    if (window.location.protocol.indexOf('http') === 0) {
+      fetch('/api/studio/auth/session', { credentials: 'same-origin' })
+        .then(function (res) {
+          if (res.status === 401) {
+            window.location.href = '../auth.html';
+            return null;
+          }
+          return res.ok ? res.json() : null;
+        })
+        .then(function (data) {
+          if (!data || !data.authenticated || !data.studio) return;
+          var st = data.studio;
+          studioState.providerId = st.id;
+          if (st.name) studioState.name = st.name;
+          if (st.owner) studioState.owner = st.owner;
+          if (st.category) studioState.category = st.category;
+          if (st.country) studioState.country = st.country;
+          if (st.state) studioState.state = st.state;
+          if (st.city) studioState.city = st.city;
+          if (st.email) studioState.email = st.email;
+          if (st.website) studioState.website = st.website;
+          if (st.licenseId !== undefined) studioState.licenseId = st.licenseId;
+          if (st.brief !== undefined) studioState.brief = st.brief;
+          if (Array.isArray(st.services)) studioState.services = st.services;
+          if (st.feeMode) studioState.feeMode = st.feeMode;
+          if (st.feeRate !== undefined) studioState.feeRate = st.feeRate;
+          if (st.logoUrl) studioState.logoUrl = st.logoUrl;
+          if (st.secondaryEmail !== undefined) studioState.secondaryEmail = st.secondaryEmail;
+          if (st.secondaryEmailVerified !== undefined) studioState.secondaryEmailVerified = Boolean(st.secondaryEmailVerified);
+          if (st.accountSource) studioState.accountSource = st.accountSource;
+          if (st.totalViews !== undefined) studioState.totalViews = Number(st.totalViews || 0);
+          if (st.viewsThisMonth !== undefined) studioState.viewsThisMonth = Number(st.viewsThisMonth || 0);
+          studioState.approvalStatus = st.status || 'Pending';
+          renderActiveTab();
+
+          fetch('/api/studio/inquiries', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (inqData) {
+              if (!inqData || !Array.isArray(inqData.inquiries)) return;
+              studioState.inquiries = inqData.inquiries;
+              if (studioState.activeTab === 'inquiries' || studioState.activeTab === 'overview') {
+                renderActiveTab();
+              }
+            })
+            .catch(function () {});
+
+          fetch('/api/studio/reviews', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (revData) {
+              if (!revData || !Array.isArray(revData.reviews)) return;
+              studioState.reviews = revData.reviews;
+              updateNotifBadge();
+              if (studioState.activeTab === 'reviews' || studioState.activeTab === 'notifications' || studioState.activeTab === 'overview') {
+                renderActiveTab();
+              }
+            })
+            .catch(function () {});
+
+          fetch('/api/studio/followers', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (folData) {
+              if (!folData) return;
+              if (Array.isArray(folData.followers)) studioState.followers = folData.followers;
+              if (folData.totalViews !== undefined) studioState.totalViews = Number(folData.totalViews || 0);
+              if (folData.viewsThisMonth !== undefined) studioState.viewsThisMonth = Number(folData.viewsThisMonth || 0);
+              if (studioState.activeTab === 'followers' || studioState.activeTab === 'overview') {
+                renderActiveTab();
+              }
+            })
+            .catch(function () {});
+
+          fetch('/api/studio/broadcasts', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (bcData) {
+              if (!bcData || !Array.isArray(bcData.broadcasts)) return;
+              studioState.broadcasts = bcData.broadcasts;
+              updateNotifBadge();
+              if (studioState.activeTab === 'notifications') {
+                renderActiveTab();
+              }
+            })
+            .catch(function () {});
+
+          fetch('/api/studio/projects', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (pData) {
+              if (!pData) return;
+              if (Array.isArray(pData.projects)) {
+                studioState.projects = pData.projects.map(function (pr) {
+                  var parts = ['1 Cover Image'];
+                  if (pr.hasExtraImages) parts.push('10 Extra Images');
+                  if (pr.hasVideo) parts.push('1 Video');
+                  return {
+                    id: pr.id,
+                    title: pr.title,
+                    location: pr.location || studioState.city,
+                    area: pr.area || '',
+                    builder: pr.builder || 'Independent Private Client',
+                    coverUrl: pr.coverUrl || '',
+                    mediaSummary: parts.join(' + '),
+                    hasExtraImages: Boolean(pr.hasExtraImages),
+                    hasVideo: Boolean(pr.hasVideo)
+                  };
+                });
+              }
+              if (Array.isArray(pData.builders) && pData.builders.length) {
+                var dynBuilders = ['Independent Private Client'];
+                pData.builders.forEach(function (b) {
+                  var label = b.city ? (b.name + ' (' + b.city + ')') : b.name;
+                  if (dynBuilders.indexOf(label) === -1) dynBuilders.push(label);
+                });
+                BUILDER_OPTIONS = dynBuilders;
+              }
+              if (studioState.activeTab === 'projects' || studioState.activeTab === 'overview') {
+                renderActiveTab();
+              }
+            })
+            .catch(function () {});
+        })
+        .catch(function () {});
+    }
 
     // Sync live broadcasts from API when running on production Workers
     fetch('/api/broadcasts')

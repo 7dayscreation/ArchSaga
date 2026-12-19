@@ -888,21 +888,21 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Primary Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#4A5D4E">
+                      <input type="color" id="themePrimaryColor" class="color-input" value="#4A5D4E">
                       <input type="text" class="form-input color-hex-input" value="#4A5D4E" maxlength="7">
                     </div>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Secondary Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#1a1a1a">
+                      <input type="color" id="themeSecondaryColor" class="color-input" value="#1a1a1a">
                       <input type="text" class="form-input color-hex-input" value="#1a1a1a" maxlength="7">
                     </div>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Accent Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#667D6B">
+                      <input type="color" id="themeAccentColor" class="color-input" value="#667D6B">
                       <input type="text" class="form-input color-hex-input" value="#667D6B" maxlength="7">
                     </div>
                   </div>
@@ -911,21 +911,21 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Background Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#ffffff">
-                      <input type="text" class="form-input color-hex-input" value="#ffffff" maxlength="7">
+                      <input type="color" id="themeBgColor" class="color-input" value="#f7f7f7">
+                      <input type="text" class="form-input color-hex-input" value="#f7f7f7" maxlength="7">
                     </div>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Text Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#1a1a1a">
-                      <input type="text" class="form-input color-hex-input" value="#1a1a1a" maxlength="7">
+                      <input type="color" id="themeTextColor" class="color-input" value="#4A5D4E">
+                      <input type="text" class="form-input color-hex-input" value="#4A5D4E" maxlength="7">
                     </div>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Link Color</label>
                     <div class="color-picker-group">
-                      <input type="color" class="color-input" value="#4A5D4E">
+                      <input type="color" id="themeLinkColor" class="color-input" value="#4A5D4E">
                       <input type="text" class="form-input color-hex-input" value="#4A5D4E" maxlength="7">
                     </div>
                   </div>
@@ -936,7 +936,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   <div class="form-row">
                     <label class="form-label">Font Family</label>
                     <select class="form-select" id="fontFamily">
-                      <option value="DM Sans" selected>DM Sans</option>
+                      <option value="Satoshi" selected>Satoshi</option>
+                      <option value="DM Sans">DM Sans</option>
                       <option value="Inter">Inter</option>
                       <option value="Poppins">Poppins</option>
                       <option value="Roboto">Roboto</option>
@@ -948,8 +949,9 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                   </div>
                   <div class="form-row">
                     <label class="form-label">Heading Font Family</label>
-                    <select class="form-select">
-                      <option value="DM Sans" selected>DM Sans</option>
+                    <select class="form-select" id="headingFontFamily">
+                      <option value="Satoshi" selected>Satoshi</option>
+                      <option value="DM Sans">DM Sans</option>
                       <option value="Inter">Inter</option>
                       <option value="Poppins">Poppins</option>
                       <option value="Playfair Display">Playfair Display</option>
@@ -960,8 +962,8 @@ Sitemap: https://archsaga.com/sitemap.xml</textarea>
                 <div class="form-row">
                   <label class="form-label">Font Preview</label>
                   <div class="font-preview" id="fontPreview"
-                    style="font-family:'DM Sans',sans-serif;font-size:16px;padding:16px;background:#f9f9f9;border-radius:12px;border:1px solid #e5e5e5;line-height:1.6;">
-                    The quick brown fox jumps over the lazy dog — DM Sans
+                    style="font-family:'Satoshi',sans-serif;font-size:16px;padding:16px;background:#f9f9f9;border-radius:12px;border:1px solid #e5e5e5;line-height:1.6;">
+                    The quick brown fox jumps over the lazy dog — Satoshi
                   </div>
                 </div>
                 <div class="form-grid cols-3">

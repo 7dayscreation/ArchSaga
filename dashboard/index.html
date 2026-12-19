@@ -4,9 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Dashboard &mdash; ArchSaga Architects Directory</title>
-  <meta name="description"
-    content="Manage your verified Architect, Interior Designer, or Supplier profile, portfolio projects, fees, and direct client inquiries." />
+  <title>Studio Overview &mdash; Studio Dashboard &mdash; ArchSaga</title>
+  <meta name="description" content="Overview summary, profile views, inquiries, and readiness checklist." />
   <link rel="icon" href="assets/images/archsaga.svg" type="image/svg+xml" />
 
   <link rel="stylesheet" href="../assets/fonts/fonts.css" />
@@ -14,7 +13,7 @@
   <link rel="stylesheet" href="assets/css/dashboard.css" />
 </head>
 
-<body class="dash-page">
+<body class="dash-page" data-dash-page="overview">
 
   <main class="dash-shell" aria-label="Studio Dashboard">
     <!-- Left Curved Dark Stepper Sidebar -->
@@ -24,18 +23,18 @@
           <a href="../archsaga-01.html" class="dash-brand-chip" aria-label="ArchSaga Home">
             <img src="assets/images/archsaga.svg" alt="ArchSaga Logo" />
           </a>
-          <button type="button" class="dash-notif-btn" id="dashNotifBtn" aria-label="Open broadcast notifications">
+          <a href="notifications.html" class="dash-notif-btn" id="dashNotifBtn" aria-label="Open broadcast notifications">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
             <span class="dash-notif-count" id="dashNotifCount">3</span>
-          </button>
+          </a>
         </div>
 
         <nav class="dash-timeline" id="dashStepperNav" aria-label="Studio workspace navigation">
-          <button type="button" class="dash-step-item is-active" data-dash-tab="overview">
+          <a href="index.html" class="dash-step-item is-active" data-dash-tab="overview" aria-current="page">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Overview</strong>
@@ -44,9 +43,8 @@
                 <i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="profile">
+          </a>
+          <a href="profile.html" class="dash-step-item" data-dash-tab="profile">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Studio Profile</strong>
@@ -55,9 +53,8 @@
                 <i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="pricing">
+          </a>
+          <a href="pricing.html" class="dash-step-item" data-dash-tab="pricing">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Pricing &amp; Services</strong>
@@ -66,9 +63,8 @@
                 <i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="projects">
+          </a>
+          <a href="projects.html" class="dash-step-item" data-dash-tab="projects">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Portfolio Projects</strong>
@@ -77,9 +73,8 @@
                 <i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="inquiries">
+          </a>
+          <a href="inquiries.html" class="dash-step-item" data-dash-tab="inquiries">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Client Inquiries</strong>
@@ -88,9 +83,8 @@
                 <i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="reviews">
+          </a>
+          <a href="reviews.html" class="dash-step-item" data-dash-tab="reviews">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Client Reviews</strong>
@@ -99,9 +93,8 @@
                 <i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="followers">
+          </a>
+          <a href="followers.html" class="dash-step-item" data-dash-tab="followers">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Followers</strong>
@@ -110,9 +103,8 @@
                 <i></i><i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="verification">
+          </a>
+          <a href="verification.html" class="dash-step-item" data-dash-tab="verification">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Verification Status</strong>
@@ -121,9 +113,8 @@
                 <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i><i></i>
               </span>
             </span>
-          </button>
-
-          <button type="button" class="dash-step-item" data-dash-tab="settings">
+          </a>
+          <a href="settings.html" class="dash-step-item" data-dash-tab="settings">
             <span class="dash-step-dot" aria-hidden="true"></span>
             <span class="dash-step-text">
               <strong>Account Settings</strong>
@@ -132,7 +123,7 @@
                 <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-fill"></i>
               </span>
             </span>
-          </button>
+          </a>
         </nav>
       </div>
 

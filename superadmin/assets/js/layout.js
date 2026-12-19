@@ -28,6 +28,7 @@
       { href: 'interiors.html', tooltip: 'Interior Designer', icon: 'fas fa-couch' },
       { href: 'suppliers.html', tooltip: 'Supplier', icon: 'fas fa-boxes-stacked' },
       { href: 'leads.html', tooltip: 'Lead Center', icon: 'fas fa-bolt' },
+      { href: 'reviews.html', tooltip: 'Client Reviews', icon: 'fas fa-star' },
       { href: 'support.html', tooltip: 'Support Desk', icon: 'fas fa-headset' },
       { href: 'broadcast.html', tooltip: 'Broadcast Center', icon: 'fas fa-tower-broadcast' }
     ],
@@ -504,6 +505,38 @@
     runWithSkeleton: runWithSkeleton
   };
 
+  function applyGlobalAdminTheme(theme) {
+    if (!theme || typeof theme !== 'object') return;
+    var root = document.documentElement;
+    if (theme.primary) {
+      root.style.setProperty('--admin-primary', theme.primary);
+      root.style.setProperty('--dash-primary', theme.primary);
+      root.style.setProperty('--dash-lime', theme.primary);
+      root.style.setProperty('--dash-sidebar-bg', theme.primary);
+    }
+    if (theme.secondary) root.style.setProperty('--dash-secondary', theme.secondary);
+    if (theme.accent) root.style.setProperty('--dash-primary-light', theme.accent);
+    if (theme.fontFamily) {
+      root.style.setProperty('--dash-font', "'" + theme.fontFamily + "', 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif");
+    }
+  }
+
+  function syncGlobalAdminTheme() {
+    try {
+      var cached = JSON.parse(localStorage.getItem('archsaga_theme_cache_v1') || 'null');
+      if (cached && cached.primary) applyGlobalAdminTheme(cached);
+    } catch (e) {}
+    fetch('/api/public/theme')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.theme) return;
+        applyGlobalAdminTheme(d.theme);
+        try { localStorage.setItem('archsaga_theme_cache_v1', JSON.stringify(d.theme)); } catch (e) {}
+      })
+      .catch(function () {});
+  }
+
+  syncGlobalAdminTheme();
   enforceAuthSession();
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('pageshow', enforceAuthSession);

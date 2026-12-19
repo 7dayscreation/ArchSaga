@@ -650,6 +650,7 @@ body.dash-page {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  text-decoration: none;
   transition: background-color 0.2s, border-color 0.2s;
 }
 
@@ -743,6 +744,7 @@ body.dash-page {
   text-align: left;
   width: 100%;
   color: var(--on-dark-subtle);
+  text-decoration: none;
   cursor: pointer;
   transition: color 0.2s;
 }

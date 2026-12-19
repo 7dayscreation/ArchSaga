@@ -4,232 +4,7 @@
 (function () {
   'use strict';
 
-  var DIRECTORY_STUDIOS = [
-    {
-      id: 'arch-1',
-      name: 'ARUR Architects',
-      monogram: 'ARUR',
-      category: 'Architect',
-      country: 'India',
-      city: 'Ahmedabad',
-      state: 'Gujarat',
-      credential: 'Authorised License',
-      typologies: ['Villa', 'Residential', 'Commercial'],
-      pricingMode: 'Open Rate',
-      rateLabel: 'INR 160 / sq.ft',
-      rateInr: 160,
-      currency: 'INR',
-      services: 'Courtyard Homes & Masterplanning'
-    },
-    {
-      id: 'arch-2',
-      name: 'Atelier Navrang',
-      monogram: 'NAVRANG',
-      category: 'Architect',
-      country: 'India',
-      city: 'Pune',
-      state: 'Maharashtra',
-      credential: 'Authorised License',
-      typologies: ['Villa', 'Commercial', 'Renovation'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'INR',
-      services: 'Bespoke Villas & Hospitality'
-    },
-    {
-      id: 'arch-3',
-      name: 'X-Line Architects',
-      monogram: 'X-LINE',
-      category: 'Architect',
-      country: 'United Arab Emirates',
-      city: 'Dubai',
-      state: 'Dubai',
-      credential: 'Authorised License',
-      typologies: ['Villa', 'Commercial'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'AED',
-      services: 'Custom Villas & Coastal Towers'
-    },
-    {
-      id: 'arch-4',
-      name: 'Northbank Practice',
-      monogram: 'NORTHBANK',
-      category: 'Architect',
-      country: 'United Kingdom',
-      city: 'London',
-      state: 'Greater London',
-      credential: 'Authorised License',
-      typologies: ['Residential', 'Renovation'],
-      pricingMode: 'Open Rate',
-      rateLabel: 'GBP 18 / sq.ft',
-      rateInr: 18,
-      currency: 'GBP',
-      services: 'Townhouse Extensions & Offices'
-    },
-    {
-      id: 'arch-5',
-      name: 'Hudson Timber Studio',
-      monogram: 'HUDSON',
-      category: 'Architect',
-      country: 'United States',
-      city: 'New York',
-      state: 'New York',
-      credential: 'Authorised License',
-      typologies: ['Residential', 'Commercial'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'USD',
-      services: 'Urban Lofts & Timber Structures'
-    },
-    {
-      id: 'arch-6',
-      name: 'Harbour Grid Architects',
-      monogram: 'HARBOUR',
-      category: 'Architect',
-      country: 'Singapore',
-      city: 'Singapore',
-      state: 'Central Region',
-      credential: 'Authorised License',
-      typologies: ['Residential', 'Commercial'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'SGD',
-      services: 'Tropical Terrace Homes & Workspaces'
-    },
-    {
-      id: 'int-1',
-      name: 'Kalaa Space & Interiors',
-      monogram: 'KALAA',
-      category: 'Interior Designer',
-      country: 'India',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      credential: 'Membership Checked',
-      typologies: ['Interior', 'Apartment', 'Commercial'],
-      pricingMode: 'Open Rate',
-      rateLabel: 'INR 125 / sq.ft',
-      rateInr: 125,
-      currency: 'INR',
-      services: 'Turnkey Apartments & Workspaces'
-    },
-    {
-      id: 'int-2',
-      name: 'Design Dopamine',
-      monogram: 'DOPAMINE',
-      category: 'Interior Designer',
-      country: 'India',
-      city: 'Ahmedabad',
-      state: 'Gujarat',
-      credential: 'Portfolio Checked',
-      typologies: ['Interior', 'Villa', 'Apartment'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'INR',
-      services: 'Spatial Residences & Penthouses'
-    },
-    {
-      id: 'int-3',
-      name: 'Palm & Plaster Interiors',
-      monogram: 'PALM',
-      category: 'Interior Designer',
-      country: 'United Arab Emirates',
-      city: 'Dubai',
-      state: 'Dubai',
-      credential: 'Portfolio Checked',
-      typologies: ['Interior', 'Villa'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'AED',
-      services: 'Villa Fit-outs & Custom Lighting'
-    },
-    {
-      id: 'int-4',
-      name: 'Kanso Studio Tokyo',
-      monogram: 'KANSO',
-      category: 'Interior Designer',
-      country: 'Japan',
-      city: 'Tokyo',
-      state: 'Tokyo',
-      credential: 'Portfolio Checked',
-      typologies: ['Interior', 'Commercial'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Ask for Price',
-      rateInr: 0,
-      currency: 'JPY',
-      services: 'Minimal Cafes, Retail & Timber Homes'
-    },
-    {
-      id: 'sup-1',
-      name: 'Timber & Teak Collective',
-      monogram: 'TIMBER & TEAK',
-      category: 'Supplier',
-      country: 'India',
-      city: 'Vadodara',
-      state: 'Gujarat',
-      credential: 'Furniture Store',
-      typologies: ['Villa', 'Apartment', 'Interior', 'Commercial'],
-      pricingMode: 'Open Rate',
-      rateLabel: 'Showroom & B2B',
-      rateInr: 0,
-      currency: 'INR',
-      services: 'Solid Wood Furniture & Millwork'
-    },
-    {
-      id: 'sup-2',
-      name: 'Monarch Stone & Facade',
-      monogram: 'MONARCH',
-      category: 'Supplier',
-      country: 'India',
-      city: 'Hyderabad',
-      state: 'Telangana',
-      credential: 'Tax ID Checked',
-      typologies: ['Villa', 'Commercial', 'Renovation'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Bulk & Direct Supply',
-      rateInr: 0,
-      currency: 'INR',
-      services: 'Natural Stone & Facade Cladding'
-    },
-    {
-      id: 'sup-3',
-      name: 'Loom & Marble Showroom',
-      monogram: 'LOOM',
-      category: 'Supplier',
-      country: 'United Arab Emirates',
-      city: 'Dubai',
-      state: 'Dubai',
-      credential: 'Furniture Store',
-      typologies: ['Interior', 'Villa'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Showroom & Direct',
-      rateInr: 0,
-      currency: 'AED',
-      services: 'Bespoke Sofas, Rugs & Stone Tables'
-    },
-    {
-      id: 'sup-4',
-      name: 'Thames Architectural Glass',
-      monogram: 'THAMES',
-      category: 'Supplier',
-      country: 'United Kingdom',
-      city: 'London',
-      state: 'Greater London',
-      credential: 'Tax ID Checked',
-      typologies: ['Residential', 'Commercial'],
-      pricingMode: 'Ask for Price',
-      rateLabel: 'Trade & Supply',
-      rateInr: 0,
-      currency: 'GBP',
-      services: 'Acoustic Glazing & Slim Frames'
-    }
-  ];
+  var DIRECTORY_STUDIOS = [];
 
   function mountArchSagaDirectory(root) {
     root = root || document;
@@ -393,6 +168,33 @@
     }
 
     if (filterForm && matchGrid) {
+      var syncCountriesAndCities = function () {
+        if (!countrySelect || !citySelect) return;
+        var prevCountry = countrySelect.value || 'ALL';
+        var seenC = Object.create(null);
+        var countries = [];
+        DIRECTORY_STUDIOS.forEach(function (s) {
+          if (s.country && !seenC[s.country]) {
+            seenC[s.country] = true;
+            countries.push(s.country);
+          }
+        });
+        countries.sort();
+        countrySelect.innerHTML = '<option value="ALL">All Countries</option>';
+        countries.forEach(function (c) {
+          var opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          countrySelect.appendChild(opt);
+        });
+        if (prevCountry !== 'ALL' && seenC[prevCountry]) {
+          countrySelect.value = prevCountry;
+        } else {
+          countrySelect.value = 'ALL';
+        }
+        syncCitiesForCountry();
+      };
+
       var syncCitiesForCountry = function () {
         if (!countrySelect || !citySelect) return;
         var selectedCountry = countrySelect.value || 'ALL';
@@ -453,8 +255,8 @@
           empty.className = 'dark-studio-card';
           empty.style.gridColumn = '1 / -1';
           empty.innerHTML =
-            '<h3>No exact sample match for this country and city</h3>' +
-            '<p style="color:rgba(255,255,255,0.7);font-size:14px;">Switch Country or City to <strong>All</strong>, or open the Full Directory to search all verified entries.</p>';
+            '<h3>No verified practices matched this filter yet</h3>' +
+            '<p style="color:rgba(255,255,255,0.7);font-size:14px;">Switch Country, City, or discipline to <strong>All</strong> to view all currently verified entries.</p>';
           matchGrid.appendChild(empty);
           return;
         }
@@ -508,18 +310,95 @@
         });
       };
 
+      var userTouchedFilter = false;
       on(countrySelect, 'change', function () {
+        userTouchedFilter = true;
         syncCitiesForCountry();
         renderMatches();
       });
       on(filterForm, 'change', function (e) {
         if (e.target && e.target.id === 'filterCountry') return;
+        userTouchedFilter = true;
         renderMatches();
       });
       on(filterForm, 'input', function (e) {
         if (e.target && e.target.name === 'area') renderMatches();
       });
-      syncCitiesForCountry();
+      window.addEventListener('archsaga:geo', function (ev) {
+        if (userTouchedFilter || !ev.detail) return;
+        var gCountry = ev.detail.country || '';
+        var gCity = ev.detail.city || '';
+        var changed = false;
+        if (gCountry && countrySelect) {
+          var hasCountry = Array.prototype.some.call(countrySelect.options, function (o) {
+            return o.value.toLowerCase() === gCountry.toLowerCase();
+          });
+          if (hasCountry) {
+            countrySelect.value = Array.prototype.find.call(countrySelect.options, function (o) {
+              return o.value.toLowerCase() === gCountry.toLowerCase();
+            }).value;
+            syncCitiesForCountry();
+            changed = true;
+          }
+        }
+        if (gCity && citySelect) {
+          var matchCityOpt = Array.prototype.find.call(citySelect.options, function (o) {
+            return o.value.toLowerCase() === gCity.toLowerCase();
+          });
+          if (matchCityOpt) {
+            citySelect.value = matchCityOpt.value;
+            changed = true;
+          }
+        }
+        if (changed) renderMatches();
+      });
+      var renderLogoBand = function (providers) {
+        var logoGrid = document.getElementById('logoBandGrid');
+        if (!logoGrid) return;
+        logoGrid.innerHTML = '';
+        var list = Array.isArray(providers) ? providers.slice(0, 7) : [];
+        list.forEach(function (s) {
+          var link = document.createElement('a');
+          var rolePage = s.category === 'Supplier' ? '/supplier.html' : (s.category === 'Interior Designer' ? '/interior-designer.html' : '/architect.html');
+          link.href = s.profileUrl || (rolePage + '?id=' + encodeURIComponent(s.id));
+          link.className = 'logo-tile';
+          link.setAttribute('aria-label', s.name);
+          if (s.logoUrl) {
+            var img = document.createElement('img');
+            img.className = 'logo-tile-img';
+            img.src = s.logoUrl;
+            img.alt = s.name + ' logo';
+            link.appendChild(img);
+          } else {
+            var span = document.createElement('span');
+            span.className = 'logo-wordmark';
+            span.textContent = (s.name || '').toUpperCase();
+            link.appendChild(span);
+          }
+          logoGrid.appendChild(link);
+        });
+        var statTile = document.createElement('a');
+        statTile.href = 'directory.html?city=ALL';
+        statTile.className = 'logo-tile stat-tile';
+        var total = Array.isArray(providers) ? providers.length : 0;
+        statTile.innerHTML = '<span>Explore Directory</span><div>' + total + ' Verified ' + (total === 1 ? 'Studio' : 'Studios') + ' &rarr;</div>';
+        logoGrid.appendChild(statTile);
+      };
+
+      fetch('/api/public/providers')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.providers)) return;
+          DIRECTORY_STUDIOS = data.providers;
+          syncCountriesAndCities();
+          renderMatches();
+          renderLogoBand(data.providers);
+        })
+        .catch(function () {
+          renderLogoBand([]);
+        });
+
+      syncCountriesAndCities();
       renderMatches();
     }
 
@@ -599,17 +478,55 @@
           return;
         }
 
-        output.className = 'form-preview-result is-success';
-        output.textContent =
-          'Brief Prepared (UI Preview): Submitted by ' +
-          nameVal +
-          ' (' + emailVal + ') for ' +
-          (typologyInput ? typologyInput.value : 'Project') +
-          ' in ' + cityVal +
-          (areaVal ? (' • ' + areaVal + ' sq.ft') : '') +
-          ' • Timeline: ' + (timelineInput ? timelineInput.value : 'Flexible') +
-          '. Zero lead auctions.';
-        output.hidden = false;
+        var submitBtn = reqForm.querySelector('button[type="submit"]');
+        var origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          var sp = submitBtn.querySelector('span');
+          if (sp) sp.textContent = 'Submitting Brief...';
+        }
+
+        fetch('/api/public/submit-brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            flowType: 'Multi-Provider',
+            name: nameVal,
+            email: emailVal,
+            city: cityVal,
+            typology: typologyInput ? typologyInput.value : 'Architectural Design',
+            area: areaVal,
+            timeline: timelineInput ? timelineInput.value : 'Flexible',
+            notes: notesVal,
+            dpdpConsent: true
+          })
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (!r.ok) throw new Error(d.error || 'Unable to submit brief.');
+              return d;
+            });
+          })
+          .then(function (d) {
+            output.className = 'form-preview-result is-success';
+            output.textContent =
+              'Brief Submitted (' + (d.leadCode || 'Confirmed') + '): Dispatched directly to ' +
+              (d.dispatchedCount || 1) + ' verified practice(s) for ' +
+              (typologyInput ? typologyInput.value : 'Project') + ' in ' + cityVal + '. Zero lead auctions.';
+            output.hidden = false;
+            reqForm.reset();
+          })
+          .catch(function (err) {
+            output.className = 'form-preview-result is-error';
+            output.textContent = err.message || 'Unable to submit brief right now.';
+            output.hidden = false;
+          })
+          .finally(function () {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origBtnHtml;
+            }
+          });
       });
     }
 
@@ -720,14 +637,7 @@
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var landFeatures = null;
 
-    var FALLBACK_HUBS = [
-      { country: 'India', code: 'IN', coords: [78.96, 20.59], count: '214' },
-      { country: 'UAE', code: 'AE', coords: [53.84, 23.42], count: '12' },
-      { country: 'United Kingdom', code: 'UK', coords: [-3.43, 55.37], count: '18' },
-      { country: 'United States', code: 'US', coords: [-95.71, 37.09], count: '26' },
-      { country: 'Singapore', code: 'SG', coords: [103.81, 1.35], count: '9' },
-      { country: 'Japan', code: 'JP', coords: [138.25, 36.20], count: '14' }
-    ];
+    var FALLBACK_HUBS = [];
 
     var COORDS_FALLBACK = {
       India: [78.96, 20.59],
@@ -741,11 +651,7 @@
       Germany: [10.45, 51.16]
     };
 
-    var globeStudios = [
-      { name: 'ARUR Architects', city: 'Ahmedabad', country: 'India', monogram: 'ARUR', logoUrl: 'assets/logos/arur.png', href: 'architect.html' },
-      { name: 'OIA (Openideas Architects)', city: 'Ahmedabad', country: 'India', monogram: 'OIA', logoUrl: 'assets/logos/OIA-Black.png', href: 'architect.html' },
-      { name: 'Studio Saransh', city: 'Ahmedabad', country: 'India', monogram: 'SARANSH', logoUrl: 'assets/logos/Saransh-Black.png', href: 'architect.html' }
-    ];
+    var globeStudios = [];
     var globeHubs = FALLBACK_HUBS.slice();
     var activeGlobeCountry = 'India';
     var globeRotation = [-78.96, -12, 0];
@@ -822,167 +728,7 @@
         landFeatures = null;
       });
 
-    var DEFAULT_SECTION02_STUDIOS = [
-      {
-        name: 'ARUR Architects',
-        area: 'Bodakdev, Ahmedabad',
-        price: 'Open Rate: INR 160/sq.ft',
-        note: 'Residential villas, brick homes, and quiet courtyards built for local heat.',
-        logoUrl: 'assets/logos/arur.png',
-        href: 'architect.html'
-      },
-      {
-        name: 'OIA (Openideas Architects)',
-        area: 'Navrangpura, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Custom private homes, offices, and structural concrete residences.',
-        logoUrl: 'assets/logos/OIA-Black.png',
-        href: 'architect.html'
-      },
-      {
-        name: 'Studio Saransh',
-        area: 'Sindhu Bhavan Rd, Ahmedabad',
-        price: 'Open Rate: INR 185/sq.ft',
-        note: 'Architecture and interior practice focused on light, craft, and context.',
-        logoUrl: 'assets/logos/Saransh-Black.png',
-        href: 'architect.html'
-      },
-      {
-        name: 'INI Design Studio',
-        area: 'SG Highway, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Large civic buildings, campuses, and mixed-use commercial towers.',
-        wordmark: 'INI DESIGN',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Apurva Amin Architects',
-        area: 'Prahlad Nagar, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Contemporary homes, corporate offices, and high-rise apartments.',
-        wordmark: 'A3 ARCHITECTS',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Design Module',
-        area: 'Ambawadi, Ahmedabad',
-        price: 'Open Rate: INR 140/sq.ft',
-        note: 'Functional family bungalows, retail fronts, and studio workspaces.',
-        wordmark: 'DESIGN MODULE',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Studio Vista',
-        area: 'Ambli, Ahmedabad',
-        price: 'Open Rate: INR 175/sq.ft',
-        note: 'Weekend homes, farmhouse retreats, and landscape-led planning.',
-        wordmark: 'STUDIO VISTA',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Vastu Shilpa Consultants',
-        area: 'Thaltej, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Institutional campuses, cultural buildings, and climate-first masterplans.',
-        wordmark: 'VASTU SHILPA',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Hiren Patel Architects',
-        area: 'Satellite, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Integrated architecture, interiors, and garden design under one studio.',
-        wordmark: 'HPA STUDIO',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Mistry Architects',
-        area: 'Vastrapur, Ahmedabad',
-        price: 'Open Rate: INR 150/sq.ft',
-        note: 'Low-impact brick and stone residences with passive cooling.',
-        wordmark: 'MISTRY',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Modo Designs',
-        area: 'Memnagar, Ahmedabad',
-        price: 'Open Rate: INR 165/sq.ft',
-        note: 'Modern courtyard houses designed around natural light and open gardens.',
-        wordmark: 'MODO DESIGNS',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'tHE gRID Architects',
-        area: 'Bopal, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Earthy material palettes for workspaces, cafes, and urban villas.',
-        wordmark: 'THE GRID',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: '9th Street Architects',
-        area: 'Bopal, Ahmedabad',
-        price: 'Open Rate: INR 130/sq.ft',
-        note: 'Practical residential layouts, duplexes, and renovation consultancy.',
-        wordmark: '9TH STREET',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Uday Andhare Practice',
-        area: 'Gulbai Tekra, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Minimal residential volumes, galleries, and timber-and-stone joinery.',
-        wordmark: 'UAP STUDIO',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Vastu Kala Studio',
-        area: 'Gota, Ahmedabad',
-        price: 'Open Rate: INR 120/sq.ft',
-        note: 'Compact urban plots, independent floors, and commercial showrooms.',
-        wordmark: 'VASTU KALA',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Kothari & Associates',
-        area: 'Drive-In Rd, Ahmedabad',
-        price: 'Open Rate: INR 145/sq.ft',
-        note: 'Township planning, industrial parks, and builder housing developments.',
-        wordmark: 'KOTHARI & CO',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Sthapati Collective',
-        area: 'Paldi, Ahmedabad',
-        price: 'Open Rate: INR 135/sq.ft',
-        note: 'Heritage restoration, lime plaster homes, and bespoke residential work.',
-        wordmark: 'STHAPATI',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      },
-      {
-        name: 'Aakruti Design Lab',
-        area: 'Science City Rd, Ahmedabad',
-        price: 'Ask for Price',
-        note: 'Multi-family residential towers, penthouses, and facade detailing.',
-        wordmark: 'AAKRUTI LAB',
-        submark: 'COA Registered',
-        href: 'architect.html'
-      }
-    ];
+    var DEFAULT_SECTION02_STUDIOS = [];
 
     var LOGO_TRIM_CACHE = Object.create(null);
 
@@ -1067,7 +813,7 @@
             logoUrl: s.logo_url || s.logoUrl || '',
             wordmark: (s.monogram || sName).toUpperCase(),
             submark: 'COA Registered',
-            href: s.slug ? ('architect.html?studio=' + encodeURIComponent(s.slug)) : 'architect.html'
+            href: s.profileUrl || ('/architect.html?id=' + encodeURIComponent(s.id || ''))
           });
         });
       }
@@ -1086,8 +832,28 @@
         }
       });
 
-      var finalCards = items.slice(0, 10);
+      var finalCards = items;
       grid.innerHTML = '';
+
+      if (!finalCards.length) {
+        var emptyCityCard = document.createElement('article');
+        emptyCityCard.className = 'case-card case-card--logo';
+        emptyCityCard.style.gridColumn = '1 / -1';
+        var ecCopy = document.createElement('div');
+        ecCopy.className = 'copy';
+        var ecBody = document.createElement('div');
+        ecBody.className = 'studio-card-body';
+        var ecH3 = document.createElement('h3');
+        ecH3.textContent = 'No verified studios listed in ' + city + ' yet';
+        var ecP = document.createElement('p');
+        ecP.textContent = 'As soon as practices in ' + city + ' are approved by ArchSaga Admin, they will appear here automatically.';
+        ecBody.appendChild(ecH3);
+        ecBody.appendChild(ecP);
+        ecCopy.appendChild(ecBody);
+        emptyCityCard.appendChild(ecCopy);
+        grid.appendChild(emptyCityCard);
+        return;
+      }
 
       finalCards.forEach(function (studio) {
         var card = document.createElement('article');
@@ -1211,6 +977,11 @@
         var resolvedCity = urlCity || (data.geo && data.geo.city) || 'Ahmedabad';
         if (!urlCity && data.geo && data.geo.city) {
           applyHeroGeoCity(data.geo.city);
+        }
+        if (data.geo) {
+          try {
+            window.dispatchEvent(new CustomEvent('archsaga:geo', { detail: data.geo }));
+          } catch (e) {}
         }
         if (data.registeredCounts) {
           applyRegisteredCounts(data.registeredCounts);
@@ -1484,6 +1255,12 @@
 
         cityTrigger.addEventListener('click', function (e) {
           e.stopPropagation();
+          var am = document.getElementById('navAccountMenu');
+          var at = document.getElementById('navAccountTrigger');
+          if (am && !am.hidden) {
+            am.hidden = true;
+            if (at) at.setAttribute('aria-expanded', 'false');
+          }
           setCityOpen(cityMenu.hidden);
         });
 
@@ -1505,11 +1282,215 @@
             setCityOpen(false);
           }
         });
+
+        // Sync live D1 approved cities & counts into Header Cities dropdown (no dummy cities)
+        fetch('/api/public/cities')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            var indiaGroup = document.getElementById('navIndiaCitiesGroup');
+            var globalGroup = document.getElementById('navGlobalCitiesGroup');
+            var indiaGrid = document.getElementById('navIndiaCitiesGrid');
+            var globalGrid = document.getElementById('navGlobalCitiesGrid');
+            var emptyNote = document.getElementById('navCitiesEmpty');
+            if (!indiaGrid || !globalGrid) return;
+
+            indiaGrid.innerHTML = '';
+            globalGrid.innerHTML = '';
+            var list = (data && Array.isArray(data.cities)) ? data.cities : [];
+            var geoCity = (data && data.geo && data.geo.city) ? String(data.geo.city).trim().toLowerCase() : '';
+            var currentParam = (new URLSearchParams(window.location.search).get('city') || '').trim().toLowerCase();
+            var indiaCount = 0;
+            var globalCount = 0;
+
+            list.forEach(function (item) {
+              var cName = String(item.city || '').trim();
+              if (!cName) return;
+              var isIndia = String(item.country || '').toLowerCase() === 'india';
+              var targetGrid = isIndia ? indiaGrid : globalGrid;
+              var link = document.createElement('a');
+              link.href = 'directory.html?city=' + encodeURIComponent(cName);
+              link.setAttribute('data-nav-city', cName);
+              var nameSpan = document.createElement('span');
+              nameSpan.textContent = cName;
+              var cnt = document.createElement('span');
+              cnt.className = 'nav-city-count';
+              cnt.textContent = String(item.count || 0);
+              link.appendChild(nameSpan);
+              link.appendChild(cnt);
+              if (currentParam && currentParam === cName.toLowerCase()) {
+                link.classList.add('is-active');
+                link.setAttribute('aria-current', 'true');
+                if (cityLabel) cityLabel.textContent = cName;
+              }
+              if (geoCity && cName.toLowerCase() === geoCity) {
+                link.setAttribute('data-geo-match', 'true');
+              }
+              targetGrid.appendChild(link);
+              if (isIndia) indiaCount += 1;
+              else globalCount += 1;
+            });
+
+            if (indiaGroup) indiaGroup.hidden = indiaCount === 0;
+            if (globalGroup) globalGroup.hidden = globalCount === 0;
+            if (emptyNote) {
+              if (list.length > 0) {
+                emptyNote.hidden = true;
+              } else {
+                emptyNote.hidden = false;
+                emptyNote.textContent = 'No verified cities listed yet.';
+              }
+            }
+          })
+          .catch(function () {
+            var emptyNote = document.getElementById('navCitiesEmpty');
+            if (emptyNote) {
+              emptyNote.hidden = false;
+              emptyNote.textContent = 'No verified cities listed yet.';
+            }
+          });
+      }
+
+      // Swap Login button -> Round Profile Avatar Dropdown when Studio session is active
+      var loginBtn = document.getElementById('navLoginBtn');
+      var accWrap = document.getElementById('navAccountWrap');
+      var accTrigger = document.getElementById('navAccountTrigger');
+      var accMenu = document.getElementById('navAccountMenu');
+      var accAvatar = document.getElementById('navAccountAvatar');
+      var accName = document.getElementById('navAccountName');
+      var accMeta = document.getElementById('navAccountMeta');
+      var accEmail = document.getElementById('navAccountEmail');
+      var accPublicLink = document.getElementById('navAccountPublicLink');
+      var accLogoutBtn = document.getElementById('navAccountLogoutBtn');
+
+      if (accWrap && accTrigger && accMenu) {
+        var setAccOpen = function (open) {
+          accMenu.hidden = !open;
+          accTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        accTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (cityMenu && !cityMenu.hidden) {
+            cityMenu.hidden = true;
+            if (cityTrigger) cityTrigger.setAttribute('aria-expanded', 'false');
+          }
+          setAccOpen(accMenu.hidden);
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!accMenu.hidden && !accWrap.contains(e.target)) {
+            setAccOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !accMenu.hidden) {
+            setAccOpen(false);
+            accTrigger.focus();
+          }
+        });
+
+        if (accLogoutBtn) {
+          accLogoutBtn.addEventListener('click', function () {
+            accLogoutBtn.disabled = true;
+            try { sessionStorage.removeItem('archsaga_studio_dash_state_v1'); } catch (err) {}
+            fetch('/api/studio/auth/logout', { method: 'POST', credentials: 'same-origin' })
+              .finally(function () {
+                setAccOpen(false);
+                accWrap.hidden = true;
+                if (loginBtn) loginBtn.hidden = false;
+                accLogoutBtn.disabled = false;
+              });
+          });
+        }
+
+        fetch('/api/studio/auth/session', { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.authenticated || !data.studio) return;
+            var st = data.studio;
+            var sName = st.name || 'Studio Account';
+            var initials = sName.trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase() || 'AS';
+
+            if (accName) accName.textContent = sName;
+            if (accMeta) accMeta.textContent = [st.category, st.city].filter(Boolean).join(' • ') || 'Verified Practice';
+            if (accEmail) accEmail.textContent = st.email || '';
+
+            if (accAvatar) {
+              accAvatar.textContent = '';
+              if (st.logoUrl) {
+                var img = document.createElement('img');
+                img.src = st.logoUrl;
+                img.alt = sName;
+                img.onerror = function () { accAvatar.textContent = initials; };
+                accAvatar.appendChild(img);
+              } else {
+                accAvatar.textContent = initials;
+              }
+            }
+
+            if (accPublicLink) {
+              var rolePage = st.category === 'Supplier' ? '/supplier.html' : (st.category === 'Interior Designer' ? '/interior-designer.html' : '/architect.html');
+              accPublicLink.href = st.profileUrl || (rolePage + '?id=' + encodeURIComponent(st.id || ''));
+            }
+
+            if (loginBtn) loginBtn.hidden = true;
+            accWrap.hidden = false;
+          })
+          .catch(function () {});
       }
     });
   }
 
+  function applyArchSagaTheme(theme) {
+    if (!theme || typeof theme !== 'object') return;
+    var root = document.documentElement;
+    if (theme.primary && /^#[0-9A-Fa-f]{6}$/.test(theme.primary)) {
+      root.style.setProperty('--brand', theme.primary);
+      root.style.setProperty('--accent', theme.primary);
+      root.style.setProperty('--fg', theme.primary);
+      root.style.setProperty('--hero-bg', theme.primary);
+      root.style.setProperty('--dark-bg', theme.primary);
+      root.style.setProperty('--dark-surface', theme.primary);
+      root.style.setProperty('--dark-panel', theme.primary);
+      root.style.setProperty('--dark-card', theme.primary);
+      root.style.setProperty('--media-bg', theme.primary);
+      root.style.setProperty('--process-panel-bg', theme.primary);
+      root.style.setProperty('--dash-sidebar-bg', theme.primary);
+      root.style.setProperty('--dash-btn-bg', theme.primary);
+      root.style.setProperty('--globe-hint-bg', theme.primary);
+    }
+    if (theme.bg && /^#[0-9A-Fa-f]{6}$/.test(theme.bg)) {
+      root.style.setProperty('--bg', theme.bg);
+    }
+    if (theme.text && /^#[0-9A-Fa-f]{6}$/.test(theme.text)) {
+      root.style.setProperty('--fg', theme.text);
+    }
+    if (theme.fontFamily) {
+      var fontStack = '"' + theme.fontFamily + '", "Satoshi", sans-serif';
+      root.style.setProperty('--sans', fontStack);
+      root.style.setProperty('--body', fontStack);
+      root.style.setProperty('--mono', fontStack);
+    }
+  }
+
+  function syncArchSagaTheme() {
+    try {
+      var cached = JSON.parse(localStorage.getItem('archsaga_theme_cache_v1') || 'null');
+      if (cached && cached.primary) applyArchSagaTheme(cached);
+    } catch (e) {}
+    fetch('/api/public/theme')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.theme) return;
+        applyArchSagaTheme(d.theme);
+        try { localStorage.setItem('archsaga_theme_cache_v1', JSON.stringify(d.theme)); } catch (e) {}
+      })
+      .catch(function () {});
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    syncArchSagaTheme();
     loadLayoutComponents().then(function () {
       mountArchSagaDirectory(document);
       initHeroGlobe();

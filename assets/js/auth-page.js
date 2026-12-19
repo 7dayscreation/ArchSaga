@@ -45,12 +45,20 @@
     });
   }
 
+  function sanitizeUserError(msg, fallback) {
+    var s = String(msg || '').trim();
+    if (!s || /\b(KV|D1|R2|SQL|SQLITE|expiration_ttl|stack|internal server|PUT failed|GET failed)\b/i.test(s)) {
+      return fallback || 'Something went wrong. Please try again in a moment.';
+    }
+    return s;
+  }
+
   function showStatus(msg, tone) {
     var box = document.getElementById('authStatusBox');
     if (!box) return;
     box.hidden = false;
     box.className = 'auth-status-box' + (tone ? ' is-' + tone : '');
-    box.textContent = msg;
+    box.textContent = tone === 'error' ? sanitizeUserError(msg) : msg;
   }
 
   function hideStatus() {
@@ -59,6 +67,41 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Sync live theme tokens from Superadmin D1/KV API
+    var applyAuthTheme = function (theme) {
+      if (!theme || typeof theme !== 'object') return;
+      var root = document.documentElement;
+      if (theme.primary && /^#[0-9A-Fa-f]{6}$/.test(theme.primary)) {
+        root.style.setProperty('--brand', theme.primary);
+        root.style.setProperty('--accent', theme.primary);
+        root.style.setProperty('--hero-bg', theme.primary);
+        root.style.setProperty('--dark-bg', theme.primary);
+        root.style.setProperty('--dark-panel', theme.primary);
+        root.style.setProperty('--dash-sidebar-bg', theme.primary);
+        root.style.setProperty('--dash-btn-bg', theme.primary);
+      }
+      if (theme.bg && /^#[0-9A-Fa-f]{6}$/.test(theme.bg)) root.style.setProperty('--bg', theme.bg);
+      if (theme.text && /^#[0-9A-Fa-f]{6}$/.test(theme.text)) root.style.setProperty('--fg', theme.text);
+      if (theme.fontFamily) {
+        var stack = '"' + theme.fontFamily + '", "Satoshi", sans-serif';
+        root.style.setProperty('--sans', stack);
+        root.style.setProperty('--body', stack);
+        root.style.setProperty('--mono', stack);
+      }
+    };
+    try {
+      var cachedAuthTheme = JSON.parse(localStorage.getItem('archsaga_theme_cache_v1') || 'null');
+      if (cachedAuthTheme && cachedAuthTheme.primary) applyAuthTheme(cachedAuthTheme);
+    } catch (e) {}
+    fetch('/api/public/theme')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.theme) return;
+        applyAuthTheme(d.theme);
+        try { localStorage.setItem('archsaga_theme_cache_v1', JSON.stringify(d.theme)); } catch (e) {}
+      })
+      .catch(function () {});
+
     pickRandomArchBackground();
 
     var emailForm = document.getElementById('authEmailForm');
@@ -91,23 +134,84 @@
       }, 1000);
     }
 
+    var params = new URLSearchParams(window.location.search);
+    var googleErr = params.get('google_error');
+    if (googleErr) {
+      var errMap = {
+        cancelled: 'Google sign-in was cancelled. You can try again anytime.',
+        expired: 'Google sign-in session expired. Please try again.',
+        inactive: 'This studio account is currently inactive. Please contact ArchSaga Support.',
+        unverified_email: 'Your Google account email is not verified.',
+        not_configured: 'Google Sign-In is temporarily unavailable. Please use Email OTP.'
+      };
+      showStatus(errMap[googleErr] || 'Unable to complete Google sign-in. Please try again or use Email OTP.', 'error');
+      try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+    }
+
+    // Redirect straight to dashboard if a live Studio session already exists
+    fetch('/api/studio/auth/session', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.authenticated && d.studio) {
+          setActiveStep(3);
+          showStatus('Signed in as ' + (d.studio.name || d.studio.email) + '. Redirecting to Studio Dashboard...', 'success');
+          setTimeout(function () { window.location.href = 'dashboard/index.html'; }, 500);
+        }
+      })
+      .catch(function () {});
+
+    function sendLoginOtp(email, submitBtn) {
+      var origText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending OTP...';
+      }
+      return fetch('/api/studio/auth/send-otp', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (!r.ok) throw new Error(data.error || 'Unable to send login OTP.');
+            return data;
+          });
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origText;
+          }
+        });
+    }
+
     if (emailForm && otpForm && emailInput) {
       emailForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        var email = emailInput.value.trim();
+        var email = emailInput.value.trim().toLowerCase();
         if (!email || !emailInput.checkValidity()) {
           showStatus('Please enter a valid studio or business email address.', 'error');
           emailInput.focus();
           return;
         }
-        activeEmail = email;
-        if (sentEmailLabel) sentEmailLabel.textContent = email;
-        emailForm.hidden = true;
-        otpForm.hidden = false;
-        setActiveStep(2);
-        startResendTimer();
-        showStatus('UI Preview: OTP step opened for ' + email + '. Live Email OTP delivery connects in backend setup.', 'success');
-        if (otpInput) otpInput.focus();
+        var submitBtn = emailForm.querySelector('button[type="submit"]');
+        hideStatus();
+        sendLoginOtp(email, submitBtn)
+          .then(function (data) {
+            activeEmail = data.email || email;
+            if (sentEmailLabel) sentEmailLabel.textContent = data.maskedEmail || activeEmail;
+            emailForm.hidden = true;
+            otpForm.hidden = false;
+            setActiveStep(2);
+            startResendTimer();
+            var devHint = data.devOtp ? (' (Local Dev OTP: ' + data.devOtp + ')') : '';
+            showStatus('6-digit login code sent to ' + (data.maskedEmail || activeEmail) + '.' + devHint, 'success');
+            if (otpInput) otpInput.focus();
+          })
+          .catch(function (err) {
+            showStatus(err.message || 'Unable to send OTP right now.', 'error');
+          });
       });
     }
 
@@ -125,8 +229,17 @@
     if (resendBtn) {
       resendBtn.addEventListener('click', function () {
         if (!activeEmail) return;
-        startResendTimer();
-        showStatus('UI Preview: Fresh 6-digit OTP queued for ' + activeEmail + '.', 'success');
+        resendBtn.disabled = true;
+        sendLoginOtp(activeEmail, null)
+          .then(function (data) {
+            startResendTimer();
+            var devHint = data.devOtp ? (' (Local Dev OTP: ' + data.devOtp + ')') : '';
+            showStatus('Fresh 6-digit OTP sent to ' + (data.maskedEmail || activeEmail) + '.' + devHint, 'success');
+          })
+          .catch(function (err) {
+            resendBtn.disabled = false;
+            showStatus(err.message || 'Unable to resend OTP.', 'error');
+          });
       });
     }
 
@@ -139,19 +252,48 @@
           otpInput.focus();
           return;
         }
-        setActiveStep(3);
-        showStatus('UI Preview: Code verified for ' + activeEmail + '. Redirecting to Studio Dashboard...', 'success');
-        setTimeout(function () { window.location.href = 'dashboard/index.html'; }, 700);
+        var submitBtn = otpForm.querySelector('button[type="submit"]');
+        var origText = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Verifying...';
+        }
+        fetch('/api/studio/auth/verify-otp', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: activeEmail, otp: code })
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (data) {
+              if (!r.ok) throw new Error(data.error || 'Invalid OTP code.');
+              return data;
+            });
+          })
+          .then(function (data) {
+            setActiveStep(3);
+            var sName = (data.studio && data.studio.name) ? data.studio.name : activeEmail;
+            showStatus('Verified! Welcome back, ' + sName + '. Redirecting to Studio Dashboard...', 'success');
+            setTimeout(function () { window.location.href = 'dashboard/index.html'; }, 600);
+          })
+          .catch(function (err) {
+            showStatus(err.message || 'Verification failed.', 'error');
+            otpInput.focus();
+          })
+          .finally(function () {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origText;
+            }
+          });
       });
     }
 
     var googleBtn = document.getElementById('authGoogleBtn');
     if (googleBtn) {
       googleBtn.addEventListener('click', function () {
-        var previewEmail = (emailInput && emailInput.value.trim()) ? emailInput.value.trim() : 'studio.partner@gmail.com';
-        setActiveStep(3);
-        showStatus('Google Test UI: Signed in as ' + previewEmail + '. Redirecting to Studio Dashboard...', 'success');
-        setTimeout(function () { window.location.href = 'dashboard/index.html'; }, 700);
+        googleBtn.disabled = true;
+        window.location.href = '/api/studio/auth/google?mode=login';
       });
     }
   });
