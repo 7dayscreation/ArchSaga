@@ -20,3 +20,10 @@ wrangler.toml
 worker-configuration.d.ts
 archsaga_minimal_landing_index.html
 *.md
+
+# Draft / not-yet-launched pages — keep out of public assets until approved for launch
+arch-01.html
+architect-profile.html
+index-2.html
+moodboard.html
+smart-match.html
