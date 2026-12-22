@@ -5,6 +5,7 @@
   'use strict';
 
   var DIRECTORY_STUDIOS = [];
+  var PROVIDERS_LOADED = false;
 
   function mountArchSagaDirectory(root) {
     root = root || document;
@@ -250,13 +251,22 @@
         }
 
         matchGrid.innerHTML = '';
+        if (!PROVIDERS_LOADED) {
+          var loading = document.createElement('div');
+          loading.className = 'dark-studio-card';
+          loading.style.gridColumn = '1 / -1';
+          loading.innerHTML = '<h3>Loading verified practices…</h3>';
+          matchGrid.appendChild(loading);
+          if (matchCountTextEl) matchCountTextEl.textContent = 'Loading…';
+          return;
+        }
         if (items.length === 0) {
           var empty = document.createElement('div');
           empty.className = 'dark-studio-card';
           empty.style.gridColumn = '1 / -1';
           empty.innerHTML =
-            '<h3>No verified practices matched this filter yet</h3>' +
-            '<p style="color:rgba(255,255,255,0.7);font-size:14px;">Switch Country, City, or discipline to <strong>All</strong> to view all currently verified entries.</p>';
+            '<h3>No ' + unitLabel + 's listed yet</h3>' +
+            '<p style="color:rgba(255,255,255,0.7);font-size:14px;">This category is just opening. You can still submit your project requirement below and we will match you as studios join — or <a href="submit-studio.html" style="color:#fff;text-decoration:underline;">register your studio</a> to be listed first.</p>';
           matchGrid.appendChild(empty);
           return;
         }
@@ -390,6 +400,7 @@
         .then(function (data) {
           if (!data || !Array.isArray(data.providers)) return;
           DIRECTORY_STUDIOS = data.providers;
+          PROVIDERS_LOADED = true;
           syncCountriesAndCities();
           renderMatches();
           renderLogoBand(data.providers);
